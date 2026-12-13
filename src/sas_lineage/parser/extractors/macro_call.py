@@ -10,12 +10,16 @@ rather than silently dropped.
 
 from __future__ import annotations
 
+from sas_lineage.flag_refs import (
+    StepRef,
+    step_ref,
+)
 from sas_lineage.models import (
     Column,
     Flag,
+    FlagReason,
     LineageChain,
     Table,
-    UnmappableReason,
 )
 from sas_lineage.parser import patterns
 from sas_lineage.parser.log_resolver import LogResolver
@@ -52,8 +56,16 @@ _MACRO_BUILTINS = {
     "eval",
     "str",
     "nrstr",
+    "quote",
+    "nrquote",
     "bquote",
     "nrbquote",
+    "qsysfunc",
+    "qupcase",
+    "qsubstr",
+    "symexist",
+    "symdel",
+    "sysmacexist",
     "superq",
     "unquote",
     "scan",
@@ -67,7 +79,21 @@ _MACRO_BUILTINS = {
     "left",
     "sysget",
     "syscall",
+    # SAS-supplied autocall: ARM performance and logging macros.
+    "perfinit",
+    "perfstrt",
+    "perfstop",
+    "perfend",
+    "log4sas",
+    # DI Studio job runtime: return-code bookkeeping in every generated job.
+    "rcset",
 }
+
+
+def _is_builtin(name: str) -> bool:
+    # DI Studio prefixes its generated runtime macros etls_ (setup, record
+    # checks, target creation, surrogate keys): plumbing, not a transform.
+    return name in _MACRO_BUILTINS or name.startswith("etls_")
 
 
 class MacroCallExtractor:
@@ -80,7 +106,7 @@ class MacroCallExtractor:
         self,
         code_block: str,
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
     ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
         flags: list[Flag] = []
@@ -88,15 +114,15 @@ class MacroCallExtractor:
         for m in patterns.MACRO_CALL.finditer(code_block):
             name = m.group(1)
             low = name.lower()
-            if low in _MACRO_BUILTINS or low in seen:
+            if _is_builtin(low) or low in seen:
                 continue
             if patterns.SCD2_MACRO.match(m.group(0)):
                 continue
             seen.add(low)
             flags.append(
                 Flag(
-                    ref_id=f"{job_id}.{step_name}",
-                    reason=UnmappableReason.HAND_WRITTEN_CODE,
+                    ref_id=step_ref(step),
+                    reason=FlagReason.HAND_WRITTEN_CODE,
                     context=f"unrecognised macro %{name}: lineage not traced",
                     snippet=code_block[m.start() : m.start() + 200],
                 )

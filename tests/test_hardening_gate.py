@@ -22,7 +22,7 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-from sas_lineage.models import UnmappableReason
+from sas_lineage.models import FlagReason, UnmappableReason
 from sas_lineage.parser.cli import main as parse_main
 
 # ---------------------------------------------------------------------------
@@ -85,10 +85,10 @@ class TestSchemaEnumConsistency:
         sql = self._sql()
         flags_values = self._reason_check_values(sql, "reason")
         assert flags_values, "could not parse reason CHECK in flags table"
-        enum_values = {r.value for r in UnmappableReason}
+        enum_values = {r.value for r in FlagReason}
         missing = enum_values - flags_values
         assert not missing, (
-            f"UnmappableReason values missing from flags CHECK: {missing}"
+            f"FlagReason values missing from flags CHECK: {missing}"
         )
 
     def test_all_enum_values_in_lineage_chain_check(self):
@@ -125,11 +125,10 @@ class TestSchemaEnumConsistency:
         sql = self._sql()
         schema_values = self._reason_check_values(sql, "reason")
         assert schema_values, "could not parse reason CHECK in flags table"
-        enum_values = {r.value for r in UnmappableReason}
+        enum_values = {r.value for r in FlagReason}
         orphan = schema_values - enum_values
         assert not orphan, (
-            "schema flags CHECK contains values not in UnmappableReason: "
-            f"{orphan}"
+            f"schema flags CHECK contains values not in FlagReason: {orphan}"
         )
 
 
@@ -212,9 +211,19 @@ class TestDbRoundTrip:
         conn.execute(
             "INSERT INTO lineage_chain "
             "(id, mart_column_id, source_column_id, chain_order, job_id, "
-            "step_name, step_type, unmappable_reason) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            ("lc1", "c1", "c2", 1, "j1", "step1", "PROC_SQL", "multi_source"),
+            "step_name, step_type, unmappable_reason, hop_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                "lc1",
+                "c1",
+                "c2",
+                1,
+                "j1",
+                "step1",
+                "PROC_SQL",
+                "multi_source",
+                "hop1",
+            ),
         )
         conn.commit()
         row = conn.execute(
@@ -224,17 +233,17 @@ class TestDbRoundTrip:
         assert row[0] == "multi_source"
 
     def test_all_enum_values_accepted_by_flags(self):
-        """Every UnmappableReason must be accepted by the flags CHECK."""
+        """Every FlagReason must be accepted by the flags CHECK."""
         conn = self._conn()
-        for i, r in enumerate(UnmappableReason):
+        for i, r in enumerate(FlagReason):
             conn.execute(
                 "INSERT INTO flags (id, ref_id, reason, context, snippet) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (f"f{i}", f"job.step{i}", r.value, "", ""),
+                (f"f{i}", f"job:j{i}", r.value, "", ""),
             )
         conn.commit()
         count = conn.execute("SELECT COUNT(*) FROM flags").fetchone()[0]
-        assert count == len(UnmappableReason)
+        assert count == len(FlagReason)
 
 
 # ---------------------------------------------------------------------------

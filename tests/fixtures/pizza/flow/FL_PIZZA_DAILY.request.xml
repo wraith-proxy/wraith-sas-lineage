@@ -1,0 +1,35 @@
+<GetMetadataObjects>
+  <Reposid>A0000001.A5PIZZA1</Reposid>
+  <Type>JFJob</Type>
+  <Objects/>
+  <NS>SAS</NS>
+  <!-- 388 = OMI_GET_METADATA(256) + OMI_XMLSELECT(128) + OMI_TEMPLATE(4) -->
+  <Flags>388</Flags>
+  <Options>
+    <XMLSelect search="JFJob[@PublicType='DeployedFlow'][@Name='FL_PIZZA_DAILY']"/>
+    <Templates>
+      <JFJob Id="" Name="" PublicType="" Desc="" MetadataCreated="" MetadataUpdated="">
+        <JobActivities/>
+        <SourceCode/>
+        <AssociatedJob/>
+      </JFJob>
+      <TransformationActivity Id="" Name="">
+        <Steps/>
+      </TransformationActivity>
+      <TransformationStep Id="" Name="">
+        <Transformations/>
+        <TriggeringEvents/>
+        <Properties/>
+      </TransformationStep>
+      <Event Id="" Name="" Condition="">
+        <Properties/>
+      </Event>
+      <Property Id="" Name="" DefaultValue=""/>
+      <File Id="" Name="" FileName="">
+        <Directories/>
+      </File>
+      <Directory Id="" Name="" DirectoryName=""/>
+      <Job Id="" Name=""/>
+    </Templates>
+  </Options>
+</GetMetadataObjects>

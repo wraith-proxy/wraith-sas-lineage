@@ -1,0 +1,4939 @@
+{
+  "jobs": {
+    "RAW_LOAD_CUSTOMERS": {
+      "file": "jobs/RAW_LOAD_CUSTOMERS.sas",
+      "reads": [
+        "POSSRC.CUSTOMERS"
+      ],
+      "writes": [
+        "RAW.CUSTOMERS"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "RAW.CUSTOMERS.CUSTOMER_ID",
+          "from": [
+            "POSSRC.CUSTOMERS.CUSTOMER_ID"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.FIRST_NAME",
+          "from": [
+            "POSSRC.CUSTOMERS.FIRST_NAME"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.LAST_NAME",
+          "from": [
+            "POSSRC.CUSTOMERS.LAST_NAME"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.EMAIL",
+          "from": [
+            "POSSRC.CUSTOMERS.EMAIL"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.PHONE",
+          "from": [
+            "POSSRC.CUSTOMERS.PHONE"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.ADDRESS_LINE1",
+          "from": [
+            "POSSRC.CUSTOMERS.ADDRESS_LINE1"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.POSTCODE",
+          "from": [
+            "POSSRC.CUSTOMERS.POSTCODE"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.SIGNUP_DT",
+          "from": [
+            "POSSRC.CUSTOMERS.SIGNUP_DT"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.MARKETING_OPT_IN",
+          "from": [
+            "POSSRC.CUSTOMERS.MARKETING_OPT_IN"
+          ]
+        },
+        {
+          "to": "RAW.CUSTOMERS.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.CUSTOMER_ID",
+          "from": [
+            "POSSRC.CUSTOMERS.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.FIRST_NAME",
+          "from": [
+            "POSSRC.CUSTOMERS.FIRST_NAME"
+          ],
+          "expr": "FIRST_NAME"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.LAST_NAME",
+          "from": [
+            "POSSRC.CUSTOMERS.LAST_NAME"
+          ],
+          "expr": "LAST_NAME"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.EMAIL",
+          "from": [
+            "POSSRC.CUSTOMERS.EMAIL"
+          ],
+          "expr": "EMAIL"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.PHONE",
+          "from": [
+            "POSSRC.CUSTOMERS.PHONE"
+          ],
+          "expr": "PHONE"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.ADDRESS_LINE1",
+          "from": [
+            "POSSRC.CUSTOMERS.ADDRESS_LINE1"
+          ],
+          "expr": "ADDRESS_LINE1"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.POSTCODE",
+          "from": [
+            "POSSRC.CUSTOMERS.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.SIGNUP_DT",
+          "from": [
+            "POSSRC.CUSTOMERS.SIGNUP_DT"
+          ],
+          "expr": "SIGNUP_DT"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.MARKETING_OPT_IN",
+          "from": [
+            "POSSRC.CUSTOMERS.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        },
+        {
+          "step": "Extract CUSTOMERS",
+          "to": "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.CUSTOMER_ID",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.FIRST_NAME",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.FIRST_NAME"
+          ],
+          "expr": "FIRST_NAME"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.LAST_NAME",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.LAST_NAME"
+          ],
+          "expr": "LAST_NAME"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.EMAIL",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.EMAIL"
+          ],
+          "expr": "EMAIL"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.PHONE",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.PHONE"
+          ],
+          "expr": "PHONE"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.ADDRESS_LINE1",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.ADDRESS_LINE1"
+          ],
+          "expr": "ADDRESS_LINE1"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.POSTCODE",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.SIGNUP_DT",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.SIGNUP_DT"
+          ],
+          "expr": "SIGNUP_DT"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.MARKETING_OPT_IN",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        },
+        {
+          "step": "Load RAW.CUSTOMERS",
+          "to": "RAW.CUSTOMERS.LOAD_DTTM",
+          "from": [
+            "~RAW_LOAD_CUSTOMERS:work.WSJQLDWR.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ]
+    },
+    "RAW_LOAD_STORES": {
+      "file": "jobs/RAW_LOAD_STORES.sas",
+      "reads": [
+        "POSSRC.STORES"
+      ],
+      "writes": [
+        "RAW.STORES"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "RAW.STORES.STORE_ID",
+          "from": [
+            "POSSRC.STORES.STORE_ID"
+          ]
+        },
+        {
+          "to": "RAW.STORES.STORE_NAME",
+          "from": [
+            "POSSRC.STORES.STORE_NAME"
+          ]
+        },
+        {
+          "to": "RAW.STORES.STORE_POSTCODE",
+          "from": [
+            "POSSRC.STORES.STORE_POSTCODE"
+          ]
+        },
+        {
+          "to": "RAW.STORES.OPENED_DT",
+          "from": [
+            "POSSRC.STORES.OPENED_DT"
+          ]
+        },
+        {
+          "to": "RAW.STORES.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Extract STORES",
+          "to": "~RAW_LOAD_STORES:work.WNDB83AQ.STORE_ID",
+          "from": [
+            "POSSRC.STORES.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Extract STORES",
+          "to": "~RAW_LOAD_STORES:work.WNDB83AQ.STORE_NAME",
+          "from": [
+            "POSSRC.STORES.STORE_NAME"
+          ],
+          "expr": "STORE_NAME"
+        },
+        {
+          "step": "Extract STORES",
+          "to": "~RAW_LOAD_STORES:work.WNDB83AQ.STORE_POSTCODE",
+          "from": [
+            "POSSRC.STORES.STORE_POSTCODE"
+          ],
+          "expr": "STORE_POSTCODE"
+        },
+        {
+          "step": "Extract STORES",
+          "to": "~RAW_LOAD_STORES:work.WNDB83AQ.OPENED_DT",
+          "from": [
+            "POSSRC.STORES.OPENED_DT"
+          ],
+          "expr": "OPENED_DT"
+        },
+        {
+          "step": "Extract STORES",
+          "to": "~RAW_LOAD_STORES:work.WNDB83AQ.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Load RAW.STORES",
+          "to": "RAW.STORES.STORE_ID",
+          "from": [
+            "~RAW_LOAD_STORES:work.WNDB83AQ.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Load RAW.STORES",
+          "to": "RAW.STORES.STORE_NAME",
+          "from": [
+            "~RAW_LOAD_STORES:work.WNDB83AQ.STORE_NAME"
+          ],
+          "expr": "STORE_NAME"
+        },
+        {
+          "step": "Load RAW.STORES",
+          "to": "RAW.STORES.STORE_POSTCODE",
+          "from": [
+            "~RAW_LOAD_STORES:work.WNDB83AQ.STORE_POSTCODE"
+          ],
+          "expr": "STORE_POSTCODE"
+        },
+        {
+          "step": "Load RAW.STORES",
+          "to": "RAW.STORES.OPENED_DT",
+          "from": [
+            "~RAW_LOAD_STORES:work.WNDB83AQ.OPENED_DT"
+          ],
+          "expr": "OPENED_DT"
+        },
+        {
+          "step": "Load RAW.STORES",
+          "to": "RAW.STORES.LOAD_DTTM",
+          "from": [
+            "~RAW_LOAD_STORES:work.WNDB83AQ.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ]
+    },
+    "RAW_LOAD_MENU_ITEMS": {
+      "file": "jobs/RAW_LOAD_MENU_ITEMS.sas",
+      "reads": [
+        "POSSRC.MENU_ITEMS"
+      ],
+      "writes": [
+        "RAW.MENU_ITEMS"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "RAW.MENU_ITEMS.MENU_ITEM_ID",
+          "from": [
+            "POSSRC.MENU_ITEMS.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "RAW.MENU_ITEMS.ITEM_NAME",
+          "from": [
+            "POSSRC.MENU_ITEMS.ITEM_NAME"
+          ]
+        },
+        {
+          "to": "RAW.MENU_ITEMS.ITEM_CATEGORY",
+          "from": [
+            "POSSRC.MENU_ITEMS.ITEM_CATEGORY"
+          ]
+        },
+        {
+          "to": "RAW.MENU_ITEMS.PIZZA_SIZE",
+          "from": [
+            "POSSRC.MENU_ITEMS.PIZZA_SIZE"
+          ]
+        },
+        {
+          "to": "RAW.MENU_ITEMS.BASE_PRICE",
+          "from": [
+            "POSSRC.MENU_ITEMS.BASE_PRICE"
+          ]
+        },
+        {
+          "to": "RAW.MENU_ITEMS.IS_VEGETARIAN",
+          "from": [
+            "POSSRC.MENU_ITEMS.IS_VEGETARIAN"
+          ]
+        },
+        {
+          "to": "RAW.MENU_ITEMS.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Extract MENU_ITEMS",
+          "to": "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.MENU_ITEM_ID",
+          "from": [
+            "POSSRC.MENU_ITEMS.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Extract MENU_ITEMS",
+          "to": "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.ITEM_NAME",
+          "from": [
+            "POSSRC.MENU_ITEMS.ITEM_NAME"
+          ],
+          "expr": "ITEM_NAME"
+        },
+        {
+          "step": "Extract MENU_ITEMS",
+          "to": "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.ITEM_CATEGORY",
+          "from": [
+            "POSSRC.MENU_ITEMS.ITEM_CATEGORY"
+          ],
+          "expr": "ITEM_CATEGORY"
+        },
+        {
+          "step": "Extract MENU_ITEMS",
+          "to": "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.PIZZA_SIZE",
+          "from": [
+            "POSSRC.MENU_ITEMS.PIZZA_SIZE"
+          ],
+          "expr": "PIZZA_SIZE"
+        },
+        {
+          "step": "Extract MENU_ITEMS",
+          "to": "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.BASE_PRICE",
+          "from": [
+            "POSSRC.MENU_ITEMS.BASE_PRICE"
+          ],
+          "expr": "BASE_PRICE"
+        },
+        {
+          "step": "Extract MENU_ITEMS",
+          "to": "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.IS_VEGETARIAN",
+          "from": [
+            "POSSRC.MENU_ITEMS.IS_VEGETARIAN"
+          ],
+          "expr": "IS_VEGETARIAN"
+        },
+        {
+          "step": "Extract MENU_ITEMS",
+          "to": "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Load RAW.MENU_ITEMS",
+          "to": "RAW.MENU_ITEMS.MENU_ITEM_ID",
+          "from": [
+            "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Load RAW.MENU_ITEMS",
+          "to": "RAW.MENU_ITEMS.ITEM_NAME",
+          "from": [
+            "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.ITEM_NAME"
+          ],
+          "expr": "ITEM_NAME"
+        },
+        {
+          "step": "Load RAW.MENU_ITEMS",
+          "to": "RAW.MENU_ITEMS.ITEM_CATEGORY",
+          "from": [
+            "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.ITEM_CATEGORY"
+          ],
+          "expr": "ITEM_CATEGORY"
+        },
+        {
+          "step": "Load RAW.MENU_ITEMS",
+          "to": "RAW.MENU_ITEMS.PIZZA_SIZE",
+          "from": [
+            "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.PIZZA_SIZE"
+          ],
+          "expr": "PIZZA_SIZE"
+        },
+        {
+          "step": "Load RAW.MENU_ITEMS",
+          "to": "RAW.MENU_ITEMS.BASE_PRICE",
+          "from": [
+            "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.BASE_PRICE"
+          ],
+          "expr": "BASE_PRICE"
+        },
+        {
+          "step": "Load RAW.MENU_ITEMS",
+          "to": "RAW.MENU_ITEMS.IS_VEGETARIAN",
+          "from": [
+            "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.IS_VEGETARIAN"
+          ],
+          "expr": "IS_VEGETARIAN"
+        },
+        {
+          "step": "Load RAW.MENU_ITEMS",
+          "to": "RAW.MENU_ITEMS.LOAD_DTTM",
+          "from": [
+            "~RAW_LOAD_MENU_ITEMS:work.WTPWJH8R.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ]
+    },
+    "RAW_LOAD_ORDERS": {
+      "file": "jobs/RAW_LOAD_ORDERS.sas",
+      "reads": [
+        "POSSRC.ORDERS"
+      ],
+      "writes": [
+        "RAW.ORDERS"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "RAW.ORDERS.ORDER_ID",
+          "from": [
+            "POSSRC.ORDERS.ORDER_ID"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.CUSTOMER_ID",
+          "from": [
+            "POSSRC.ORDERS.CUSTOMER_ID"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.STORE_ID",
+          "from": [
+            "POSSRC.ORDERS.STORE_ID"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.ORDER_TS",
+          "from": [
+            "POSSRC.ORDERS.ORDER_TS"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.ORDER_CHANNEL",
+          "from": [
+            "POSSRC.ORDERS.ORDER_CHANNEL"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.PAYMENT_METHOD",
+          "from": [
+            "POSSRC.ORDERS.PAYMENT_METHOD"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.ORDER_STATUS",
+          "from": [
+            "POSSRC.ORDERS.ORDER_STATUS"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.ORDER_TOTAL",
+          "from": [
+            "POSSRC.ORDERS.ORDER_TOTAL"
+          ]
+        },
+        {
+          "to": "RAW.ORDERS.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_ID",
+          "from": [
+            "POSSRC.ORDERS.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.CUSTOMER_ID",
+          "from": [
+            "POSSRC.ORDERS.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.STORE_ID",
+          "from": [
+            "POSSRC.ORDERS.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_TS",
+          "from": [
+            "POSSRC.ORDERS.ORDER_TS"
+          ],
+          "expr": "ORDER_TS"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_CHANNEL",
+          "from": [
+            "POSSRC.ORDERS.ORDER_CHANNEL"
+          ],
+          "expr": "ORDER_CHANNEL"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.PAYMENT_METHOD",
+          "from": [
+            "POSSRC.ORDERS.PAYMENT_METHOD"
+          ],
+          "expr": "PAYMENT_METHOD"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_STATUS",
+          "from": [
+            "POSSRC.ORDERS.ORDER_STATUS"
+          ],
+          "expr": "ORDER_STATUS"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_TOTAL",
+          "from": [
+            "POSSRC.ORDERS.ORDER_TOTAL"
+          ],
+          "expr": "ORDER_TOTAL"
+        },
+        {
+          "step": "Extract ORDERS",
+          "to": "~RAW_LOAD_ORDERS:work.W1KNGRR2.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.ORDER_ID",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.CUSTOMER_ID",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.STORE_ID",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.ORDER_TS",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_TS"
+          ],
+          "expr": "ORDER_TS"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.ORDER_CHANNEL",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_CHANNEL"
+          ],
+          "expr": "ORDER_CHANNEL"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.PAYMENT_METHOD",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.PAYMENT_METHOD"
+          ],
+          "expr": "PAYMENT_METHOD"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.ORDER_STATUS",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_STATUS"
+          ],
+          "expr": "ORDER_STATUS"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.ORDER_TOTAL",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.ORDER_TOTAL"
+          ],
+          "expr": "ORDER_TOTAL"
+        },
+        {
+          "step": "Load RAW.ORDERS",
+          "to": "RAW.ORDERS.LOAD_DTTM",
+          "from": [
+            "~RAW_LOAD_ORDERS:work.W1KNGRR2.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ]
+    },
+    "RAW_LOAD_ORDER_LINES": {
+      "file": "jobs/RAW_LOAD_ORDER_LINES.sas",
+      "reads": [
+        "POSSRC.ORDER_LINES"
+      ],
+      "writes": [
+        "RAW.ORDER_LINES"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "RAW.ORDER_LINES.ORDER_ID",
+          "from": [
+            "POSSRC.ORDER_LINES.ORDER_ID"
+          ]
+        },
+        {
+          "to": "RAW.ORDER_LINES.LINE_NO",
+          "from": [
+            "POSSRC.ORDER_LINES.LINE_NO"
+          ]
+        },
+        {
+          "to": "RAW.ORDER_LINES.MENU_ITEM_ID",
+          "from": [
+            "POSSRC.ORDER_LINES.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "RAW.ORDER_LINES.QTY",
+          "from": [
+            "POSSRC.ORDER_LINES.QTY"
+          ]
+        },
+        {
+          "to": "RAW.ORDER_LINES.UNIT_PRICE",
+          "from": [
+            "POSSRC.ORDER_LINES.UNIT_PRICE"
+          ]
+        },
+        {
+          "to": "RAW.ORDER_LINES.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Extract ORDER_LINES",
+          "to": "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.ORDER_ID",
+          "from": [
+            "POSSRC.ORDER_LINES.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Extract ORDER_LINES",
+          "to": "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.LINE_NO",
+          "from": [
+            "POSSRC.ORDER_LINES.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Extract ORDER_LINES",
+          "to": "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.MENU_ITEM_ID",
+          "from": [
+            "POSSRC.ORDER_LINES.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Extract ORDER_LINES",
+          "to": "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.QTY",
+          "from": [
+            "POSSRC.ORDER_LINES.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Extract ORDER_LINES",
+          "to": "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.UNIT_PRICE",
+          "from": [
+            "POSSRC.ORDER_LINES.UNIT_PRICE"
+          ],
+          "expr": "UNIT_PRICE"
+        },
+        {
+          "step": "Extract ORDER_LINES",
+          "to": "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Load RAW.ORDER_LINES",
+          "to": "RAW.ORDER_LINES.ORDER_ID",
+          "from": [
+            "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load RAW.ORDER_LINES",
+          "to": "RAW.ORDER_LINES.LINE_NO",
+          "from": [
+            "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Load RAW.ORDER_LINES",
+          "to": "RAW.ORDER_LINES.MENU_ITEM_ID",
+          "from": [
+            "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Load RAW.ORDER_LINES",
+          "to": "RAW.ORDER_LINES.QTY",
+          "from": [
+            "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Load RAW.ORDER_LINES",
+          "to": "RAW.ORDER_LINES.UNIT_PRICE",
+          "from": [
+            "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.UNIT_PRICE"
+          ],
+          "expr": "UNIT_PRICE"
+        },
+        {
+          "step": "Load RAW.ORDER_LINES",
+          "to": "RAW.ORDER_LINES.LOAD_DTTM",
+          "from": [
+            "~RAW_LOAD_ORDER_LINES:work.W7WOSET3.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ]
+    },
+    "RAW_LOAD_DELIVERIES": {
+      "file": "jobs/RAW_LOAD_DELIVERIES.sas",
+      "reads": [
+        "FILE:DELIVERIES"
+      ],
+      "writes": [
+        "RAW.DELIVERIES"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "RAW.DELIVERIES.DELIVERY_ID",
+          "from": [
+            "FILE:DELIVERIES.DELIVERY_ID"
+          ]
+        },
+        {
+          "to": "RAW.DELIVERIES.ORDER_ID",
+          "from": [
+            "FILE:DELIVERIES.ORDER_ID"
+          ]
+        },
+        {
+          "to": "RAW.DELIVERIES.DRIVER_ID",
+          "from": [
+            "FILE:DELIVERIES.DRIVER_ID"
+          ]
+        },
+        {
+          "to": "RAW.DELIVERIES.DISPATCHED_TS",
+          "from": [
+            "FILE:DELIVERIES.DISPATCHED_TS"
+          ]
+        },
+        {
+          "to": "RAW.DELIVERIES.DELIVERED_TS",
+          "from": [
+            "FILE:DELIVERIES.DELIVERED_TS"
+          ]
+        },
+        {
+          "to": "RAW.DELIVERIES.DELIVERY_STATUS",
+          "from": [
+            "FILE:DELIVERIES.DELIVERY_STATUS"
+          ]
+        },
+        {
+          "to": "RAW.DELIVERIES.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Read deliveries file",
+          "to": "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DELIVERY_ID",
+          "from": [
+            "FILE:DELIVERIES.DELIVERY_ID"
+          ],
+          "expr": "DELIVERY_ID"
+        },
+        {
+          "step": "Read deliveries file",
+          "to": "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.ORDER_ID",
+          "from": [
+            "FILE:DELIVERIES.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Read deliveries file",
+          "to": "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DRIVER_ID",
+          "from": [
+            "FILE:DELIVERIES.DRIVER_ID"
+          ],
+          "expr": "DRIVER_ID"
+        },
+        {
+          "step": "Read deliveries file",
+          "to": "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DISPATCHED_TS",
+          "from": [
+            "FILE:DELIVERIES.DISPATCHED_TS"
+          ],
+          "expr": "DISPATCHED_TS"
+        },
+        {
+          "step": "Read deliveries file",
+          "to": "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DELIVERED_TS",
+          "from": [
+            "FILE:DELIVERIES.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Read deliveries file",
+          "to": "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DELIVERY_STATUS",
+          "from": [
+            "FILE:DELIVERIES.DELIVERY_STATUS"
+          ],
+          "expr": "DELIVERY_STATUS"
+        },
+        {
+          "step": "Load RAW.DELIVERIES",
+          "to": "RAW.DELIVERIES.DELIVERY_ID",
+          "from": [
+            "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DELIVERY_ID"
+          ],
+          "expr": "DELIVERY_ID"
+        },
+        {
+          "step": "Load RAW.DELIVERIES",
+          "to": "RAW.DELIVERIES.ORDER_ID",
+          "from": [
+            "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load RAW.DELIVERIES",
+          "to": "RAW.DELIVERIES.DRIVER_ID",
+          "from": [
+            "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DRIVER_ID"
+          ],
+          "expr": "DRIVER_ID"
+        },
+        {
+          "step": "Load RAW.DELIVERIES",
+          "to": "RAW.DELIVERIES.DISPATCHED_TS",
+          "from": [
+            "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DISPATCHED_TS"
+          ],
+          "expr": "DISPATCHED_TS"
+        },
+        {
+          "step": "Load RAW.DELIVERIES",
+          "to": "RAW.DELIVERIES.DELIVERED_TS",
+          "from": [
+            "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Load RAW.DELIVERIES",
+          "to": "RAW.DELIVERIES.DELIVERY_STATUS",
+          "from": [
+            "~RAW_LOAD_DELIVERIES:work.WUGGLQC5.DELIVERY_STATUS"
+          ],
+          "expr": "DELIVERY_STATUS"
+        },
+        {
+          "step": "Load RAW.DELIVERIES",
+          "to": "RAW.DELIVERIES.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        }
+      ]
+    },
+    "RAW_LOAD_POSTCODES": {
+      "file": "jobs/RAW_LOAD_POSTCODES.sas",
+      "reads": [
+        "FILE:POSTCODES"
+      ],
+      "writes": [
+        "RAW.POSTCODE_TOWNS"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "RAW.POSTCODE_TOWNS.POSTCODE",
+          "from": [
+            "FILE:POSTCODES.POSTCODE"
+          ]
+        },
+        {
+          "to": "RAW.POSTCODE_TOWNS.TOWN",
+          "from": [
+            "FILE:POSTCODES.TOWN"
+          ]
+        },
+        {
+          "to": "RAW.POSTCODE_TOWNS.COUNTY",
+          "from": [
+            "FILE:POSTCODES.COUNTY"
+          ]
+        },
+        {
+          "to": "RAW.POSTCODE_TOWNS.REGION",
+          "from": [
+            "FILE:POSTCODES.REGION"
+          ]
+        },
+        {
+          "to": "RAW.POSTCODE_TOWNS.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Read postcode file",
+          "to": "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.POSTCODE",
+          "from": [
+            "FILE:POSTCODES.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Read postcode file",
+          "to": "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.TOWN",
+          "from": [
+            "FILE:POSTCODES.TOWN"
+          ],
+          "expr": "TOWN"
+        },
+        {
+          "step": "Read postcode file",
+          "to": "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.COUNTY",
+          "from": [
+            "FILE:POSTCODES.COUNTY"
+          ],
+          "expr": "COUNTY"
+        },
+        {
+          "step": "Read postcode file",
+          "to": "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.REGION",
+          "from": [
+            "FILE:POSTCODES.REGION"
+          ],
+          "expr": "REGION"
+        },
+        {
+          "step": "Load RAW.POSTCODE_TOWNS",
+          "to": "RAW.POSTCODE_TOWNS.POSTCODE",
+          "from": [
+            "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Load RAW.POSTCODE_TOWNS",
+          "to": "RAW.POSTCODE_TOWNS.TOWN",
+          "from": [
+            "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.TOWN"
+          ],
+          "expr": "TOWN"
+        },
+        {
+          "step": "Load RAW.POSTCODE_TOWNS",
+          "to": "RAW.POSTCODE_TOWNS.COUNTY",
+          "from": [
+            "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.COUNTY"
+          ],
+          "expr": "COUNTY"
+        },
+        {
+          "step": "Load RAW.POSTCODE_TOWNS",
+          "to": "RAW.POSTCODE_TOWNS.REGION",
+          "from": [
+            "~RAW_LOAD_POSTCODES:work.W5EUZQ3O.REGION"
+          ],
+          "expr": "REGION"
+        },
+        {
+          "step": "Load RAW.POSTCODE_TOWNS",
+          "to": "RAW.POSTCODE_TOWNS.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        }
+      ]
+    },
+    "STG_CUSTOMERS": {
+      "file": "jobs/STG_CUSTOMERS.sas",
+      "reads": [
+        "RAW.CUSTOMERS"
+      ],
+      "writes": [
+        "STG.CUSTOMERS"
+      ],
+      "trigger": {
+        "text": "done(RAW_LOAD_CUSTOMERS)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "STG.CUSTOMERS.CUSTOMER_ID",
+          "from": [
+            "RAW.CUSTOMERS.CUSTOMER_ID"
+          ]
+        },
+        {
+          "to": "STG.CUSTOMERS.CUSTOMER_NAME",
+          "from": [
+            "RAW.CUSTOMERS.FIRST_NAME",
+            "RAW.CUSTOMERS.LAST_NAME"
+          ]
+        },
+        {
+          "to": "STG.CUSTOMERS.EMAIL",
+          "from": [
+            "RAW.CUSTOMERS.EMAIL"
+          ]
+        },
+        {
+          "to": "STG.CUSTOMERS.PHONE",
+          "from": [
+            "RAW.CUSTOMERS.PHONE"
+          ]
+        },
+        {
+          "to": "STG.CUSTOMERS.ADDRESS_LINE1",
+          "from": [
+            "RAW.CUSTOMERS.ADDRESS_LINE1"
+          ]
+        },
+        {
+          "to": "STG.CUSTOMERS.POSTCODE",
+          "from": [
+            "RAW.CUSTOMERS.POSTCODE"
+          ]
+        },
+        {
+          "to": "STG.CUSTOMERS.SIGNUP_DT",
+          "from": [
+            "RAW.CUSTOMERS.SIGNUP_DT"
+          ]
+        },
+        {
+          "to": "STG.CUSTOMERS.MARKETING_OPT_IN",
+          "from": [
+            "RAW.CUSTOMERS.MARKETING_OPT_IN"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.CUSTOMER_ID",
+          "from": [
+            "RAW.CUSTOMERS.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.CUSTOMER_NAME",
+          "from": [
+            "RAW.CUSTOMERS.FIRST_NAME",
+            "RAW.CUSTOMERS.LAST_NAME"
+          ],
+          "expr": "catx(' ', propcase(strip(FIRST_NAME)), propcase(strip(LAST_NAME)))"
+        },
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.EMAIL",
+          "from": [
+            "RAW.CUSTOMERS.EMAIL"
+          ],
+          "expr": "lowcase(strip(EMAIL))"
+        },
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.PHONE",
+          "from": [
+            "RAW.CUSTOMERS.PHONE"
+          ],
+          "expr": "compress(PHONE, , 'kd')"
+        },
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.ADDRESS_LINE1",
+          "from": [
+            "RAW.CUSTOMERS.ADDRESS_LINE1"
+          ],
+          "expr": "propcase(strip(ADDRESS_LINE1))"
+        },
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.POSTCODE",
+          "from": [
+            "RAW.CUSTOMERS.POSTCODE"
+          ],
+          "expr": "upcase(compress(POSTCODE))"
+        },
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.SIGNUP_DT",
+          "from": [
+            "RAW.CUSTOMERS.SIGNUP_DT"
+          ],
+          "expr": "SIGNUP_DT"
+        },
+        {
+          "step": "Cleanse customers",
+          "to": "~STG_CUSTOMERS:work.W9KD1822.MARKETING_OPT_IN",
+          "from": [
+            "RAW.CUSTOMERS.MARKETING_OPT_IN"
+          ],
+          "expr": "coalescec(MARKETING_OPT_IN, 'N')"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.CUSTOMER_ID",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.CUSTOMER_NAME",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.CUSTOMER_NAME"
+          ],
+          "expr": "CUSTOMER_NAME"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.EMAIL",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.EMAIL"
+          ],
+          "expr": "EMAIL"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.PHONE",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.PHONE"
+          ],
+          "expr": "PHONE"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.ADDRESS_LINE1",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.ADDRESS_LINE1"
+          ],
+          "expr": "ADDRESS_LINE1"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.POSTCODE",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.SIGNUP_DT",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.SIGNUP_DT"
+          ],
+          "expr": "SIGNUP_DT"
+        },
+        {
+          "step": "Dedupe customers",
+          "to": "~STG_CUSTOMERS:work.W11FTAOC.MARKETING_OPT_IN",
+          "from": [
+            "~STG_CUSTOMERS:work.W9KD1822.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.CUSTOMER_ID",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.CUSTOMER_NAME",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.CUSTOMER_NAME"
+          ],
+          "expr": "CUSTOMER_NAME"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.EMAIL",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.EMAIL"
+          ],
+          "expr": "EMAIL"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.PHONE",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.PHONE"
+          ],
+          "expr": "PHONE"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.ADDRESS_LINE1",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.ADDRESS_LINE1"
+          ],
+          "expr": "ADDRESS_LINE1"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.POSTCODE",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.SIGNUP_DT",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.SIGNUP_DT"
+          ],
+          "expr": "SIGNUP_DT"
+        },
+        {
+          "step": "Load STG.CUSTOMERS",
+          "to": "STG.CUSTOMERS.MARKETING_OPT_IN",
+          "from": [
+            "~STG_CUSTOMERS:work.W11FTAOC.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        }
+      ]
+    },
+    "STG_POSTCODES": {
+      "file": "jobs/STG_POSTCODES.sas",
+      "reads": [
+        "RAW.POSTCODE_TOWNS"
+      ],
+      "writes": [
+        "STG.POSTCODES"
+      ],
+      "trigger": {
+        "text": "done(RAW_LOAD_POSTCODES)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "STG.POSTCODES.POSTCODE",
+          "from": [
+            "RAW.POSTCODE_TOWNS.POSTCODE"
+          ]
+        },
+        {
+          "to": "STG.POSTCODES.TOWN",
+          "from": [
+            "RAW.POSTCODE_TOWNS.TOWN"
+          ]
+        },
+        {
+          "to": "STG.POSTCODES.COUNTY",
+          "from": [
+            "RAW.POSTCODE_TOWNS.COUNTY"
+          ]
+        },
+        {
+          "to": "STG.POSTCODES.REGION",
+          "from": [
+            "RAW.POSTCODE_TOWNS.REGION"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Standardise postcodes",
+          "to": "~STG_POSTCODES:work.WO54R7US.POSTCODE",
+          "from": [
+            "RAW.POSTCODE_TOWNS.POSTCODE"
+          ],
+          "expr": "upcase(compress(POSTCODE))"
+        },
+        {
+          "step": "Standardise postcodes",
+          "to": "~STG_POSTCODES:work.WO54R7US.TOWN",
+          "from": [
+            "RAW.POSTCODE_TOWNS.TOWN"
+          ],
+          "expr": "propcase(strip(TOWN))"
+        },
+        {
+          "step": "Standardise postcodes",
+          "to": "~STG_POSTCODES:work.WO54R7US.COUNTY",
+          "from": [
+            "RAW.POSTCODE_TOWNS.COUNTY"
+          ],
+          "expr": "propcase(strip(COUNTY))"
+        },
+        {
+          "step": "Standardise postcodes",
+          "to": "~STG_POSTCODES:work.WO54R7US.REGION",
+          "from": [
+            "RAW.POSTCODE_TOWNS.REGION"
+          ],
+          "expr": "propcase(strip(REGION))"
+        },
+        {
+          "step": "Dedupe postcodes",
+          "to": "~STG_POSTCODES:work.WG6FDPXA.POSTCODE",
+          "from": [
+            "~STG_POSTCODES:work.WO54R7US.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Dedupe postcodes",
+          "to": "~STG_POSTCODES:work.WG6FDPXA.TOWN",
+          "from": [
+            "~STG_POSTCODES:work.WO54R7US.TOWN"
+          ],
+          "expr": "TOWN"
+        },
+        {
+          "step": "Dedupe postcodes",
+          "to": "~STG_POSTCODES:work.WG6FDPXA.COUNTY",
+          "from": [
+            "~STG_POSTCODES:work.WO54R7US.COUNTY"
+          ],
+          "expr": "COUNTY"
+        },
+        {
+          "step": "Dedupe postcodes",
+          "to": "~STG_POSTCODES:work.WG6FDPXA.REGION",
+          "from": [
+            "~STG_POSTCODES:work.WO54R7US.REGION"
+          ],
+          "expr": "REGION"
+        },
+        {
+          "step": "Load STG.POSTCODES",
+          "to": "STG.POSTCODES.POSTCODE",
+          "from": [
+            "~STG_POSTCODES:work.WG6FDPXA.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Load STG.POSTCODES",
+          "to": "STG.POSTCODES.TOWN",
+          "from": [
+            "~STG_POSTCODES:work.WG6FDPXA.TOWN"
+          ],
+          "expr": "TOWN"
+        },
+        {
+          "step": "Load STG.POSTCODES",
+          "to": "STG.POSTCODES.COUNTY",
+          "from": [
+            "~STG_POSTCODES:work.WG6FDPXA.COUNTY"
+          ],
+          "expr": "COUNTY"
+        },
+        {
+          "step": "Load STG.POSTCODES",
+          "to": "STG.POSTCODES.REGION",
+          "from": [
+            "~STG_POSTCODES:work.WG6FDPXA.REGION"
+          ],
+          "expr": "REGION"
+        }
+      ]
+    },
+    "STG_MENU_ITEMS": {
+      "file": "jobs/STG_MENU_ITEMS.sas",
+      "reads": [
+        "RAW.MENU_ITEMS"
+      ],
+      "writes": [
+        "STG.MENU_ITEMS"
+      ],
+      "trigger": {
+        "text": "done(RAW_LOAD_MENU_ITEMS)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "STG.MENU_ITEMS.MENU_ITEM_ID",
+          "from": [
+            "RAW.MENU_ITEMS.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "STG.MENU_ITEMS.ITEM_NAME",
+          "from": [
+            "RAW.MENU_ITEMS.ITEM_NAME"
+          ]
+        },
+        {
+          "to": "STG.MENU_ITEMS.ITEM_CATEGORY",
+          "from": [
+            "RAW.MENU_ITEMS.ITEM_CATEGORY"
+          ]
+        },
+        {
+          "to": "STG.MENU_ITEMS.CATEGORY_NAME",
+          "from": [
+            "RAW.MENU_ITEMS.ITEM_CATEGORY"
+          ]
+        },
+        {
+          "to": "STG.MENU_ITEMS.PIZZA_SIZE",
+          "from": [
+            "RAW.MENU_ITEMS.PIZZA_SIZE"
+          ]
+        },
+        {
+          "to": "STG.MENU_ITEMS.BASE_PRICE",
+          "from": [
+            "RAW.MENU_ITEMS.BASE_PRICE"
+          ]
+        },
+        {
+          "to": "STG.MENU_ITEMS.IS_VEGETARIAN",
+          "from": [
+            "RAW.MENU_ITEMS.IS_VEGETARIAN"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Decode categories",
+          "to": "~STG_MENU_ITEMS:work.WR2Y6V76.MENU_ITEM_ID",
+          "from": [
+            "RAW.MENU_ITEMS.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Decode categories",
+          "to": "~STG_MENU_ITEMS:work.WR2Y6V76.ITEM_NAME",
+          "from": [
+            "RAW.MENU_ITEMS.ITEM_NAME"
+          ],
+          "expr": "propcase(strip(ITEM_NAME))"
+        },
+        {
+          "step": "Decode categories",
+          "to": "~STG_MENU_ITEMS:work.WR2Y6V76.ITEM_CATEGORY",
+          "from": [
+            "RAW.MENU_ITEMS.ITEM_CATEGORY"
+          ],
+          "expr": "ITEM_CATEGORY"
+        },
+        {
+          "step": "Decode categories",
+          "to": "~STG_MENU_ITEMS:work.WR2Y6V76.CATEGORY_NAME",
+          "from": [
+            "RAW.MENU_ITEMS.ITEM_CATEGORY"
+          ],
+          "expr": "put(ITEM_CATEGORY, $menucat.)"
+        },
+        {
+          "step": "Decode categories",
+          "to": "~STG_MENU_ITEMS:work.WR2Y6V76.PIZZA_SIZE",
+          "from": [
+            "RAW.MENU_ITEMS.PIZZA_SIZE"
+          ],
+          "expr": "upcase(PIZZA_SIZE)"
+        },
+        {
+          "step": "Decode categories",
+          "to": "~STG_MENU_ITEMS:work.WR2Y6V76.BASE_PRICE",
+          "from": [
+            "RAW.MENU_ITEMS.BASE_PRICE"
+          ],
+          "expr": "round(BASE_PRICE, 0.01)"
+        },
+        {
+          "step": "Decode categories",
+          "to": "~STG_MENU_ITEMS:work.WR2Y6V76.IS_VEGETARIAN",
+          "from": [
+            "RAW.MENU_ITEMS.IS_VEGETARIAN"
+          ],
+          "expr": "coalescec(IS_VEGETARIAN, 'N')"
+        },
+        {
+          "step": "Load STG.MENU_ITEMS",
+          "to": "STG.MENU_ITEMS.MENU_ITEM_ID",
+          "from": [
+            "~STG_MENU_ITEMS:work.WR2Y6V76.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Load STG.MENU_ITEMS",
+          "to": "STG.MENU_ITEMS.ITEM_NAME",
+          "from": [
+            "~STG_MENU_ITEMS:work.WR2Y6V76.ITEM_NAME"
+          ],
+          "expr": "ITEM_NAME"
+        },
+        {
+          "step": "Load STG.MENU_ITEMS",
+          "to": "STG.MENU_ITEMS.ITEM_CATEGORY",
+          "from": [
+            "~STG_MENU_ITEMS:work.WR2Y6V76.ITEM_CATEGORY"
+          ],
+          "expr": "ITEM_CATEGORY"
+        },
+        {
+          "step": "Load STG.MENU_ITEMS",
+          "to": "STG.MENU_ITEMS.CATEGORY_NAME",
+          "from": [
+            "~STG_MENU_ITEMS:work.WR2Y6V76.CATEGORY_NAME"
+          ],
+          "expr": "CATEGORY_NAME"
+        },
+        {
+          "step": "Load STG.MENU_ITEMS",
+          "to": "STG.MENU_ITEMS.PIZZA_SIZE",
+          "from": [
+            "~STG_MENU_ITEMS:work.WR2Y6V76.PIZZA_SIZE"
+          ],
+          "expr": "PIZZA_SIZE"
+        },
+        {
+          "step": "Load STG.MENU_ITEMS",
+          "to": "STG.MENU_ITEMS.BASE_PRICE",
+          "from": [
+            "~STG_MENU_ITEMS:work.WR2Y6V76.BASE_PRICE"
+          ],
+          "expr": "BASE_PRICE"
+        },
+        {
+          "step": "Load STG.MENU_ITEMS",
+          "to": "STG.MENU_ITEMS.IS_VEGETARIAN",
+          "from": [
+            "~STG_MENU_ITEMS:work.WR2Y6V76.IS_VEGETARIAN"
+          ],
+          "expr": "IS_VEGETARIAN"
+        }
+      ]
+    },
+    "STG_DELIVERIES": {
+      "file": "jobs/STG_DELIVERIES.sas",
+      "reads": [
+        "RAW.DELIVERIES"
+      ],
+      "writes": [
+        "STG.DELIVERIES_OK",
+        "STG.DELIVERIES_FAILED"
+      ],
+      "trigger": {
+        "text": "done(RAW_LOAD_DELIVERIES)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "STG.DELIVERIES_OK.DELIVERY_ID",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_ID"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_OK.ORDER_ID",
+          "from": [
+            "RAW.DELIVERIES.ORDER_ID"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_OK.DRIVER_ID",
+          "from": [
+            "RAW.DELIVERIES.DRIVER_ID"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_OK.DISPATCHED_TS",
+          "from": [
+            "RAW.DELIVERIES.DISPATCHED_TS"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_OK.DELIVERED_TS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERED_TS"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_OK.DELIVERY_STATUS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_STATUS"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_OK.DELIVERY_MINS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERED_TS",
+            "RAW.DELIVERIES.DISPATCHED_TS"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_FAILED.DELIVERY_ID",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_ID"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_FAILED.ORDER_ID",
+          "from": [
+            "RAW.DELIVERIES.ORDER_ID"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_FAILED.DRIVER_ID",
+          "from": [
+            "RAW.DELIVERIES.DRIVER_ID"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_FAILED.DISPATCHED_TS",
+          "from": [
+            "RAW.DELIVERIES.DISPATCHED_TS"
+          ]
+        },
+        {
+          "to": "STG.DELIVERIES_FAILED.DELIVERY_STATUS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_STATUS"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W4SLLHKG.DELIVERY_ID",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_ID"
+          ],
+          "expr": "DELIVERY_ID"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W4SLLHKG.ORDER_ID",
+          "from": [
+            "RAW.DELIVERIES.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W4SLLHKG.DRIVER_ID",
+          "from": [
+            "RAW.DELIVERIES.DRIVER_ID"
+          ],
+          "expr": "DRIVER_ID"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W4SLLHKG.DISPATCHED_TS",
+          "from": [
+            "RAW.DELIVERIES.DISPATCHED_TS"
+          ],
+          "expr": "DISPATCHED_TS"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W4SLLHKG.DELIVERED_TS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W4SLLHKG.DELIVERY_STATUS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_STATUS"
+          ],
+          "expr": "DELIVERY_STATUS"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W4SLLHKG.LOAD_DTTM",
+          "from": [
+            "RAW.DELIVERIES.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W2YJ18OA.DELIVERY_ID",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_ID"
+          ],
+          "expr": "DELIVERY_ID"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W2YJ18OA.ORDER_ID",
+          "from": [
+            "RAW.DELIVERIES.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W2YJ18OA.DRIVER_ID",
+          "from": [
+            "RAW.DELIVERIES.DRIVER_ID"
+          ],
+          "expr": "DRIVER_ID"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W2YJ18OA.DISPATCHED_TS",
+          "from": [
+            "RAW.DELIVERIES.DISPATCHED_TS"
+          ],
+          "expr": "DISPATCHED_TS"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W2YJ18OA.DELIVERED_TS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W2YJ18OA.DELIVERY_STATUS",
+          "from": [
+            "RAW.DELIVERIES.DELIVERY_STATUS"
+          ],
+          "expr": "DELIVERY_STATUS"
+        },
+        {
+          "step": "Split by status",
+          "to": "~STG_DELIVERIES:work.W2YJ18OA.LOAD_DTTM",
+          "from": [
+            "RAW.DELIVERIES.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        },
+        {
+          "step": "Load STG.DELIVERIES_OK",
+          "to": "STG.DELIVERIES_OK.DELIVERY_ID",
+          "from": [
+            "~STG_DELIVERIES:work.W4SLLHKG.DELIVERY_ID"
+          ],
+          "expr": "DELIVERY_ID"
+        },
+        {
+          "step": "Load STG.DELIVERIES_OK",
+          "to": "STG.DELIVERIES_OK.ORDER_ID",
+          "from": [
+            "~STG_DELIVERIES:work.W4SLLHKG.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load STG.DELIVERIES_OK",
+          "to": "STG.DELIVERIES_OK.DRIVER_ID",
+          "from": [
+            "~STG_DELIVERIES:work.W4SLLHKG.DRIVER_ID"
+          ],
+          "expr": "DRIVER_ID"
+        },
+        {
+          "step": "Load STG.DELIVERIES_OK",
+          "to": "STG.DELIVERIES_OK.DISPATCHED_TS",
+          "from": [
+            "~STG_DELIVERIES:work.W4SLLHKG.DISPATCHED_TS"
+          ],
+          "expr": "DISPATCHED_TS"
+        },
+        {
+          "step": "Load STG.DELIVERIES_OK",
+          "to": "STG.DELIVERIES_OK.DELIVERED_TS",
+          "from": [
+            "~STG_DELIVERIES:work.W4SLLHKG.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Load STG.DELIVERIES_OK",
+          "to": "STG.DELIVERIES_OK.DELIVERY_STATUS",
+          "from": [
+            "~STG_DELIVERIES:work.W4SLLHKG.DELIVERY_STATUS"
+          ],
+          "expr": "DELIVERY_STATUS"
+        },
+        {
+          "step": "Load STG.DELIVERIES_OK",
+          "to": "STG.DELIVERIES_OK.DELIVERY_MINS",
+          "from": [
+            "~STG_DELIVERIES:work.W4SLLHKG.DISPATCHED_TS",
+            "~STG_DELIVERIES:work.W4SLLHKG.DELIVERED_TS"
+          ],
+          "expr": "intck('minute', DISPATCHED_TS, DELIVERED_TS)"
+        },
+        {
+          "step": "Load STG.DELIVERIES_FAILED",
+          "to": "STG.DELIVERIES_FAILED.DELIVERY_ID",
+          "from": [
+            "~STG_DELIVERIES:work.W2YJ18OA.DELIVERY_ID"
+          ],
+          "expr": "DELIVERY_ID"
+        },
+        {
+          "step": "Load STG.DELIVERIES_FAILED",
+          "to": "STG.DELIVERIES_FAILED.ORDER_ID",
+          "from": [
+            "~STG_DELIVERIES:work.W2YJ18OA.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load STG.DELIVERIES_FAILED",
+          "to": "STG.DELIVERIES_FAILED.DRIVER_ID",
+          "from": [
+            "~STG_DELIVERIES:work.W2YJ18OA.DRIVER_ID"
+          ],
+          "expr": "DRIVER_ID"
+        },
+        {
+          "step": "Load STG.DELIVERIES_FAILED",
+          "to": "STG.DELIVERIES_FAILED.DISPATCHED_TS",
+          "from": [
+            "~STG_DELIVERIES:work.W2YJ18OA.DISPATCHED_TS"
+          ],
+          "expr": "DISPATCHED_TS"
+        },
+        {
+          "step": "Load STG.DELIVERIES_FAILED",
+          "to": "STG.DELIVERIES_FAILED.DELIVERY_STATUS",
+          "from": [
+            "~STG_DELIVERIES:work.W2YJ18OA.DELIVERY_STATUS"
+          ],
+          "expr": "DELIVERY_STATUS"
+        }
+      ]
+    },
+    "STG_ORDERS": {
+      "file": "jobs/STG_ORDERS.sas",
+      "reads": [
+        "RAW.ORDERS",
+        "STG.DELIVERIES_OK"
+      ],
+      "writes": [
+        "STG.ORDERS"
+      ],
+      "trigger": {
+        "text": "done(RAW_LOAD_ORDERS) AND done(STG_DELIVERIES)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "STG.ORDERS.ORDER_ID",
+          "from": [
+            "RAW.ORDERS.ORDER_ID"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.CUSTOMER_ID",
+          "from": [
+            "RAW.ORDERS.CUSTOMER_ID"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.STORE_ID",
+          "from": [
+            "RAW.ORDERS.STORE_ID"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.ORDER_TS",
+          "from": [
+            "RAW.ORDERS.ORDER_TS"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.ORDER_CHANNEL",
+          "from": [
+            "RAW.ORDERS.ORDER_CHANNEL"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.PAYMENT_METHOD",
+          "from": [
+            "RAW.ORDERS.PAYMENT_METHOD"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.ORDER_STATUS",
+          "from": [
+            "RAW.ORDERS.ORDER_STATUS"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.ORDER_TOTAL",
+          "from": [
+            "RAW.ORDERS.ORDER_TOTAL"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.DELIVERED_TS",
+          "from": [
+            "STG.DELIVERIES_OK.DELIVERED_TS"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.DELIVERY_MINS",
+          "from": [
+            "STG.DELIVERIES_OK.DELIVERY_MINS"
+          ]
+        },
+        {
+          "to": "STG.ORDERS.DELIVERED_FLAG",
+          "from": [
+            "STG.DELIVERIES_OK.ORDER_ID"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.ORDER_ID",
+          "from": [
+            "RAW.ORDERS.ORDER_ID"
+          ],
+          "expr": "o.ORDER_ID"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.CUSTOMER_ID",
+          "from": [
+            "RAW.ORDERS.CUSTOMER_ID"
+          ],
+          "expr": "o.CUSTOMER_ID"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.STORE_ID",
+          "from": [
+            "RAW.ORDERS.STORE_ID"
+          ],
+          "expr": "o.STORE_ID"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.ORDER_TS",
+          "from": [
+            "RAW.ORDERS.ORDER_TS"
+          ],
+          "expr": "o.ORDER_TS"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.ORDER_CHANNEL",
+          "from": [
+            "RAW.ORDERS.ORDER_CHANNEL"
+          ],
+          "expr": "upcase(o.ORDER_CHANNEL)"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.PAYMENT_METHOD",
+          "from": [
+            "RAW.ORDERS.PAYMENT_METHOD"
+          ],
+          "expr": "o.PAYMENT_METHOD"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.ORDER_STATUS",
+          "from": [
+            "RAW.ORDERS.ORDER_STATUS"
+          ],
+          "expr": "o.ORDER_STATUS"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.ORDER_TOTAL",
+          "from": [
+            "RAW.ORDERS.ORDER_TOTAL"
+          ],
+          "expr": "o.ORDER_TOTAL"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.DELIVERED_TS",
+          "from": [
+            "STG.DELIVERIES_OK.DELIVERED_TS"
+          ],
+          "expr": "d.DELIVERED_TS"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.DELIVERY_MINS",
+          "from": [
+            "STG.DELIVERIES_OK.DELIVERY_MINS"
+          ],
+          "expr": "d.DELIVERY_MINS"
+        },
+        {
+          "step": "Join orders to deliveries",
+          "to": "~STG_ORDERS:work.WDWD4WY6.DELIVERED_FLAG",
+          "from": [
+            "STG.DELIVERIES_OK.ORDER_ID"
+          ],
+          "expr": "case when d.ORDER_ID is not missing then 'Y' else 'N' end"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.ORDER_ID",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.CUSTOMER_ID",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.STORE_ID",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.ORDER_TS",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.ORDER_TS"
+          ],
+          "expr": "ORDER_TS"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.ORDER_CHANNEL",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.ORDER_CHANNEL"
+          ],
+          "expr": "ORDER_CHANNEL"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.PAYMENT_METHOD",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.PAYMENT_METHOD"
+          ],
+          "expr": "PAYMENT_METHOD"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.ORDER_STATUS",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.ORDER_STATUS"
+          ],
+          "expr": "ORDER_STATUS"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.ORDER_TOTAL",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.ORDER_TOTAL"
+          ],
+          "expr": "ORDER_TOTAL"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.DELIVERED_TS",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.DELIVERY_MINS",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.DELIVERY_MINS"
+          ],
+          "expr": "DELIVERY_MINS"
+        },
+        {
+          "step": "Load STG.ORDERS",
+          "to": "STG.ORDERS.DELIVERED_FLAG",
+          "from": [
+            "~STG_ORDERS:work.WDWD4WY6.DELIVERED_FLAG"
+          ],
+          "expr": "DELIVERED_FLAG"
+        }
+      ]
+    },
+    "STG_ORDER_LINES": {
+      "file": "jobs/STG_ORDER_LINES.sas",
+      "reads": [
+        "RAW.ORDER_LINES",
+        "STG.MENU_ITEMS"
+      ],
+      "writes": [
+        "STG.ORDER_LINE_REJECTS",
+        "STG.ORDER_LINES"
+      ],
+      "trigger": {
+        "text": "done(RAW_LOAD_ORDER_LINES) AND done(STG_MENU_ITEMS)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "STG.ORDER_LINE_REJECTS.ORDER_ID",
+          "from": [
+            "RAW.ORDER_LINES.ORDER_ID"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINE_REJECTS.LINE_NO",
+          "from": [
+            "RAW.ORDER_LINES.LINE_NO"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINE_REJECTS.MENU_ITEM_ID",
+          "from": [
+            "RAW.ORDER_LINES.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINE_REJECTS.QTY",
+          "from": [
+            "RAW.ORDER_LINES.QTY"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINE_REJECTS.UNIT_PRICE",
+          "from": [
+            "RAW.ORDER_LINES.UNIT_PRICE"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINE_REJECTS.ERROR_REASON",
+          "from": []
+        },
+        {
+          "to": "STG.ORDER_LINES.ORDER_ID",
+          "from": [
+            "RAW.ORDER_LINES.ORDER_ID"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINES.LINE_NO",
+          "from": [
+            "RAW.ORDER_LINES.LINE_NO"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINES.MENU_ITEM_ID",
+          "from": [
+            "RAW.ORDER_LINES.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINES.QTY",
+          "from": [
+            "RAW.ORDER_LINES.QTY"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINES.UNIT_PRICE",
+          "from": [
+            "RAW.ORDER_LINES.UNIT_PRICE",
+            "STG.MENU_ITEMS.BASE_PRICE"
+          ]
+        },
+        {
+          "to": "STG.ORDER_LINES.LINE_AMT",
+          "from": [
+            "RAW.ORDER_LINES.QTY",
+            "RAW.ORDER_LINES.UNIT_PRICE",
+            "STG.MENU_ITEMS.BASE_PRICE"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Lookup menu price",
+          "to": "~STG_ORDER_LINES:work.W1K33YUS.ORDER_ID",
+          "from": [
+            "RAW.ORDER_LINES.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "~STG_ORDER_LINES:work.W1K33YUS.LINE_NO",
+          "from": [
+            "RAW.ORDER_LINES.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "~STG_ORDER_LINES:work.W1K33YUS.MENU_ITEM_ID",
+          "from": [
+            "RAW.ORDER_LINES.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "~STG_ORDER_LINES:work.W1K33YUS.QTY",
+          "from": [
+            "RAW.ORDER_LINES.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "~STG_ORDER_LINES:work.W1K33YUS.UNIT_PRICE",
+          "from": [
+            "RAW.ORDER_LINES.UNIT_PRICE",
+            "STG.MENU_ITEMS.BASE_PRICE"
+          ],
+          "expr": "coalesce(UNIT_PRICE, BASE_PRICE)"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "~STG_ORDER_LINES:work.W1K33YUS.LINE_AMT",
+          "from": [
+            "RAW.ORDER_LINES.QTY",
+            "RAW.ORDER_LINES.UNIT_PRICE",
+            "STG.MENU_ITEMS.BASE_PRICE"
+          ],
+          "expr": "QTY * coalesce(UNIT_PRICE, BASE_PRICE)"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "STG.ORDER_LINE_REJECTS.ORDER_ID",
+          "from": [
+            "RAW.ORDER_LINES.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "STG.ORDER_LINE_REJECTS.LINE_NO",
+          "from": [
+            "RAW.ORDER_LINES.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "STG.ORDER_LINE_REJECTS.MENU_ITEM_ID",
+          "from": [
+            "RAW.ORDER_LINES.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "STG.ORDER_LINE_REJECTS.QTY",
+          "from": [
+            "RAW.ORDER_LINES.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "STG.ORDER_LINE_REJECTS.UNIT_PRICE",
+          "from": [
+            "RAW.ORDER_LINES.UNIT_PRICE"
+          ],
+          "expr": "UNIT_PRICE"
+        },
+        {
+          "step": "Lookup menu price",
+          "to": "STG.ORDER_LINE_REJECTS.ERROR_REASON",
+          "from": [],
+          "expr": "'MENU_ITEM_ID not on menu'"
+        },
+        {
+          "step": "Load STG.ORDER_LINES",
+          "to": "STG.ORDER_LINES.ORDER_ID",
+          "from": [
+            "~STG_ORDER_LINES:work.W1K33YUS.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load STG.ORDER_LINES",
+          "to": "STG.ORDER_LINES.LINE_NO",
+          "from": [
+            "~STG_ORDER_LINES:work.W1K33YUS.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Load STG.ORDER_LINES",
+          "to": "STG.ORDER_LINES.MENU_ITEM_ID",
+          "from": [
+            "~STG_ORDER_LINES:work.W1K33YUS.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Load STG.ORDER_LINES",
+          "to": "STG.ORDER_LINES.QTY",
+          "from": [
+            "~STG_ORDER_LINES:work.W1K33YUS.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Load STG.ORDER_LINES",
+          "to": "STG.ORDER_LINES.UNIT_PRICE",
+          "from": [
+            "~STG_ORDER_LINES:work.W1K33YUS.UNIT_PRICE"
+          ],
+          "expr": "UNIT_PRICE"
+        },
+        {
+          "step": "Load STG.ORDER_LINES",
+          "to": "STG.ORDER_LINES.LINE_AMT",
+          "from": [
+            "~STG_ORDER_LINES:work.W1K33YUS.LINE_AMT"
+          ],
+          "expr": "LINE_AMT"
+        }
+      ]
+    },
+    "ODS_POSTCODE": {
+      "file": "jobs/ODS_POSTCODE.sas",
+      "reads": [
+        "STG.POSTCODES"
+      ],
+      "writes": [
+        "ODS.POSTCODE"
+      ],
+      "trigger": {
+        "text": "done(STG_POSTCODES)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "ODS.POSTCODE.POSTCODE",
+          "from": [
+            "STG.POSTCODES.POSTCODE"
+          ]
+        },
+        {
+          "to": "ODS.POSTCODE.TOWN",
+          "from": [
+            "STG.POSTCODES.TOWN"
+          ]
+        },
+        {
+          "to": "ODS.POSTCODE.COUNTY",
+          "from": [
+            "STG.POSTCODES.COUNTY"
+          ]
+        },
+        {
+          "to": "ODS.POSTCODE.REGION",
+          "from": [
+            "STG.POSTCODES.REGION"
+          ]
+        },
+        {
+          "to": "ODS.POSTCODE.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Upsert ODS.POSTCODE",
+          "to": "ODS.POSTCODE.POSTCODE",
+          "from": [
+            "STG.POSTCODES.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Upsert ODS.POSTCODE",
+          "to": "ODS.POSTCODE.TOWN",
+          "from": [
+            "STG.POSTCODES.TOWN"
+          ],
+          "expr": "TOWN"
+        },
+        {
+          "step": "Upsert ODS.POSTCODE",
+          "to": "ODS.POSTCODE.COUNTY",
+          "from": [
+            "STG.POSTCODES.COUNTY"
+          ],
+          "expr": "COUNTY"
+        },
+        {
+          "step": "Upsert ODS.POSTCODE",
+          "to": "ODS.POSTCODE.REGION",
+          "from": [
+            "STG.POSTCODES.REGION"
+          ],
+          "expr": "REGION"
+        },
+        {
+          "step": "Upsert ODS.POSTCODE",
+          "to": "ODS.POSTCODE.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        }
+      ]
+    },
+    "ODS_STORE": {
+      "file": "jobs/ODS_STORE.sas",
+      "reads": [
+        "RAW.STORES",
+        "ODS.POSTCODE"
+      ],
+      "writes": [
+        "ODS.STORE"
+      ],
+      "trigger": {
+        "text": "done(ODS_POSTCODE) AND done(RAW_LOAD_STORES)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "ODS.STORE.STORE_ID",
+          "from": [
+            "RAW.STORES.STORE_ID"
+          ]
+        },
+        {
+          "to": "ODS.STORE.STORE_NAME",
+          "from": [
+            "RAW.STORES.STORE_NAME"
+          ]
+        },
+        {
+          "to": "ODS.STORE.STORE_POSTCODE",
+          "from": [
+            "RAW.STORES.STORE_POSTCODE"
+          ]
+        },
+        {
+          "to": "ODS.STORE.STORE_TOWN",
+          "from": [
+            "ODS.POSTCODE.TOWN"
+          ]
+        },
+        {
+          "to": "ODS.STORE.STORE_REGION",
+          "from": [
+            "ODS.POSTCODE.REGION"
+          ]
+        },
+        {
+          "to": "ODS.STORE.OPENED_DT",
+          "from": [
+            "RAW.STORES.OPENED_DT"
+          ]
+        },
+        {
+          "to": "ODS.STORE.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Attach town to store",
+          "to": "~ODS_STORE:work.WXDZWH9V.STORE_ID",
+          "from": [
+            "RAW.STORES.STORE_ID"
+          ],
+          "expr": "s.STORE_ID"
+        },
+        {
+          "step": "Attach town to store",
+          "to": "~ODS_STORE:work.WXDZWH9V.STORE_NAME",
+          "from": [
+            "RAW.STORES.STORE_NAME"
+          ],
+          "expr": "propcase(strip(s.STORE_NAME))"
+        },
+        {
+          "step": "Attach town to store",
+          "to": "~ODS_STORE:work.WXDZWH9V.STORE_POSTCODE",
+          "from": [
+            "RAW.STORES.STORE_POSTCODE"
+          ],
+          "expr": "upcase(compress(s.STORE_POSTCODE))"
+        },
+        {
+          "step": "Attach town to store",
+          "to": "~ODS_STORE:work.WXDZWH9V.STORE_TOWN",
+          "from": [
+            "ODS.POSTCODE.TOWN"
+          ],
+          "expr": "coalescec(p.TOWN, 'Unknown')"
+        },
+        {
+          "step": "Attach town to store",
+          "to": "~ODS_STORE:work.WXDZWH9V.STORE_REGION",
+          "from": [
+            "ODS.POSTCODE.REGION"
+          ],
+          "expr": "coalescec(p.REGION, 'Unknown')"
+        },
+        {
+          "step": "Attach town to store",
+          "to": "~ODS_STORE:work.WXDZWH9V.OPENED_DT",
+          "from": [
+            "RAW.STORES.OPENED_DT"
+          ],
+          "expr": "s.OPENED_DT"
+        },
+        {
+          "step": "Attach town to store",
+          "to": "~ODS_STORE:work.WXDZWH9V.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Upsert ODS.STORE",
+          "to": "ODS.STORE.STORE_ID",
+          "from": [
+            "~ODS_STORE:work.WXDZWH9V.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Upsert ODS.STORE",
+          "to": "ODS.STORE.STORE_NAME",
+          "from": [
+            "~ODS_STORE:work.WXDZWH9V.STORE_NAME"
+          ],
+          "expr": "STORE_NAME"
+        },
+        {
+          "step": "Upsert ODS.STORE",
+          "to": "ODS.STORE.STORE_POSTCODE",
+          "from": [
+            "~ODS_STORE:work.WXDZWH9V.STORE_POSTCODE"
+          ],
+          "expr": "STORE_POSTCODE"
+        },
+        {
+          "step": "Upsert ODS.STORE",
+          "to": "ODS.STORE.STORE_TOWN",
+          "from": [
+            "~ODS_STORE:work.WXDZWH9V.STORE_TOWN"
+          ],
+          "expr": "STORE_TOWN"
+        },
+        {
+          "step": "Upsert ODS.STORE",
+          "to": "ODS.STORE.STORE_REGION",
+          "from": [
+            "~ODS_STORE:work.WXDZWH9V.STORE_REGION"
+          ],
+          "expr": "STORE_REGION"
+        },
+        {
+          "step": "Upsert ODS.STORE",
+          "to": "ODS.STORE.OPENED_DT",
+          "from": [
+            "~ODS_STORE:work.WXDZWH9V.OPENED_DT"
+          ],
+          "expr": "OPENED_DT"
+        },
+        {
+          "step": "Upsert ODS.STORE",
+          "to": "ODS.STORE.LOAD_DTTM",
+          "from": [
+            "~ODS_STORE:work.WXDZWH9V.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ]
+    },
+    "ODS_CUSTOMER": {
+      "file": "jobs/ODS_CUSTOMER.sas",
+      "reads": [
+        "STG.CUSTOMERS",
+        "ODS.POSTCODE"
+      ],
+      "writes": [
+        "ODS.CUSTOMER"
+      ],
+      "trigger": {
+        "text": "done(ODS_POSTCODE) AND done(STG_CUSTOMERS)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "ODS.CUSTOMER.CUSTOMER_VERSION_ID",
+          "from": []
+        },
+        {
+          "to": "ODS.CUSTOMER.CUSTOMER_ID",
+          "from": [
+            "STG.CUSTOMERS.CUSTOMER_ID"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.CUSTOMER_NAME",
+          "from": [
+            "STG.CUSTOMERS.CUSTOMER_NAME"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.EMAIL",
+          "from": [
+            "STG.CUSTOMERS.EMAIL"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.PHONE",
+          "from": [
+            "STG.CUSTOMERS.PHONE"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.ADDRESS_LINE1",
+          "from": [
+            "STG.CUSTOMERS.ADDRESS_LINE1"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.POSTCODE",
+          "from": [
+            "STG.CUSTOMERS.POSTCODE"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.TOWN",
+          "from": [
+            "ODS.POSTCODE.TOWN"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.REGION",
+          "from": [
+            "ODS.POSTCODE.REGION"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.SIGNUP_DT",
+          "from": [
+            "STG.CUSTOMERS.SIGNUP_DT"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.MARKETING_OPT_IN",
+          "from": [
+            "STG.CUSTOMERS.MARKETING_OPT_IN"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.RECORD_DIGEST",
+          "from": [
+            "ODS.POSTCODE.REGION",
+            "ODS.POSTCODE.TOWN",
+            "STG.CUSTOMERS.ADDRESS_LINE1",
+            "STG.CUSTOMERS.CUSTOMER_NAME",
+            "STG.CUSTOMERS.EMAIL",
+            "STG.CUSTOMERS.MARKETING_OPT_IN",
+            "STG.CUSTOMERS.PHONE",
+            "STG.CUSTOMERS.POSTCODE"
+          ]
+        },
+        {
+          "to": "ODS.CUSTOMER.VALID_FROM_DTTM",
+          "from": []
+        },
+        {
+          "to": "ODS.CUSTOMER.VALID_TO_DTTM",
+          "from": []
+        },
+        {
+          "to": "ODS.CUSTOMER.CURRENT_IND",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.CUSTOMER_ID",
+          "from": [
+            "STG.CUSTOMERS.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.CUSTOMER_NAME",
+          "from": [
+            "STG.CUSTOMERS.CUSTOMER_NAME"
+          ],
+          "expr": "CUSTOMER_NAME"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.EMAIL",
+          "from": [
+            "STG.CUSTOMERS.EMAIL"
+          ],
+          "expr": "EMAIL"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.PHONE",
+          "from": [
+            "STG.CUSTOMERS.PHONE"
+          ],
+          "expr": "PHONE"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.ADDRESS_LINE1",
+          "from": [
+            "STG.CUSTOMERS.ADDRESS_LINE1"
+          ],
+          "expr": "ADDRESS_LINE1"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.POSTCODE",
+          "from": [
+            "STG.CUSTOMERS.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.TOWN",
+          "from": [
+            "ODS.POSTCODE.TOWN"
+          ],
+          "expr": "coalescec(TOWN, 'Unknown')"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.REGION",
+          "from": [
+            "ODS.POSTCODE.REGION"
+          ],
+          "expr": "coalescec(REGION, 'Unknown')"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.SIGNUP_DT",
+          "from": [
+            "STG.CUSTOMERS.SIGNUP_DT"
+          ],
+          "expr": "SIGNUP_DT"
+        },
+        {
+          "step": "Lookup customer town",
+          "to": "~ODS_CUSTOMER:work.WUXIO0TF.MARKETING_OPT_IN",
+          "from": [
+            "STG.CUSTOMERS.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.CUSTOMER_VERSION_ID",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.CUSTOMER_ID",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.CUSTOMER_NAME",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.CUSTOMER_NAME"
+          ],
+          "expr": "CUSTOMER_NAME"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.EMAIL",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.EMAIL"
+          ],
+          "expr": "EMAIL"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.PHONE",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.PHONE"
+          ],
+          "expr": "PHONE"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.ADDRESS_LINE1",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.ADDRESS_LINE1"
+          ],
+          "expr": "ADDRESS_LINE1"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.POSTCODE",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.POSTCODE"
+          ],
+          "expr": "POSTCODE"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.TOWN",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.TOWN"
+          ],
+          "expr": "TOWN"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.REGION",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.REGION"
+          ],
+          "expr": "REGION"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.SIGNUP_DT",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.SIGNUP_DT"
+          ],
+          "expr": "SIGNUP_DT"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.MARKETING_OPT_IN",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.RECORD_DIGEST",
+          "from": [
+            "~ODS_CUSTOMER:work.WUXIO0TF.CUSTOMER_NAME",
+            "~ODS_CUSTOMER:work.WUXIO0TF.EMAIL",
+            "~ODS_CUSTOMER:work.WUXIO0TF.PHONE",
+            "~ODS_CUSTOMER:work.WUXIO0TF.ADDRESS_LINE1",
+            "~ODS_CUSTOMER:work.WUXIO0TF.POSTCODE",
+            "~ODS_CUSTOMER:work.WUXIO0TF.TOWN",
+            "~ODS_CUSTOMER:work.WUXIO0TF.REGION",
+            "~ODS_CUSTOMER:work.WUXIO0TF.MARKETING_OPT_IN"
+          ],
+          "expr": "md5(catx('|', CUSTOMER_NAME, EMAIL, PHONE, ADDRESS_LINE1, POSTCODE, TOWN, REGION, MARKETING_OPT_IN))"
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.VALID_FROM_DTTM",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.VALID_TO_DTTM",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "SCD2 ODS.CUSTOMER",
+          "to": "ODS.CUSTOMER.CURRENT_IND",
+          "from": [],
+          "expr": null
+        }
+      ]
+    },
+    "ODS_MENU_ITEM": {
+      "file": "jobs/ODS_MENU_ITEM.sas",
+      "reads": [
+        "STG.MENU_ITEMS"
+      ],
+      "writes": [
+        "ODS.MENU_ITEM"
+      ],
+      "trigger": {
+        "text": "done(STG_MENU_ITEMS)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "ODS.MENU_ITEM.MENU_ITEM_VERSION_ID",
+          "from": []
+        },
+        {
+          "to": "ODS.MENU_ITEM.MENU_ITEM_ID",
+          "from": [
+            "STG.MENU_ITEMS.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "ODS.MENU_ITEM.ITEM_NAME",
+          "from": [
+            "STG.MENU_ITEMS.ITEM_NAME"
+          ]
+        },
+        {
+          "to": "ODS.MENU_ITEM.CATEGORY_NAME",
+          "from": [
+            "STG.MENU_ITEMS.CATEGORY_NAME"
+          ]
+        },
+        {
+          "to": "ODS.MENU_ITEM.PIZZA_SIZE",
+          "from": [
+            "STG.MENU_ITEMS.PIZZA_SIZE"
+          ]
+        },
+        {
+          "to": "ODS.MENU_ITEM.BASE_PRICE",
+          "from": [
+            "STG.MENU_ITEMS.BASE_PRICE"
+          ]
+        },
+        {
+          "to": "ODS.MENU_ITEM.IS_VEGETARIAN",
+          "from": [
+            "STG.MENU_ITEMS.IS_VEGETARIAN"
+          ]
+        },
+        {
+          "to": "ODS.MENU_ITEM.RECORD_DIGEST",
+          "from": [
+            "STG.MENU_ITEMS.BASE_PRICE",
+            "STG.MENU_ITEMS.CATEGORY_NAME",
+            "STG.MENU_ITEMS.IS_VEGETARIAN",
+            "STG.MENU_ITEMS.ITEM_NAME",
+            "STG.MENU_ITEMS.PIZZA_SIZE"
+          ]
+        },
+        {
+          "to": "ODS.MENU_ITEM.VALID_FROM_DTTM",
+          "from": []
+        },
+        {
+          "to": "ODS.MENU_ITEM.VALID_TO_DTTM",
+          "from": []
+        },
+        {
+          "to": "ODS.MENU_ITEM.CURRENT_IND",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.MENU_ITEM_VERSION_ID",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.MENU_ITEM_ID",
+          "from": [
+            "STG.MENU_ITEMS.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.ITEM_NAME",
+          "from": [
+            "STG.MENU_ITEMS.ITEM_NAME"
+          ],
+          "expr": "ITEM_NAME"
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.CATEGORY_NAME",
+          "from": [
+            "STG.MENU_ITEMS.CATEGORY_NAME"
+          ],
+          "expr": "CATEGORY_NAME"
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.PIZZA_SIZE",
+          "from": [
+            "STG.MENU_ITEMS.PIZZA_SIZE"
+          ],
+          "expr": "PIZZA_SIZE"
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.BASE_PRICE",
+          "from": [
+            "STG.MENU_ITEMS.BASE_PRICE"
+          ],
+          "expr": "BASE_PRICE"
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.IS_VEGETARIAN",
+          "from": [
+            "STG.MENU_ITEMS.IS_VEGETARIAN"
+          ],
+          "expr": "IS_VEGETARIAN"
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.RECORD_DIGEST",
+          "from": [
+            "STG.MENU_ITEMS.ITEM_NAME",
+            "STG.MENU_ITEMS.CATEGORY_NAME",
+            "STG.MENU_ITEMS.PIZZA_SIZE",
+            "STG.MENU_ITEMS.BASE_PRICE",
+            "STG.MENU_ITEMS.IS_VEGETARIAN"
+          ],
+          "expr": "md5(catx('|', ITEM_NAME, CATEGORY_NAME, PIZZA_SIZE, BASE_PRICE, IS_VEGETARIAN))"
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.VALID_FROM_DTTM",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.VALID_TO_DTTM",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "SCD2 ODS.MENU_ITEM",
+          "to": "ODS.MENU_ITEM.CURRENT_IND",
+          "from": [],
+          "expr": null
+        }
+      ]
+    },
+    "ODS_ORDERS": {
+      "file": "jobs/ODS_ORDERS.sas",
+      "reads": [
+        "STG.ORDERS",
+        "STG.ORDER_LINES"
+      ],
+      "writes": [
+        "ODS.PIZZA_ORDER",
+        "ODS.ORDER_LINE"
+      ],
+      "trigger": {
+        "text": "done(STG_ORDERS) AND done(STG_ORDER_LINES)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "ODS.PIZZA_ORDER.ORDER_ID",
+          "from": [
+            "STG.ORDERS.ORDER_ID"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.CUSTOMER_ID",
+          "from": [
+            "STG.ORDERS.CUSTOMER_ID"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.STORE_ID",
+          "from": [
+            "STG.ORDERS.STORE_ID"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.ORDER_TS",
+          "from": [
+            "STG.ORDERS.ORDER_TS"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.ORDER_CHANNEL",
+          "from": [
+            "STG.ORDERS.ORDER_CHANNEL"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.PAYMENT_METHOD",
+          "from": [
+            "STG.ORDERS.PAYMENT_METHOD"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.ORDER_STATUS",
+          "from": [
+            "STG.ORDERS.ORDER_STATUS"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.ORDER_TOTAL",
+          "from": [
+            "STG.ORDERS.ORDER_TOTAL"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.DELIVERED_TS",
+          "from": [
+            "STG.ORDERS.DELIVERED_TS"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.DELIVERY_MINS",
+          "from": [
+            "STG.ORDERS.DELIVERY_MINS"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.DELIVERED_FLAG",
+          "from": [
+            "STG.ORDERS.DELIVERED_FLAG"
+          ]
+        },
+        {
+          "to": "ODS.PIZZA_ORDER.LOAD_DTTM",
+          "from": []
+        },
+        {
+          "to": "ODS.ORDER_LINE.ORDER_ID",
+          "from": [
+            "STG.ORDER_LINES.ORDER_ID"
+          ]
+        },
+        {
+          "to": "ODS.ORDER_LINE.LINE_NO",
+          "from": [
+            "STG.ORDER_LINES.LINE_NO"
+          ]
+        },
+        {
+          "to": "ODS.ORDER_LINE.MENU_ITEM_ID",
+          "from": [
+            "STG.ORDER_LINES.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "ODS.ORDER_LINE.QTY",
+          "from": [
+            "STG.ORDER_LINES.QTY"
+          ]
+        },
+        {
+          "to": "ODS.ORDER_LINE.UNIT_PRICE",
+          "from": [
+            "STG.ORDER_LINES.UNIT_PRICE"
+          ]
+        },
+        {
+          "to": "ODS.ORDER_LINE.LINE_AMT",
+          "from": [
+            "STG.ORDER_LINES.LINE_AMT"
+          ]
+        },
+        {
+          "to": "ODS.ORDER_LINE.LOAD_DTTM",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.ORDER_ID",
+          "from": [
+            "STG.ORDERS.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.CUSTOMER_ID",
+          "from": [
+            "STG.ORDERS.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.STORE_ID",
+          "from": [
+            "STG.ORDERS.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.ORDER_TS",
+          "from": [
+            "STG.ORDERS.ORDER_TS"
+          ],
+          "expr": "ORDER_TS"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.ORDER_CHANNEL",
+          "from": [
+            "STG.ORDERS.ORDER_CHANNEL"
+          ],
+          "expr": "ORDER_CHANNEL"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.PAYMENT_METHOD",
+          "from": [
+            "STG.ORDERS.PAYMENT_METHOD"
+          ],
+          "expr": "PAYMENT_METHOD"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.ORDER_STATUS",
+          "from": [
+            "STG.ORDERS.ORDER_STATUS"
+          ],
+          "expr": "ORDER_STATUS"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.ORDER_TOTAL",
+          "from": [
+            "STG.ORDERS.ORDER_TOTAL"
+          ],
+          "expr": "ORDER_TOTAL"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.DELIVERED_TS",
+          "from": [
+            "STG.ORDERS.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.DELIVERY_MINS",
+          "from": [
+            "STG.ORDERS.DELIVERY_MINS"
+          ],
+          "expr": "DELIVERY_MINS"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.DELIVERED_FLAG",
+          "from": [
+            "STG.ORDERS.DELIVERED_FLAG"
+          ],
+          "expr": "DELIVERED_FLAG"
+        },
+        {
+          "step": "Extract orders",
+          "to": "~ODS_ORDERS:work.WZT69RXJ.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.ORDER_ID",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.CUSTOMER_ID",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.STORE_ID",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.ORDER_TS",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.ORDER_TS"
+          ],
+          "expr": "ORDER_TS"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.ORDER_CHANNEL",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.ORDER_CHANNEL"
+          ],
+          "expr": "ORDER_CHANNEL"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.PAYMENT_METHOD",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.PAYMENT_METHOD"
+          ],
+          "expr": "PAYMENT_METHOD"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.ORDER_STATUS",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.ORDER_STATUS"
+          ],
+          "expr": "ORDER_STATUS"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.ORDER_TOTAL",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.ORDER_TOTAL"
+          ],
+          "expr": "ORDER_TOTAL"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.DELIVERED_TS",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.DELIVERED_TS"
+          ],
+          "expr": "DELIVERED_TS"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.DELIVERY_MINS",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.DELIVERY_MINS"
+          ],
+          "expr": "DELIVERY_MINS"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.DELIVERED_FLAG",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.DELIVERED_FLAG"
+          ],
+          "expr": "DELIVERED_FLAG"
+        },
+        {
+          "step": "Upsert ODS.PIZZA_ORDER",
+          "to": "ODS.PIZZA_ORDER.LOAD_DTTM",
+          "from": [
+            "~ODS_ORDERS:work.WZT69RXJ.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        },
+        {
+          "step": "Extract order lines",
+          "to": "~ODS_ORDERS:work.WO3NMP93.ORDER_ID",
+          "from": [
+            "STG.ORDER_LINES.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Extract order lines",
+          "to": "~ODS_ORDERS:work.WO3NMP93.LINE_NO",
+          "from": [
+            "STG.ORDER_LINES.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Extract order lines",
+          "to": "~ODS_ORDERS:work.WO3NMP93.MENU_ITEM_ID",
+          "from": [
+            "STG.ORDER_LINES.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Extract order lines",
+          "to": "~ODS_ORDERS:work.WO3NMP93.QTY",
+          "from": [
+            "STG.ORDER_LINES.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Extract order lines",
+          "to": "~ODS_ORDERS:work.WO3NMP93.UNIT_PRICE",
+          "from": [
+            "STG.ORDER_LINES.UNIT_PRICE"
+          ],
+          "expr": "UNIT_PRICE"
+        },
+        {
+          "step": "Extract order lines",
+          "to": "~ODS_ORDERS:work.WO3NMP93.LINE_AMT",
+          "from": [
+            "STG.ORDER_LINES.LINE_AMT"
+          ],
+          "expr": "LINE_AMT"
+        },
+        {
+          "step": "Extract order lines",
+          "to": "~ODS_ORDERS:work.WO3NMP93.LOAD_DTTM",
+          "from": [],
+          "expr": "datetime()"
+        },
+        {
+          "step": "Upsert ODS.ORDER_LINE",
+          "to": "ODS.ORDER_LINE.ORDER_ID",
+          "from": [
+            "~ODS_ORDERS:work.WO3NMP93.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Upsert ODS.ORDER_LINE",
+          "to": "ODS.ORDER_LINE.LINE_NO",
+          "from": [
+            "~ODS_ORDERS:work.WO3NMP93.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Upsert ODS.ORDER_LINE",
+          "to": "ODS.ORDER_LINE.MENU_ITEM_ID",
+          "from": [
+            "~ODS_ORDERS:work.WO3NMP93.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Upsert ODS.ORDER_LINE",
+          "to": "ODS.ORDER_LINE.QTY",
+          "from": [
+            "~ODS_ORDERS:work.WO3NMP93.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Upsert ODS.ORDER_LINE",
+          "to": "ODS.ORDER_LINE.UNIT_PRICE",
+          "from": [
+            "~ODS_ORDERS:work.WO3NMP93.UNIT_PRICE"
+          ],
+          "expr": "UNIT_PRICE"
+        },
+        {
+          "step": "Upsert ODS.ORDER_LINE",
+          "to": "ODS.ORDER_LINE.LINE_AMT",
+          "from": [
+            "~ODS_ORDERS:work.WO3NMP93.LINE_AMT"
+          ],
+          "expr": "LINE_AMT"
+        },
+        {
+          "step": "Upsert ODS.ORDER_LINE",
+          "to": "ODS.ORDER_LINE.LOAD_DTTM",
+          "from": [
+            "~ODS_ORDERS:work.WO3NMP93.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ]
+    },
+    "MART_DIM_DATE": {
+      "file": "jobs/MART_DIM_DATE.sas",
+      "reads": [],
+      "writes": [
+        "MART.DIM_DATE"
+      ],
+      "trigger": {
+        "text": "time(02:00)",
+        "type": "time"
+      },
+      "columns": [
+        {
+          "to": "MART.DIM_DATE.DATE_SK",
+          "from": []
+        },
+        {
+          "to": "MART.DIM_DATE.CALENDAR_DT",
+          "from": []
+        },
+        {
+          "to": "MART.DIM_DATE.CAL_YEAR",
+          "from": []
+        },
+        {
+          "to": "MART.DIM_DATE.CAL_MONTH",
+          "from": []
+        },
+        {
+          "to": "MART.DIM_DATE.YEAR_MONTH",
+          "from": []
+        },
+        {
+          "to": "MART.DIM_DATE.DAY_NAME",
+          "from": []
+        },
+        {
+          "to": "MART.DIM_DATE.IS_WEEKEND",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Generate calendar",
+          "to": "~MART_DIM_DATE:work.WYU8VM85.DATE_SK",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "Generate calendar",
+          "to": "~MART_DIM_DATE:work.WYU8VM85.CALENDAR_DT",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "Generate calendar",
+          "to": "~MART_DIM_DATE:work.WYU8VM85.CAL_YEAR",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "Generate calendar",
+          "to": "~MART_DIM_DATE:work.WYU8VM85.CAL_MONTH",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "Generate calendar",
+          "to": "~MART_DIM_DATE:work.WYU8VM85.YEAR_MONTH",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "Generate calendar",
+          "to": "~MART_DIM_DATE:work.WYU8VM85.DAY_NAME",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "Generate calendar",
+          "to": "~MART_DIM_DATE:work.WYU8VM85.IS_WEEKEND",
+          "from": [],
+          "expr": null
+        },
+        {
+          "step": "Load MART.DIM_DATE",
+          "to": "MART.DIM_DATE.DATE_SK",
+          "from": [
+            "~MART_DIM_DATE:work.WYU8VM85.DATE_SK"
+          ],
+          "expr": "DATE_SK"
+        },
+        {
+          "step": "Load MART.DIM_DATE",
+          "to": "MART.DIM_DATE.CALENDAR_DT",
+          "from": [
+            "~MART_DIM_DATE:work.WYU8VM85.CALENDAR_DT"
+          ],
+          "expr": "CALENDAR_DT"
+        },
+        {
+          "step": "Load MART.DIM_DATE",
+          "to": "MART.DIM_DATE.CAL_YEAR",
+          "from": [
+            "~MART_DIM_DATE:work.WYU8VM85.CAL_YEAR"
+          ],
+          "expr": "CAL_YEAR"
+        },
+        {
+          "step": "Load MART.DIM_DATE",
+          "to": "MART.DIM_DATE.CAL_MONTH",
+          "from": [
+            "~MART_DIM_DATE:work.WYU8VM85.CAL_MONTH"
+          ],
+          "expr": "CAL_MONTH"
+        },
+        {
+          "step": "Load MART.DIM_DATE",
+          "to": "MART.DIM_DATE.YEAR_MONTH",
+          "from": [
+            "~MART_DIM_DATE:work.WYU8VM85.YEAR_MONTH"
+          ],
+          "expr": "YEAR_MONTH"
+        },
+        {
+          "step": "Load MART.DIM_DATE",
+          "to": "MART.DIM_DATE.DAY_NAME",
+          "from": [
+            "~MART_DIM_DATE:work.WYU8VM85.DAY_NAME"
+          ],
+          "expr": "DAY_NAME"
+        },
+        {
+          "step": "Load MART.DIM_DATE",
+          "to": "MART.DIM_DATE.IS_WEEKEND",
+          "from": [
+            "~MART_DIM_DATE:work.WYU8VM85.IS_WEEKEND"
+          ],
+          "expr": "IS_WEEKEND"
+        }
+      ]
+    },
+    "MART_DIM_CUSTOMER": {
+      "file": "jobs/MART_DIM_CUSTOMER.sas",
+      "reads": [
+        "ODS.CUSTOMER"
+      ],
+      "writes": [
+        "MART.DIM_CUSTOMER"
+      ],
+      "trigger": {
+        "text": "done(ODS_CUSTOMER)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_SK",
+          "from": [
+            "ODS.CUSTOMER.CUSTOMER_VERSION_ID"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_ID",
+          "from": [
+            "ODS.CUSTOMER.CUSTOMER_ID"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_NAME",
+          "from": [
+            "ODS.CUSTOMER.CUSTOMER_NAME"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_TOWN",
+          "from": [
+            "ODS.CUSTOMER.TOWN"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_REGION",
+          "from": [
+            "ODS.CUSTOMER.REGION"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.MARKETING_OPT_IN",
+          "from": [
+            "ODS.CUSTOMER.MARKETING_OPT_IN"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.VALID_FROM_DTTM",
+          "from": [
+            "ODS.CUSTOMER.VALID_FROM_DTTM"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.VALID_TO_DTTM",
+          "from": [
+            "ODS.CUSTOMER.VALID_TO_DTTM"
+          ]
+        },
+        {
+          "to": "MART.DIM_CUSTOMER.CURRENT_IND",
+          "from": [
+            "ODS.CUSTOMER.CURRENT_IND"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_SK",
+          "from": [
+            "ODS.CUSTOMER.CUSTOMER_VERSION_ID"
+          ],
+          "expr": "CUSTOMER_VERSION_ID"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_ID",
+          "from": [
+            "ODS.CUSTOMER.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_NAME",
+          "from": [
+            "ODS.CUSTOMER.CUSTOMER_NAME"
+          ],
+          "expr": "CUSTOMER_NAME"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_TOWN",
+          "from": [
+            "ODS.CUSTOMER.TOWN"
+          ],
+          "expr": "TOWN"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_REGION",
+          "from": [
+            "ODS.CUSTOMER.REGION"
+          ],
+          "expr": "REGION"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.MARKETING_OPT_IN",
+          "from": [
+            "ODS.CUSTOMER.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.VALID_FROM_DTTM",
+          "from": [
+            "ODS.CUSTOMER.VALID_FROM_DTTM"
+          ],
+          "expr": "VALID_FROM_DTTM"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.VALID_TO_DTTM",
+          "from": [
+            "ODS.CUSTOMER.VALID_TO_DTTM"
+          ],
+          "expr": "VALID_TO_DTTM"
+        },
+        {
+          "step": "Shape customer dimension",
+          "to": "~MART_DIM_CUSTOMER:work.WVPB0YS2.CURRENT_IND",
+          "from": [
+            "ODS.CUSTOMER.CURRENT_IND"
+          ],
+          "expr": "CURRENT_IND"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_SK",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_SK"
+          ],
+          "expr": "CUSTOMER_SK"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_ID",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_ID"
+          ],
+          "expr": "CUSTOMER_ID"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_NAME",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_NAME"
+          ],
+          "expr": "CUSTOMER_NAME"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_TOWN",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_TOWN"
+          ],
+          "expr": "CUSTOMER_TOWN"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.CUSTOMER_REGION",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.CUSTOMER_REGION"
+          ],
+          "expr": "CUSTOMER_REGION"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.MARKETING_OPT_IN",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.MARKETING_OPT_IN"
+          ],
+          "expr": "MARKETING_OPT_IN"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.VALID_FROM_DTTM",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.VALID_FROM_DTTM"
+          ],
+          "expr": "VALID_FROM_DTTM"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.VALID_TO_DTTM",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.VALID_TO_DTTM"
+          ],
+          "expr": "VALID_TO_DTTM"
+        },
+        {
+          "step": "Load MART.DIM_CUSTOMER",
+          "to": "MART.DIM_CUSTOMER.CURRENT_IND",
+          "from": [
+            "~MART_DIM_CUSTOMER:work.WVPB0YS2.CURRENT_IND"
+          ],
+          "expr": "CURRENT_IND"
+        }
+      ]
+    },
+    "MART_DIM_STORE": {
+      "file": "jobs/MART_DIM_STORE.sas",
+      "reads": [
+        "ODS.STORE",
+        "MART.DIM_STORE"
+      ],
+      "writes": [
+        "MART.DIM_STORE"
+      ],
+      "trigger": {
+        "text": "done(ODS_STORE)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.DIM_STORE.STORE_SK",
+          "from": [
+            "MART.DIM_STORE.STORE_SK"
+          ]
+        },
+        {
+          "to": "MART.DIM_STORE.STORE_ID",
+          "from": [
+            "ODS.STORE.STORE_ID"
+          ]
+        },
+        {
+          "to": "MART.DIM_STORE.STORE_NAME",
+          "from": [
+            "ODS.STORE.STORE_NAME"
+          ]
+        },
+        {
+          "to": "MART.DIM_STORE.STORE_TOWN",
+          "from": [
+            "ODS.STORE.STORE_TOWN"
+          ]
+        },
+        {
+          "to": "MART.DIM_STORE.STORE_REGION",
+          "from": [
+            "ODS.STORE.STORE_REGION"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Shape store dimension",
+          "to": "~MART_DIM_STORE:work.W4MADIGT.STORE_ID",
+          "from": [
+            "ODS.STORE.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Shape store dimension",
+          "to": "~MART_DIM_STORE:work.W4MADIGT.STORE_NAME",
+          "from": [
+            "ODS.STORE.STORE_NAME"
+          ],
+          "expr": "STORE_NAME"
+        },
+        {
+          "step": "Shape store dimension",
+          "to": "~MART_DIM_STORE:work.W4MADIGT.STORE_TOWN",
+          "from": [
+            "ODS.STORE.STORE_TOWN"
+          ],
+          "expr": "STORE_TOWN"
+        },
+        {
+          "step": "Shape store dimension",
+          "to": "~MART_DIM_STORE:work.W4MADIGT.STORE_REGION",
+          "from": [
+            "ODS.STORE.STORE_REGION"
+          ],
+          "expr": "STORE_REGION"
+        },
+        {
+          "step": "Assign STORE_SK",
+          "to": "~MART_DIM_STORE:work.WXJWWJ8K.STORE_ID",
+          "from": [
+            "~MART_DIM_STORE:work.W4MADIGT.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Assign STORE_SK",
+          "to": "~MART_DIM_STORE:work.WXJWWJ8K.STORE_NAME",
+          "from": [
+            "~MART_DIM_STORE:work.W4MADIGT.STORE_NAME"
+          ],
+          "expr": "STORE_NAME"
+        },
+        {
+          "step": "Assign STORE_SK",
+          "to": "~MART_DIM_STORE:work.WXJWWJ8K.STORE_TOWN",
+          "from": [
+            "~MART_DIM_STORE:work.W4MADIGT.STORE_TOWN"
+          ],
+          "expr": "STORE_TOWN"
+        },
+        {
+          "step": "Assign STORE_SK",
+          "to": "~MART_DIM_STORE:work.WXJWWJ8K.STORE_REGION",
+          "from": [
+            "~MART_DIM_STORE:work.W4MADIGT.STORE_REGION"
+          ],
+          "expr": "STORE_REGION"
+        },
+        {
+          "step": "Assign STORE_SK",
+          "to": "~MART_DIM_STORE:work.WXJWWJ8K.STORE_SK",
+          "from": [
+            "MART.DIM_STORE.STORE_SK"
+          ],
+          "expr": "STORE_SK"
+        },
+        {
+          "step": "Upsert MART.DIM_STORE",
+          "to": "MART.DIM_STORE.STORE_SK",
+          "from": [
+            "~MART_DIM_STORE:work.WXJWWJ8K.STORE_SK"
+          ],
+          "expr": "STORE_SK"
+        },
+        {
+          "step": "Upsert MART.DIM_STORE",
+          "to": "MART.DIM_STORE.STORE_ID",
+          "from": [
+            "~MART_DIM_STORE:work.WXJWWJ8K.STORE_ID"
+          ],
+          "expr": "STORE_ID"
+        },
+        {
+          "step": "Upsert MART.DIM_STORE",
+          "to": "MART.DIM_STORE.STORE_NAME",
+          "from": [
+            "~MART_DIM_STORE:work.WXJWWJ8K.STORE_NAME"
+          ],
+          "expr": "STORE_NAME"
+        },
+        {
+          "step": "Upsert MART.DIM_STORE",
+          "to": "MART.DIM_STORE.STORE_TOWN",
+          "from": [
+            "~MART_DIM_STORE:work.WXJWWJ8K.STORE_TOWN"
+          ],
+          "expr": "STORE_TOWN"
+        },
+        {
+          "step": "Upsert MART.DIM_STORE",
+          "to": "MART.DIM_STORE.STORE_REGION",
+          "from": [
+            "~MART_DIM_STORE:work.WXJWWJ8K.STORE_REGION"
+          ],
+          "expr": "STORE_REGION"
+        }
+      ]
+    },
+    "MART_DIM_PRODUCT": {
+      "file": "jobs/MART_DIM_PRODUCT.sas",
+      "reads": [
+        "ODS.MENU_ITEM"
+      ],
+      "writes": [
+        "MART.DIM_PRODUCT"
+      ],
+      "trigger": {
+        "text": "done(ODS_MENU_ITEM)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.DIM_PRODUCT.PRODUCT_SK",
+          "from": [
+            "ODS.MENU_ITEM.MENU_ITEM_VERSION_ID"
+          ]
+        },
+        {
+          "to": "MART.DIM_PRODUCT.MENU_ITEM_ID",
+          "from": [
+            "ODS.MENU_ITEM.MENU_ITEM_ID"
+          ]
+        },
+        {
+          "to": "MART.DIM_PRODUCT.PRODUCT_NAME",
+          "from": [
+            "ODS.MENU_ITEM.ITEM_NAME"
+          ]
+        },
+        {
+          "to": "MART.DIM_PRODUCT.CATEGORY_NAME",
+          "from": [
+            "ODS.MENU_ITEM.CATEGORY_NAME"
+          ]
+        },
+        {
+          "to": "MART.DIM_PRODUCT.PIZZA_SIZE",
+          "from": [
+            "ODS.MENU_ITEM.PIZZA_SIZE"
+          ]
+        },
+        {
+          "to": "MART.DIM_PRODUCT.IS_VEGETARIAN",
+          "from": [
+            "ODS.MENU_ITEM.IS_VEGETARIAN"
+          ]
+        },
+        {
+          "to": "MART.DIM_PRODUCT.VALID_FROM_DTTM",
+          "from": [
+            "ODS.MENU_ITEM.VALID_FROM_DTTM"
+          ]
+        },
+        {
+          "to": "MART.DIM_PRODUCT.VALID_TO_DTTM",
+          "from": [
+            "ODS.MENU_ITEM.VALID_TO_DTTM"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.PRODUCT_SK",
+          "from": [
+            "ODS.MENU_ITEM.MENU_ITEM_VERSION_ID"
+          ],
+          "expr": "MENU_ITEM_VERSION_ID"
+        },
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.MENU_ITEM_ID",
+          "from": [
+            "ODS.MENU_ITEM.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.PRODUCT_NAME",
+          "from": [
+            "ODS.MENU_ITEM.ITEM_NAME"
+          ],
+          "expr": "ITEM_NAME"
+        },
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.CATEGORY_NAME",
+          "from": [
+            "ODS.MENU_ITEM.CATEGORY_NAME"
+          ],
+          "expr": "CATEGORY_NAME"
+        },
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.PIZZA_SIZE",
+          "from": [
+            "ODS.MENU_ITEM.PIZZA_SIZE"
+          ],
+          "expr": "PIZZA_SIZE"
+        },
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.IS_VEGETARIAN",
+          "from": [
+            "ODS.MENU_ITEM.IS_VEGETARIAN"
+          ],
+          "expr": "IS_VEGETARIAN"
+        },
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.VALID_FROM_DTTM",
+          "from": [
+            "ODS.MENU_ITEM.VALID_FROM_DTTM"
+          ],
+          "expr": "VALID_FROM_DTTM"
+        },
+        {
+          "step": "Shape product dimension",
+          "to": "~MART_DIM_PRODUCT:work.W9CPEB14.VALID_TO_DTTM",
+          "from": [
+            "ODS.MENU_ITEM.VALID_TO_DTTM"
+          ],
+          "expr": "VALID_TO_DTTM"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.PRODUCT_SK",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.PRODUCT_SK"
+          ],
+          "expr": "PRODUCT_SK"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.MENU_ITEM_ID",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.MENU_ITEM_ID"
+          ],
+          "expr": "MENU_ITEM_ID"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.PRODUCT_NAME",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.PRODUCT_NAME"
+          ],
+          "expr": "PRODUCT_NAME"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.CATEGORY_NAME",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.CATEGORY_NAME"
+          ],
+          "expr": "CATEGORY_NAME"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.PIZZA_SIZE",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.PIZZA_SIZE"
+          ],
+          "expr": "PIZZA_SIZE"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.IS_VEGETARIAN",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.IS_VEGETARIAN"
+          ],
+          "expr": "IS_VEGETARIAN"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.VALID_FROM_DTTM",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.VALID_FROM_DTTM"
+          ],
+          "expr": "VALID_FROM_DTTM"
+        },
+        {
+          "step": "Load MART.DIM_PRODUCT",
+          "to": "MART.DIM_PRODUCT.VALID_TO_DTTM",
+          "from": [
+            "~MART_DIM_PRODUCT:work.W9CPEB14.VALID_TO_DTTM"
+          ],
+          "expr": "VALID_TO_DTTM"
+        }
+      ]
+    },
+    "MART_FACT_ORDER_LINE": {
+      "file": "jobs/MART_FACT_ORDER_LINE.sas",
+      "reads": [
+        "ODS.ORDER_LINE",
+        "ODS.PIZZA_ORDER",
+        "MART.DIM_CUSTOMER",
+        "MART.DIM_STORE",
+        "MART.DIM_PRODUCT",
+        "MART.DIM_DATE"
+      ],
+      "writes": [
+        "MART.FACT_ORDER_LINE"
+      ],
+      "trigger": {
+        "text": "done(MART_DIM_CUSTOMER) AND done(MART_DIM_DATE) AND done(MART_DIM_PRODUCT) AND done(MART_DIM_STORE) AND done(ODS_ORDERS)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.FACT_ORDER_LINE.DATE_SK",
+          "from": [
+            "MART.DIM_DATE.DATE_SK"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.CUSTOMER_SK",
+          "from": [
+            "MART.DIM_CUSTOMER.CUSTOMER_SK"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.STORE_SK",
+          "from": [
+            "MART.DIM_STORE.STORE_SK"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.PRODUCT_SK",
+          "from": [
+            "MART.DIM_PRODUCT.PRODUCT_SK"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.ORDER_ID",
+          "from": [
+            "ODS.ORDER_LINE.ORDER_ID"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.LINE_NO",
+          "from": [
+            "ODS.ORDER_LINE.LINE_NO"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.ORDER_CHANNEL",
+          "from": [
+            "ODS.PIZZA_ORDER.ORDER_CHANNEL"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.QTY",
+          "from": [
+            "ODS.ORDER_LINE.QTY"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.LINE_AMT",
+          "from": [
+            "ODS.ORDER_LINE.LINE_AMT"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.DELIVERED_FLAG",
+          "from": [
+            "ODS.PIZZA_ORDER.DELIVERED_FLAG"
+          ]
+        },
+        {
+          "to": "MART.FACT_ORDER_LINE.DELIVERY_MINS",
+          "from": [
+            "ODS.PIZZA_ORDER.DELIVERY_MINS"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.DATE_SK",
+          "from": [
+            "MART.DIM_DATE.DATE_SK"
+          ],
+          "expr": "coalesce(d.DATE_SK, -1)"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.CUSTOMER_SK",
+          "from": [
+            "MART.DIM_CUSTOMER.CUSTOMER_SK"
+          ],
+          "expr": "coalesce(c.CUSTOMER_SK, -1)"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.STORE_SK",
+          "from": [
+            "MART.DIM_STORE.STORE_SK"
+          ],
+          "expr": "coalesce(s.STORE_SK, -1)"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.PRODUCT_SK",
+          "from": [
+            "MART.DIM_PRODUCT.PRODUCT_SK"
+          ],
+          "expr": "coalesce(p.PRODUCT_SK, -1)"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.ORDER_ID",
+          "from": [
+            "ODS.ORDER_LINE.ORDER_ID"
+          ],
+          "expr": "l.ORDER_ID"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.LINE_NO",
+          "from": [
+            "ODS.ORDER_LINE.LINE_NO"
+          ],
+          "expr": "l.LINE_NO"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.ORDER_CHANNEL",
+          "from": [
+            "ODS.PIZZA_ORDER.ORDER_CHANNEL"
+          ],
+          "expr": "o.ORDER_CHANNEL"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.QTY",
+          "from": [
+            "ODS.ORDER_LINE.QTY"
+          ],
+          "expr": "l.QTY"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.LINE_AMT",
+          "from": [
+            "ODS.ORDER_LINE.LINE_AMT"
+          ],
+          "expr": "l.LINE_AMT"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.DELIVERED_FLAG",
+          "from": [
+            "ODS.PIZZA_ORDER.DELIVERED_FLAG"
+          ],
+          "expr": "o.DELIVERED_FLAG"
+        },
+        {
+          "step": "Join lines to dimensions",
+          "to": "~MART_FACT_ORDER_LINE:work.WO3LBAZU.DELIVERY_MINS",
+          "from": [
+            "ODS.PIZZA_ORDER.DELIVERY_MINS"
+          ],
+          "expr": "o.DELIVERY_MINS"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.DATE_SK",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.DATE_SK"
+          ],
+          "expr": "DATE_SK"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.CUSTOMER_SK",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.CUSTOMER_SK"
+          ],
+          "expr": "CUSTOMER_SK"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.STORE_SK",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.STORE_SK"
+          ],
+          "expr": "STORE_SK"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.PRODUCT_SK",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.PRODUCT_SK"
+          ],
+          "expr": "PRODUCT_SK"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.ORDER_ID",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.ORDER_ID"
+          ],
+          "expr": "ORDER_ID"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.LINE_NO",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.LINE_NO"
+          ],
+          "expr": "LINE_NO"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.ORDER_CHANNEL",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.ORDER_CHANNEL"
+          ],
+          "expr": "ORDER_CHANNEL"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.QTY",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.QTY"
+          ],
+          "expr": "QTY"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.LINE_AMT",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.LINE_AMT"
+          ],
+          "expr": "LINE_AMT"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.DELIVERED_FLAG",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.DELIVERED_FLAG"
+          ],
+          "expr": "DELIVERED_FLAG"
+        },
+        {
+          "step": "Load MART.FACT_ORDER_LINE",
+          "to": "MART.FACT_ORDER_LINE.DELIVERY_MINS",
+          "from": [
+            "~MART_FACT_ORDER_LINE:work.WO3LBAZU.DELIVERY_MINS"
+          ],
+          "expr": "DELIVERY_MINS"
+        }
+      ]
+    },
+    "MART_ORDERS_BY_CUSTOMER_TOWN": {
+      "file": "jobs/MART_ORDERS_BY_CUSTOMER_TOWN.sas",
+      "reads": [
+        "MART.FACT_ORDER_LINE",
+        "MART.DIM_CUSTOMER",
+        "MART.DIM_DATE",
+        "MART.DIM_PRODUCT"
+      ],
+      "writes": [
+        "MART.ORDERS_BY_CUSTOMER_TOWN"
+      ],
+      "trigger": {
+        "text": "done(MART_DIM_CUSTOMER) AND done(MART_DIM_DATE) AND done(MART_DIM_PRODUCT) AND done(MART_FACT_ORDER_LINE)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.CUSTOMER_TOWN",
+          "from": [
+            "MART.DIM_CUSTOMER.CUSTOMER_TOWN"
+          ]
+        },
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.CUSTOMER_REGION",
+          "from": [
+            "MART.DIM_CUSTOMER.CUSTOMER_REGION"
+          ]
+        },
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.YEAR_MONTH",
+          "from": [
+            "MART.DIM_DATE.YEAR_MONTH"
+          ]
+        },
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.CATEGORY_NAME",
+          "from": [
+            "MART.DIM_PRODUCT.CATEGORY_NAME"
+          ]
+        },
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.ORDER_COUNT",
+          "from": [
+            "MART.FACT_ORDER_LINE.ORDER_ID"
+          ]
+        },
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.PIZZA_QTY",
+          "from": [
+            "MART.DIM_PRODUCT.CATEGORY_NAME",
+            "MART.FACT_ORDER_LINE.QTY"
+          ]
+        },
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.REVENUE",
+          "from": [
+            "MART.FACT_ORDER_LINE.LINE_AMT"
+          ]
+        },
+        {
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.AVG_ORDER_VALUE",
+          "from": [
+            "MART.FACT_ORDER_LINE.LINE_AMT",
+            "MART.FACT_ORDER_LINE.ORDER_ID"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.CUSTOMER_TOWN",
+          "from": [
+            "MART.DIM_CUSTOMER.CUSTOMER_TOWN"
+          ],
+          "expr": "c.CUSTOMER_TOWN"
+        },
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.CUSTOMER_REGION",
+          "from": [
+            "MART.DIM_CUSTOMER.CUSTOMER_REGION"
+          ],
+          "expr": "c.CUSTOMER_REGION"
+        },
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.YEAR_MONTH",
+          "from": [
+            "MART.DIM_DATE.YEAR_MONTH"
+          ],
+          "expr": "d.YEAR_MONTH"
+        },
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.CATEGORY_NAME",
+          "from": [
+            "MART.DIM_PRODUCT.CATEGORY_NAME"
+          ],
+          "expr": "p.CATEGORY_NAME"
+        },
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.ORDER_COUNT",
+          "from": [
+            "MART.FACT_ORDER_LINE.ORDER_ID"
+          ],
+          "expr": "count(distinct f.ORDER_ID)"
+        },
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.PIZZA_QTY",
+          "from": [
+            "MART.DIM_PRODUCT.CATEGORY_NAME",
+            "MART.FACT_ORDER_LINE.QTY"
+          ],
+          "expr": "sum(case when p.CATEGORY_NAME = 'Pizza' then f.QTY else 0 end)"
+        },
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.REVENUE",
+          "from": [
+            "MART.FACT_ORDER_LINE.LINE_AMT"
+          ],
+          "expr": "sum(f.LINE_AMT)"
+        },
+        {
+          "step": "Aggregate by town",
+          "to": "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.AVG_ORDER_VALUE",
+          "from": [
+            "MART.FACT_ORDER_LINE.LINE_AMT",
+            "MART.FACT_ORDER_LINE.ORDER_ID"
+          ],
+          "expr": "calculated REVENUE / calculated ORDER_COUNT"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.CUSTOMER_TOWN",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.CUSTOMER_TOWN"
+          ],
+          "expr": "CUSTOMER_TOWN"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.CUSTOMER_REGION",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.CUSTOMER_REGION"
+          ],
+          "expr": "CUSTOMER_REGION"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.YEAR_MONTH",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.YEAR_MONTH"
+          ],
+          "expr": "YEAR_MONTH"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.CATEGORY_NAME",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.CATEGORY_NAME"
+          ],
+          "expr": "CATEGORY_NAME"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.ORDER_COUNT",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.ORDER_COUNT"
+          ],
+          "expr": "ORDER_COUNT"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.PIZZA_QTY",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.PIZZA_QTY"
+          ],
+          "expr": "PIZZA_QTY"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.REVENUE",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.REVENUE"
+          ],
+          "expr": "REVENUE"
+        },
+        {
+          "step": "Load ORDERS_BY_CUSTOMER_TOWN",
+          "to": "MART.ORDERS_BY_CUSTOMER_TOWN.AVG_ORDER_VALUE",
+          "from": [
+            "~MART_ORDERS_BY_CUSTOMER_TOWN:work.W1OTQEBX.AVG_ORDER_VALUE"
+          ],
+          "expr": "AVG_ORDER_VALUE"
+        }
+      ]
+    }
+  },
+  "flow": {
+    "name": "FL_PIZZA_DAILY",
+    "dependencies": {
+      "RAW_LOAD_CUSTOMERS": [],
+      "RAW_LOAD_STORES": [],
+      "RAW_LOAD_MENU_ITEMS": [],
+      "RAW_LOAD_ORDERS": [],
+      "RAW_LOAD_ORDER_LINES": [],
+      "RAW_LOAD_DELIVERIES": [],
+      "RAW_LOAD_POSTCODES": [],
+      "STG_CUSTOMERS": [
+        "RAW_LOAD_CUSTOMERS"
+      ],
+      "STG_POSTCODES": [
+        "RAW_LOAD_POSTCODES"
+      ],
+      "STG_MENU_ITEMS": [
+        "RAW_LOAD_MENU_ITEMS"
+      ],
+      "STG_DELIVERIES": [
+        "RAW_LOAD_DELIVERIES"
+      ],
+      "STG_ORDERS": [
+        "RAW_LOAD_ORDERS",
+        "STG_DELIVERIES"
+      ],
+      "STG_ORDER_LINES": [
+        "RAW_LOAD_ORDER_LINES",
+        "STG_MENU_ITEMS"
+      ],
+      "ODS_POSTCODE": [
+        "STG_POSTCODES"
+      ],
+      "ODS_STORE": [
+        "ODS_POSTCODE",
+        "RAW_LOAD_STORES"
+      ],
+      "ODS_CUSTOMER": [
+        "ODS_POSTCODE",
+        "STG_CUSTOMERS"
+      ],
+      "ODS_MENU_ITEM": [
+        "STG_MENU_ITEMS"
+      ],
+      "ODS_ORDERS": [
+        "STG_ORDERS",
+        "STG_ORDER_LINES"
+      ],
+      "MART_DIM_DATE": [],
+      "MART_DIM_CUSTOMER": [
+        "ODS_CUSTOMER"
+      ],
+      "MART_DIM_STORE": [
+        "ODS_STORE"
+      ],
+      "MART_DIM_PRODUCT": [
+        "ODS_MENU_ITEM"
+      ],
+      "MART_FACT_ORDER_LINE": [
+        "MART_DIM_CUSTOMER",
+        "MART_DIM_DATE",
+        "MART_DIM_PRODUCT",
+        "MART_DIM_STORE",
+        "ODS_ORDERS"
+      ],
+      "MART_ORDERS_BY_CUSTOMER_TOWN": [
+        "MART_DIM_CUSTOMER",
+        "MART_DIM_DATE",
+        "MART_DIM_PRODUCT",
+        "MART_FACT_ORDER_LINE"
+      ]
+    }
+  },
+  "mapping_doc_drift": [
+    {
+      "kind": "renamed source",
+      "target": "STG.CUSTOMERS.PHONE",
+      "doc_source": "RAW.CUSTOMERS.MOBILE_NO",
+      "code_source": "RAW.CUSTOMERS.PHONE"
+    },
+    {
+      "kind": "missing from doc",
+      "target": "MART.FACT_ORDER_LINE.DELIVERY_MINS"
+    },
+    {
+      "kind": "different rule",
+      "target": "MART.ORDERS_BY_CUSTOMER_TOWN.REVENUE",
+      "doc_rule": "sum(QTY * UNIT_PRICE)",
+      "doc_source": "ODS.ORDER_LINE.UNIT_PRICE"
+    },
+    {
+      "kind": "planned, not built",
+      "target": "MART.DIM_CUSTOMER.LOYALTY_TIER",
+      "doc_source": "CRM.LOYALTY.TIER"
+    }
+  ]
+}

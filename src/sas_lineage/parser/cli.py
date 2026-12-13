@@ -8,29 +8,30 @@ from pathlib import Path
 
 import click
 
+from sas_lineage.invariants import check_all, to_flags
 from sas_lineage.parser.builder import ProvenanceBuilder
-from sas_lineage.parser.extractors.data_step import DataStepExtractor
-from sas_lineage.parser.extractors.libname import LibnameExtractor
-from sas_lineage.parser.extractors.macro_call import MacroCallExtractor
-from sas_lineage.parser.extractors.proc_generic import GenericProcExtractor
-from sas_lineage.parser.extractors.proc_sql import ProcSqlExtractor
-from sas_lineage.parser.extractors.rsubmit import RsubmitExtractor
-from sas_lineage.parser.extractors.scd2 import Scd2Extractor
+from sas_lineage.parser.metadata_run import MetadataRunError
 from sas_lineage.parser.reconciler import reconcile
 
 
 @click.command()
 @click.option(
     "--code-dir",
-    required=True,
+    default=None,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
     help="Root directory containing all deployed .sas files.",
 )
 @click.option(
     "--log-dir",
-    required=True,
+    default=None,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
     help="Root directory containing verbose .log files from SAS execution.",
+)
+@click.option(
+    "--metadata-run",
+    default=None,
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    help="A promoted metadata run folder (<run_id>/), never a .partial one.",
 )
 @click.option(
     "--estate",
@@ -59,32 +60,48 @@ from sas_lineage.parser.reconciler import reconcile
     help="Optional manual mapping .xlsx (source, target, job) to reconcile.",
 )
 def main(
-    code_dir: Path,
-    log_dir: Path,
+    code_dir: Path | None,
+    log_dir: Path | None,
+    metadata_run: Path | None,
     estate: str,
     output: Path,
     report: Path,
     excel: Path | None,
 ) -> None:
     """Extract lineage from SAS code and logs, emit provenance.json."""
-    builder = ProvenanceBuilder(code_dir, log_dir, estate=estate)
-    builder.register(LibnameExtractor())
-    builder.register(DataStepExtractor())
-    builder.register(ProcSqlExtractor())
-    builder.register(GenericProcExtractor())
-    builder.register(RsubmitExtractor())
-    builder.register(Scd2Extractor())
-    builder.register(MacroCallExtractor())
+    if code_dir is None and metadata_run is None:
+        raise click.UsageError("give --code-dir, --metadata-run, or both")
+    builder = ProvenanceBuilder.with_default_extractors(
+        code_dir, log_dir, estate=estate, metadata_run=metadata_run
+    )
 
-    provenance = builder.build()
+    try:
+        provenance = builder.build()
+    except MetadataRunError as exc:
+        raise click.ClickException(str(exc)) from exc
 
     if excel:
+        tables = {
+            t.id: f"{t.libref}.{t.name}".upper()
+            for t in provenance.tables
+            if not t.is_intermediate
+        }
+        columns = {
+            c.id: f"{tables[c.table_id]}.{c.name}".upper()
+            for c in provenance.columns
+            if c.table_id in tables
+        }
         mapping = {
-            hop.source_column_id: hop.mart_column_id
+            (columns[hop.source_column_id], columns[hop.mart_column_id])
             for hop in provenance.lineage_chain
+            if hop.source_column_id in columns
+            and hop.mart_column_id in columns
         }
         provenance.reconciliation = reconcile(mapping, excel)
 
+    provenance.flags.extend(
+        to_flags(check_all(json.loads(provenance.to_json())))
+    )
     output.write_text(provenance.to_json())
     click.echo(f"Wrote provenance: {output}")
 

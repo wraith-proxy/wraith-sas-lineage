@@ -4,7 +4,7 @@
   "title": "SAS Lineage Provenance",
   "description": "Canonical parser output — column-level provenance from a SAS DI Studio estate",
   "type": "object",
-  "required": ["meta", "tables", "columns", "jobs", "lineage_chain", "table_lineage", "quality_rules", "flags", "reconciliation"],
+  "required": ["meta", "tables", "columns", "jobs", "flows", "table_aliases", "lineage_chain", "table_lineage", "quality_rules", "flags", "reconciliation"],
   "properties": {
     "meta": {
       "type": "object",
@@ -14,14 +14,23 @@
         "parser_version": { "type": "string" },
         "estate": { "type": "string" },
         "job_count": { "type": "integer", "minimum": 0 },
-        "flow_count": { "type": "integer", "minimum": 0 }
+        "flow_count": { "type": "integer", "minimum": 0 },
+        "metadata_run": {
+          "type": ["object", "null"],
+          "required": ["run_id", "extracted_at", "existing_output_modified_at"],
+          "properties": {
+            "run_id": { "type": "string" },
+            "extracted_at": { "type": ["string", "null"] },
+            "existing_output_modified_at": { "type": ["string", "null"] }
+          }
+        }
       }
     },
     "tables": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "libref", "engine", "path", "layer", "is_remote", "meta_id", "is_intermediate"],
+        "required": ["id", "name", "libref", "engine", "path", "layer", "is_remote", "meta_id", "is_intermediate", "path_resolved"],
         "properties": {
           "id": { "type": "string", "pattern": "^tbl_[0-9a-f]{12}$" },
           "name": { "type": "string" },
@@ -31,7 +40,8 @@
           "layer": { "type": "string", "enum": ["RAW", "ODS", "STG", "MART"] },
           "is_remote": { "type": "boolean" },
           "meta_id": { "type": ["string", "null"] },
-          "is_intermediate": { "type": "boolean" }
+          "is_intermediate": { "type": "boolean" },
+          "path_resolved": { "type": "string" }
         }
       }
     },
@@ -54,7 +64,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "flow_id", "frequency", "frequency_evidence", "owner", "domain"],
+        "required": ["id", "name", "flow_id", "frequency", "frequency_evidence", "owner", "domain", "meta_id", "folder_path", "triggers", "inputs", "outputs"],
         "properties": {
           "id": { "type": "string", "pattern": "^job_[0-9a-f]{12}$" },
           "name": { "type": "string" },
@@ -62,7 +72,46 @@
           "frequency": { "type": ["string", "null"], "enum": ["daily", "weekly", "monthly", "quarterly", "annual", null] },
           "frequency_evidence": { "type": "array", "items": { "type": "string" } },
           "owner": { "type": ["string", "null"] },
-          "domain": { "type": ["string", "null"] }
+          "domain": { "type": ["string", "null"] },
+          "meta_id": { "type": ["string", "null"] },
+          "folder_path": { "type": ["string", "null"] },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "raw_text"],
+              "properties": {
+                "type": { "type": "string" },
+                "raw_text": { "type": "string" }
+              }
+            }
+          },
+          "inputs": { "type": "array", "items": { "type": "string", "pattern": "^tbl_[0-9a-f]{12}$" } },
+          "outputs": { "type": "array", "items": { "type": "string", "pattern": "^tbl_[0-9a-f]{12}$" } }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "meta_id"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^flow_[0-9a-f]{12}$" },
+          "name": { "type": "string" },
+          "meta_id": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "table_aliases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["table_id_a", "table_id_b", "path"],
+        "properties": {
+          "table_id_a": { "type": "string", "pattern": "^tbl_[0-9a-f]{12}$" },
+          "table_id_b": { "type": "string", "pattern": "^tbl_[0-9a-f]{12}$" },
+          "path": { "type": "string" }
         }
       }
     },
@@ -70,7 +119,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "mart_column_id", "source_column_id", "chain_order", "job_id", "step_name", "step_type", "transformation_logic", "data_type_at_step", "nullable_at_step", "unmappable_reason", "evidence"],
+        "required": ["id", "mart_column_id", "source_column_id", "chain_order", "job_id", "step_name", "step_type", "transformation_logic", "data_type_at_step", "nullable_at_step", "unmappable_reason", "evidence", "hop_id", "transform_type", "confirmed_by"],
         "properties": {
           "id": { "type": "string", "pattern": "^lc_[0-9a-f]{12}$" },
           "mart_column_id": { "type": "string" },
@@ -83,7 +132,10 @@
           "data_type_at_step": { "type": ["string", "null"] },
           "nullable_at_step": { "type": ["boolean", "null"] },
           "unmappable_reason": { "type": ["string", "null"], "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", null] },
-          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "parsed_sql", "log_confirmed", null] }
+          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", null] },
+          "hop_id": { "type": "string", "pattern": "^hop_[0-9a-f]{12}$" },
+          "transform_type": { "type": ["string", "null"] },
+          "confirmed_by": { "type": "array", "items": { "type": "string", "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed"] } }
         }
       }
     },
@@ -99,7 +151,7 @@
           "job_id": { "type": "string" },
           "step_name": { "type": "string" },
           "transform_type": { "type": "string" },
-          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "parsed_sql", "log_confirmed", null] }
+          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", null] }
         }
       }
     },
@@ -124,7 +176,7 @@
         "required": ["ref_id", "reason", "context", "snippet"],
         "properties": {
           "ref_id": { "type": "string" },
-          "reason": { "type": "string", "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source"] },
+          "reason": { "type": "string", "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "table_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated"] },
           "context": { "type": "string" },
           "snippet": { "type": "string" }
         }

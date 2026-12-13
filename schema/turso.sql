@@ -14,7 +14,15 @@ CREATE TABLE IF NOT EXISTS tables (
     layer           TEXT NOT NULL CHECK (layer IN ('RAW', 'ODS', 'STG', 'MART')),
     is_remote       INTEGER NOT NULL DEFAULT 0 CHECK (is_remote IN (0, 1)),
     meta_id         TEXT,
-    is_intermediate INTEGER NOT NULL DEFAULT 0 CHECK (is_intermediate IN (0, 1))
+    is_intermediate INTEGER NOT NULL DEFAULT 0 CHECK (is_intermediate IN (0, 1)),
+    path_resolved   TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS table_aliases (
+    table_id_a  TEXT NOT NULL REFERENCES tables(id),
+    table_id_b  TEXT NOT NULL REFERENCES tables(id),
+    path        TEXT NOT NULL,
+    PRIMARY KEY (table_id_a, table_id_b)
 );
 
 CREATE TABLE IF NOT EXISTS columns (
@@ -35,7 +43,11 @@ CREATE TABLE IF NOT EXISTS jobs (
     frequency           TEXT CHECK (frequency IN ('daily', 'weekly', 'monthly', 'quarterly', 'annual') OR frequency IS NULL),
     frequency_evidence  TEXT,   -- JSON array serialised as text
     owner               TEXT,
-    domain              TEXT
+    domain              TEXT,
+    meta_id             TEXT,
+    folder_path         TEXT,
+    inputs              TEXT,   -- JSON array of table ids
+    outputs             TEXT    -- JSON array of table ids
 );
 
 CREATE TABLE IF NOT EXISTS lineage_chain (
@@ -58,8 +70,12 @@ CREATE TABLE IF NOT EXISTS lineage_chain (
                                 'step_count_mismatch', 'multi_source'
                             ) OR unmappable_reason IS NULL),
     evidence                TEXT CHECK (evidence IN (
-                                'metadata_macro', 'parsed_sql', 'log_confirmed'
-                            ) OR evidence IS NULL)
+                                'metadata_macro', 'metadata_query',
+                                'parsed_sql', 'log_confirmed'
+                            ) OR evidence IS NULL),
+    hop_id                  TEXT NOT NULL,
+    transform_type          TEXT,
+    confirmed_by            TEXT NOT NULL DEFAULT '[]'  -- JSON array of evidence
 );
 
 CREATE TABLE IF NOT EXISTS table_lineage (
@@ -70,7 +86,8 @@ CREATE TABLE IF NOT EXISTS table_lineage (
     step_name           TEXT NOT NULL,
     transform_type      TEXT NOT NULL DEFAULT '',
     evidence            TEXT CHECK (evidence IN (
-                            'metadata_macro', 'parsed_sql', 'log_confirmed'
+                            'metadata_macro', 'metadata_query',
+                            'parsed_sql', 'log_confirmed'
                         ) OR evidence IS NULL)
 );
 
@@ -80,6 +97,7 @@ CREATE INDEX IF NOT EXISTS idx_tl_target ON table_lineage(target_table_id);
 CREATE INDEX IF NOT EXISTS idx_lc_mart    ON lineage_chain(mart_column_id, chain_order);
 CREATE INDEX IF NOT EXISTS idx_lc_source  ON lineage_chain(source_column_id);
 CREATE INDEX IF NOT EXISTS idx_lc_job     ON lineage_chain(job_id);
+CREATE INDEX IF NOT EXISTS idx_lc_hop     ON lineage_chain(hop_id);
 
 CREATE TABLE IF NOT EXISTS quality_rules (
     id                      TEXT PRIMARY KEY,
@@ -98,7 +116,14 @@ CREATE TABLE IF NOT EXISTS flags (
     reason      TEXT NOT NULL CHECK (reason IN (
                     'macro_unresolved', 'dynamic_column_name',
                     'hand_written_code', 'remote_execution',
-                    'step_count_mismatch', 'multi_source'
+                    'step_count_mismatch', 'multi_source',
+                    'custom_transform_unmapped', 'source_stale',
+                    'membership_mismatch', 'job_in_two_flows',
+                    'job_not_returned', 'step_disagreement',
+                    'table_alias', 'meta_id_conflict',
+                    'unresolved_libref', 'job_name_mismatch',
+                    'libref_conflict', 'unstitched_hop',
+                    'invariant_violated'
                 )),
     context     TEXT NOT NULL DEFAULT '',
     snippet     TEXT NOT NULL DEFAULT ''

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.thomaspeoples.com/gitea-repos/wraith-sas-lineage/schemas/wraith_job.json",
+  "title": "wraith_job",
+  "description": "OpenLineage custom job facet: where a SAS job event came from and what the extractor flagged on it.",
+  "type": "object",
+  "required": ["_producer", "_schemaURL", "parser_version", "estate", "kind", "triggers", "flags"],
+  "additionalProperties": false,
+  "properties": {
+    "_producer": {"type": "string", "format": "uri"},
+    "_schemaURL": {"type": "string", "format": "uri"},
+    "run_id": {"type": "string", "description": "Metadata run id; absent for code-only runs."},
+    "parser_version": {"type": "string"},
+    "estate": {"type": "string"},
+    "kind": {"const": "extraction"},
+    "flow": {"type": "string", "description": "Name of the job's flow."},
+    "meta_id": {"type": "string", "description": "SAS metadata object id of the job."},
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "raw_text"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {"enum": ["time", "file", "dependency"]},
+          "raw_text": {"type": "string"}
+        }
+      }
+    },
+    "flags": {
+      "description": "Job, step and flow flags that apply to this job.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "ref", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "ref": {"type": "string", "description": "The flag's typed ref, e.g. job:<id>, step:<job>#<n>, flow:<id>."},
+          "reason": {"enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "table_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated"]}
+        }
+      }
+    }
+  }
+}

@@ -136,3 +136,10 @@ def test_null_unmappable_reason():
     prov.lineage_chain[0].unmappable_reason = None
     d = prov.to_dict()
     assert d["lineage_chain"][0]["unmappable_reason"] is None
+
+
+def test_sets_serialise_as_sorted_lists():
+    prov = _sample_provenance()
+    prov.jobs[0].frequency_evidence = {"b", "c", "a"}
+    parsed = json.loads(prov.to_json())
+    assert parsed["jobs"][0]["frequency_evidence"] == ["a", "b", "c"]

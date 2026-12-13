@@ -1,0 +1,226 @@
+/* Lineage viewer design tokens. System fonts only, no remote assets.
+   Inherits the Ghost Stack brand hues. Each colour token carries its WCAG 2.x
+   ratio as "canvas / node fill"; tests/test_viewer_tokens.py recomputes them.
+   Hairlines are decorative and carry no meaning. */
+
+:root,
+[data-md-color-scheme="slate"] {
+  --lin-canvas: #0b1016;
+  --lin-node-fill: #111922;
+  --lin-hairline: #22303d;
+  --lin-text: #d9e2ec; /* 14.6 / 13.5 */
+  --lin-text-muted: #a7b4c2; /* 9.0 / 8.4 */
+  --lin-job: #5eead4; /* 12.9 / 12.0 */
+  --lin-dataset: #7dd3fc; /* 11.5 / 10.6 */
+  --lin-work: #a7b4c2; /* 9.0 / 8.4 */
+  --lin-focus: #a5f3fc; /* 15.3 / 14.2 */
+  --lin-ev-metadata-query: #5eead4; /* 12.9 / 12.0 */
+  --lin-ev-metadata-macro: #f9a8d4; /* 10.5 / 9.8 */
+  --lin-ev-parsed-sql: #c4a7ff; /* 9.4 / 8.7 */
+  --lin-ev-log-confirmed: #9be9a8; /* 13.3 / 12.3 */
+  --lin-flag-info: #7dd3fc; /* 11.5 / 10.6 */
+  --lin-flag-warning: #fbbf77; /* 11.7 / 10.8 */
+  --lin-flag-error: #fca5a5; /* 10.1 / 9.3 */
+}
+
+[data-md-color-scheme="default"] {
+  --lin-canvas: #f7f9fb;
+  --lin-node-fill: #ffffff;
+  --lin-hairline: #d5dde5;
+  --lin-text: #15202b; /* 15.6 / 16.5 */
+  --lin-text-muted: #44525f; /* 7.6 / 8.0 */
+  --lin-job: #0f766e; /* 5.2 / 5.5 */
+  --lin-dataset: #075985; /* 7.2 / 7.6 */
+  --lin-work: #44525f; /* 7.6 / 8.0 */
+  --lin-focus: #0b5c7a; /* 7.0 / 7.4 */
+  --lin-ev-metadata-query: #0f766e; /* 5.2 / 5.5 */
+  --lin-ev-metadata-macro: #9d174d; /* 7.5 / 7.9 */
+  --lin-ev-parsed-sql: #6d28d9; /* 6.7 / 7.1 */
+  --lin-ev-log-confirmed: #166534; /* 6.8 / 7.1 */
+  --lin-flag-info: #075985; /* 7.2 / 7.6 */
+  --lin-flag-warning: #9a3412; /* 6.9 / 7.3 */
+  --lin-flag-error: #b91c1c; /* 6.1 / 6.5 */
+}
+
+/* Scheme-independent shape and type tokens. */
+:root {
+  --lin-font-text: system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto,
+    "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial;
+  --lin-font-mono: ui-monospace, "Cascadia Code", "SF Mono", SFMono-Regular,
+    Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono";
+  --lin-job-radius: 0.3rem;
+  --lin-dataset-radius: 0;
+  --lin-node-stroke: 2px;
+  --lin-work-dash: 5 3;
+  --lin-edge-width: 1.5px;
+  --lin-edge-width-selected: 2.5px;
+  --lin-focus-width: 3px;
+  --lin-dash-metadata-query: none;
+  --lin-dash-metadata-macro: 10 4;
+  --lin-dash-parsed-sql: 1.5 4;
+  --lin-dash-log-confirmed: 10 3 2 3;
+  --lin-dim-opacity: 0.35;
+}
+
+/* Swatch rendering for docs/viewer-design.md. */
+.lin-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.lin-scheme {
+  background: var(--lin-canvas);
+  color: var(--lin-text);
+  border: 1px solid var(--lin-hairline);
+  padding: 0.75rem;
+  font-family: var(--lin-font-text);
+}
+.lin-scheme h4 {
+  margin: 0 0 0.5rem;
+  color: var(--lin-text);
+}
+.lin-chip {
+  display: block;
+  background: var(--lin-node-fill);
+  border: var(--lin-node-stroke) solid var(--lin-hairline);
+  margin: 0.4rem 0;
+  padding: 0.25rem 0.5rem;
+  font: 0.7rem var(--lin-font-mono);
+}
+.lin-chip svg {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+.lin-chip line {
+  stroke-width: var(--lin-edge-width-selected);
+}
+
+/* Viewer page. */
+.lin-viewer {
+  font-family: var(--lin-font-text);
+}
+.lin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+}
+.lin-controls fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.lin-canvas {
+  overflow: auto;
+  background: var(--lin-canvas);
+  border: 1px solid var(--lin-hairline);
+  padding: 0.5rem;
+}
+.lin-canvas svg {
+  display: block;
+  max-width: none;
+}
+.lin-edge {
+  fill: none;
+  stroke: var(--lin-text-muted);
+  stroke-width: var(--lin-edge-width);
+  stroke-dasharray: var(--lin-dash-metadata-query);
+}
+.lin-node {
+  cursor: pointer;
+  fill: var(--lin-text);
+  font: 12px var(--lin-font-mono);
+}
+.lin-node rect {
+  fill: var(--lin-node-fill);
+  stroke-width: var(--lin-node-stroke);
+}
+.lin-job rect {
+  stroke: var(--lin-job);
+}
+.lin-dataset rect {
+  stroke: var(--lin-dataset);
+}
+.lin-is-focus rect {
+  stroke-width: var(--lin-focus-width);
+}
+.lin-node:focus {
+  outline: none;
+}
+.lin-node:focus rect,
+.lin-is-focus rect {
+  stroke: var(--lin-focus);
+}
+.lin-node:focus rect {
+  stroke-width: calc(var(--lin-focus-width) + 1px);
+}
+.lin-more {
+  fill: var(--lin-text-muted);
+  font-size: 10px;
+}
+.lin-table {
+  width: 100%;
+}
+.lin-main {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.lin-main .lin-canvas {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+}
+.lin-pane {
+  flex: 0 0 18rem;
+  max-height: 32rem;
+  overflow: auto;
+  padding: 0.5rem;
+  background: var(--lin-canvas);
+  color: var(--lin-text);
+  border: 1px solid var(--lin-hairline);
+  font-size: 0.7rem;
+}
+.lin-fieldlist,
+.lin-flaglist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lin-field {
+  font-family: var(--lin-font-mono);
+  padding: 0.1rem 0.2rem;
+}
+.lin-field.lin-pinned {
+  outline: 1px solid var(--lin-focus);
+}
+.lin-ev {
+  color: var(--lin-text-muted);
+  font-size: 0.6rem;
+}
+.lin-ev-metadata-query { color: var(--lin-ev-metadata-query); }
+.lin-ev-metadata-macro { color: var(--lin-ev-metadata-macro); }
+.lin-ev-parsed-sql { color: var(--lin-ev-parsed-sql); }
+.lin-ev-log-confirmed { color: var(--lin-ev-log-confirmed); }
+.lin-flagid {
+  color: var(--lin-text-muted);
+}
+.lin-edge-sel {
+  stroke-width: var(--lin-edge-width-selected);
+}
+.lin-edge-dim {
+  opacity: var(--lin-dim-opacity);
+}
+.lin-flag-info { fill: var(--lin-flag-info); }
+.lin-flag-warning { fill: var(--lin-flag-warning); }
+.lin-flag-error { fill: var(--lin-flag-error); }
+.lin-flag-i {
+  fill: var(--lin-node-fill);
+  font: bold 9px var(--lin-font-mono);
+}
+.lin-badge-n {
+  fill: var(--lin-text);
+  font: 10px var(--lin-font-mono);
+}

@@ -3,6 +3,7 @@
 import shutil
 from pathlib import Path
 
+from sas_lineage.flag_refs import parse_ref
 from sas_lineage.models import Evidence
 from sas_lineage.parser.builder import ProvenanceBuilder
 from sas_lineage.parser.di_headers import harvest_di_headers
@@ -122,7 +123,9 @@ class TestMappingMacros:
         assert harvest.column_edges == []
         (flag,) = harvest.flags
         assert flag.reason.value == "multi_source"
-        assert flag.ref_id.endswith(".STATUS")
+        parsed = parse_ref(flag.ref_id)
+        assert parsed.kind == "column"
+        assert parsed.id in {c.id for c in harvest.columns}
 
 
 class TestSyslast:
@@ -181,3 +184,91 @@ class TestBuilderIntegration:
         data = json.loads(prov.to_json())
         assert len(data["table_lineage"]) == 2
         assert data["table_lineage"][0]["evidence"] == "metadata_macro"
+
+
+_DI_4905_SPLITTER = """\
+/*==========================================================================*
+ * Step:            Split by status                       A5PIZZA1.BZ00000N *
+ * Transform:       Splitter                                                *
+ * Description:                                                             *
+ *                                                                          *
+ * Source Table:    DELIVERIES - RAW.DELIVERIES           A5PIZZA1.BG00000B *
+ * Target Tables:   Splitter - work.W4SLLHKG              A5PIZZA1.C400000F *
+ *                  Splitter - work.W2YJ18OA              A5PIZZA1.C400000G *
+ *==========================================================================*/
+data work.W4SLLHKG work.W2YJ18OA; set RAW.DELIVERIES; run;
+
+/*==========================================================================*
+ * Step:            Load STG.DELIVERIES_FAILED            A5PIZZA1.BZ00000P *
+ * Transform:       Table Loader                                            *
+ * Description:                                                             *
+ *                                                                          *
+ * Source Table:    Splitter - work.W2YJ18OA              A5PIZZA1.C400000G *
+ * Target Table:    DELIVERIES_FAILED -                   A5PIZZA1.BG00000H *
+ *                   STG.DELIVERIES_FAILED                                  *
+ *==========================================================================*/
+proc append base = STG.DELIVERIES_FAILED data = work.W2YJ18OA; run;
+"""
+
+
+class TestDi4905Banner:
+    """4.905 banners: `LABEL - LIB.NAME   ID`, one table per line,
+    continuation lines for extra tables and for names that wrap."""
+
+    def test_tables_carry_their_meta_ids(self):
+        named = _by_name(harvest_di_headers(_DI_4905_SPLITTER, "j").tables)
+        assert {k: t.meta_id for k, t in named.items()} == {
+            "RAW.DELIVERIES": "A5PIZZA1.BG00000B",
+            "work.W4SLLHKG": "A5PIZZA1.C400000F",
+            "work.W2YJ18OA": "A5PIZZA1.C400000G",
+            "STG.DELIVERIES_FAILED": "A5PIZZA1.BG00000H",
+        }
+
+    def test_continuation_line_ids_belong_to_their_table(self):
+        splitter_only = _DI_4905_SPLITTER.split("data work.")[0]
+        named = _by_name(harvest_di_headers(splitter_only, "j").tables)
+        assert named["work.W2YJ18OA"].meta_id == "A5PIZZA1.C400000G"
+        assert all("A5PIZZA1" not in k for k in named)
+
+    def test_branching_flow_gets_no_false_edge(self):
+        harvest = harvest_di_headers(_DI_4905_SPLITTER, "j")
+        name = {t.id: f"{t.libref}.{t.name}" for t in harvest.tables}
+        edges = {
+            (name[e.source_table_id], name[e.target_table_id])
+            for e in harvest.table_edges
+        }
+        assert edges == {
+            ("RAW.DELIVERIES", "work.W4SLLHKG"),
+            ("RAW.DELIVERIES", "work.W2YJ18OA"),
+            ("work.W2YJ18OA", "STG.DELIVERIES_FAILED"),
+        }
+
+
+def _banner(step: str, src: str, tgt: str) -> str:
+    return (
+        f" * Step:            {step:<36}  A5PIZZA1.BZ00000N *\n"
+        f" * Source Table:    x - {src:<32}  A5PIZZA1.C400000F *\n"
+        f" * Target Table:    x - {tgt:<32}  A5PIZZA1.C400000G *\n"
+    )
+
+
+def test_syslast_does_not_chain_across_a_branch():
+    # DI opens each step with SYSLAST = its input and closes with its
+    # output. Load FAILED reads the splitter's second output, not
+    # whatever Load OK wrote last.
+    code = (
+        "/*\n" + _banner("Split", "RAW.D", "work.WA") + "*/\n"
+        "%let SYSLAST = %nrquote(RAW.D);\n%let SYSLAST = work.WB;\n"
+        "/*\n" + _banner("Load OK", "work.WA", "STG.OK") + "*/\n"
+        "%let SYSLAST = %nrquote(work.WA);\n%let SYSLAST = STG.OK;\n"
+        "/*\n" + _banner("Load FAILED", "work.WB", "STG.FAILED") + "*/\n"
+        "%let SYSLAST = %nrquote(work.WB);\n%let SYSLAST = STG.FAILED;\n"
+    )
+    harvest = harvest_di_headers(code, "j")
+    name = {t.id: f"{t.libref}.{t.name}" for t in harvest.tables}
+    sources_of_wb = {
+        name[e.source_table_id]
+        for e in harvest.table_edges
+        if name[e.target_table_id] == "work.WB"
+    }
+    assert sources_of_wb == {"RAW.D"}

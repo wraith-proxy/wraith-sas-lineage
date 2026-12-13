@@ -110,8 +110,33 @@ def test_contract_no_job(tmp_path: Path):
     assert parsed["owner"] is None
 
 
-def test_contract_filename_includes_layer(tmp_path: Path):
+def test_contract_file_is_named_by_physical_table(tmp_path: Path):
+    # `.` cannot occur in a SAS name, so LIB_A.B_C and LIB.A_B_C differ.
+    table = {**_TABLE, "libref": "salesods"}
     out = generate_contract(
-        _TABLE, _COLUMNS, _JOB, _QUALITY_RULES, [], tmp_path
+        table, _COLUMNS, _JOB, _QUALITY_RULES, [], tmp_path
     )
-    assert "ODS" in out.name
+    assert out.name == "SALESODS.ALL_EMP.yml"
+
+
+def _flag(ref_id: str, reason: str = "macro_unresolved") -> dict:
+    return {"ref_id": ref_id, "reason": reason, "context": "", "snippet": ""}
+
+
+def test_flags_route_by_exact_typed_ref(tmp_path: Path):
+    flags = [
+        _flag("column:col_aabbccddeeff", "macro_unresolved"),
+        _flag("column:col_aabbccddeeff00", "multi_source"),
+        _flag("table:tbl_aabbccddeeff", "table_alias"),
+        _flag("table:tbl_aabbccddeeff00", "table_alias"),
+        _flag("job:col_aabbccddeeff", "job_name_mismatch"),
+    ]
+    out = generate_contract(_TABLE, _COLUMNS, _JOB, [], flags, tmp_path)
+    contract = yaml.safe_load(out.read_text())
+
+    (col,) = contract["schema"]["columns"]
+    assert col["flags"] == ["macro_unresolved"]
+    assert {f["ref_id"] for f in contract["lineageFlags"]} == {
+        "column:col_aabbccddeeff",
+        "table:tbl_aabbccddeeff",
+    }

@@ -8,7 +8,8 @@ from sas_lineage.schema_mapper.diff import generate_diff_report
 
 def _edge(edge_id: str, evidence: str | None) -> dict:
     return {
-        "id": edge_id,
+        "id": f"lc_{edge_id}",
+        "hop_id": edge_id,
         "mart_column_id": "col_m",
         "source_column_id": "col_s",
         "chain_order": 1,
@@ -23,15 +24,15 @@ def _edge(edge_id: str, evidence: str | None) -> dict:
 def test_diff_buckets(tmp_path: Path):
     provenance = {
         "lineage_chain": [
-            _edge("lc_intended", "parsed_sql"),
-            _edge("lc_meta", "metadata_macro"),
-            _edge("lc_confirmed", "log_confirmed"),
-            _edge("lc_logonly", "log_confirmed"),
-            _edge("lc_old", None),
+            _edge("intended", "parsed_sql"),
+            _edge("meta", "metadata_macro"),
+            _edge("confirmed", "log_confirmed"),
+            _edge("logonly", "log_confirmed"),
+            _edge("old", None),
         ],
         "flags": [
             {
-                "ref_id": "lc_logonly",
+                "ref_id": "edge:logonly",
                 "reason": "hand_written_code",
                 "context": (
                     "log-only edge: executed but absent from static parse"
@@ -50,11 +51,11 @@ def test_diff_buckets(tmp_path: Path):
         "executed_not_intended": 1,
         "unattributed": 1,
     }
-    assert {e["id"] for e in diff["intended_not_executed"]} == {
-        "lc_intended",
-        "lc_meta",
+    assert {e["hop_id"] for e in diff["intended_not_executed"]} == {
+        "intended",
+        "meta",
     }
-    assert [e["id"] for e in diff["executed_not_intended"]] == ["lc_logonly"]
+    assert [e["hop_id"] for e in diff["executed_not_intended"]] == ["logonly"]
     assert json.loads(out.read_text()) == diff
 
 
@@ -89,3 +90,15 @@ def test_builder_flags_log_only_edges(tmp_path: Path):
         json.loads(prov.to_json()), tmp_path / "diff.json"
     )
     assert diff["summary"]["executed_not_intended"] >= 1
+
+
+def test_diff_counts_statically_evidenced_hop_confirmed_by_log(
+    tmp_path: Path,
+):
+    edge = _edge("both", "parsed_sql")
+    edge["confirmed_by"] = ["log_confirmed"]
+    diff = generate_diff_report(
+        {"lineage_chain": [edge]}, tmp_path / "diff.json"
+    )
+    assert diff["summary"]["executed"] == 1
+    assert diff["summary"]["intended_not_executed"] == 0

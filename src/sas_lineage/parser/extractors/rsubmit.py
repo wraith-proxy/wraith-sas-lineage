@@ -10,12 +10,16 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from sas_lineage.flag_refs import (
+    StepRef,
+    step_ref,
+)
 from sas_lineage.models import (
     Column,
     Flag,
+    FlagReason,
     LineageChain,
     Table,
-    UnmappableReason,
 )
 from sas_lineage.parser import patterns
 from sas_lineage.parser.log_resolver import LogResolver
@@ -31,7 +35,7 @@ class RsubmitExtractor:
         self,
         code_block: str,
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
     ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
         # Imported here to avoid a module-level cycle with the builder.
@@ -62,8 +66,8 @@ class RsubmitExtractor:
         lineage: list[LineageChain] = []
         flags: list[Flag] = [
             Flag(
-                ref_id=f"{job_id}.{step_name}",
-                reason=UnmappableReason.REMOTE_EXECUTION,
+                ref_id=step_ref(step),
+                reason=FlagReason.REMOTE_EXECUTION,
                 context=(
                     f"RSUBMIT to {server}{session}: parsed, executes remotely"
                 ),
@@ -76,7 +80,7 @@ class RsubmitExtractor:
             for ex in inner_extractors:
                 if ex.can_extract(block):
                     t, c, lc, f = ex.extract(
-                        block, resolver, job_id, f"{step_name}.{inner_name}"
+                        block, resolver, step, f"{step_name}.{inner_name}"
                     )
                     tables.extend(replace(tbl, is_remote=True) for tbl in t)
                     columns.extend(c)

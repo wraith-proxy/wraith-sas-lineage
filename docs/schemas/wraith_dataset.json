@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.thomaspeoples.com/gitea-repos/wraith-sas-lineage/schemas/wraith_dataset.json",
+  "title": "wraith_dataset",
+  "description": "OpenLineage custom dataset facet: SAS table identity and extractor flags, with per-field evidence on outputs.",
+  "type": "object",
+  "required": ["_producer", "_schemaURL", "flag_ids", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "_producer": {"type": "string", "format": "uri"},
+    "_schemaURL": {"type": "string", "format": "uri"},
+    "meta_id": {"type": "string", "description": "SAS metadata object id of the table."},
+    "flag_ids": {"type": "array", "items": {"type": "string"}, "description": "Flags on the table itself."},
+    "flags": {
+      "type": "array",
+      "description": "Every flag named in flag_ids or in a field's flag_ids, with its reason.",
+      "items": {
+        "type": "object",
+        "required": ["id", "ref", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "ref": {"type": "string"},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "description": "Per field name: how its lineage was derived and the flags on it.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["evidence", "flag_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "type": "array",
+            "items": {"enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed"]}
+          },
+          "flag_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from sas_lineage.flag_refs import parse_ref
+
 _EXECUTED = "log_confirmed"
 _LOG_ONLY_MARK = "log-only edge"
 
@@ -20,6 +22,7 @@ _LOG_ONLY_MARK = "log-only edge"
 def _slim(edge: dict) -> dict:
     return {
         "id": edge["id"],
+        "hop_id": edge["hop_id"],
         "mart_column_id": edge["mart_column_id"],
         "source_column_id": edge["source_column_id"],
         "step_name": edge["step_name"],
@@ -31,10 +34,11 @@ def _slim(edge: dict) -> dict:
 def generate_diff_report(provenance: dict, output_path: Path) -> dict:
     chains = provenance.get("lineage_chain", [])
     log_only_ids = {
-        f["ref_id"]
+        parsed.id
         for f in provenance.get("flags", [])
         if f.get("reason") == "hand_written_code"
         and _LOG_ONLY_MARK in f.get("context", "")
+        and (parsed := parse_ref(f["ref_id"])).kind == "edge"
     }
 
     intended_not_executed = []
@@ -42,14 +46,16 @@ def generate_diff_report(provenance: dict, output_path: Path) -> dict:
     unattributed = []
     for edge in chains:
         evidence = edge.get("evidence")
-        if evidence == _EXECUTED:
+        if evidence == _EXECUTED or _EXECUTED in edge.get("confirmed_by", []):
             executed.append(edge)
         elif evidence is None:
             unattributed.append(edge)
         else:
             intended_not_executed.append(edge)
 
-    executed_not_intended = [e for e in executed if e["id"] in log_only_ids]
+    executed_not_intended = [
+        e for e in executed if e["hop_id"] in log_only_ids
+    ]
 
     diff = {
         "summary": {

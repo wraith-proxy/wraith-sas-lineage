@@ -11,15 +11,18 @@ from __future__ import annotations
 
 import re
 
+from sas_lineage.flag_refs import (
+    StepRef,
+    step_ref,
+)
 from sas_lineage.models import (
     Column,
     Flag,
+    FlagReason,
     LineageChain,
     Table,
-    UnmappableReason,
 )
 from sas_lineage.parser import patterns
-from sas_lineage.parser.extractors._factory import new_table
 from sas_lineage.parser.log_resolver import LogResolver
 
 _SOURCE_KEYS = {"in", "source", "base", "intable", "src", "source_table"}
@@ -37,7 +40,7 @@ class Scd2Extractor:
         self,
         code_block: str,
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
     ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
         tables: list[Table] = []
@@ -45,13 +48,15 @@ class Scd2Extractor:
             kl = key.lower()
             if kl in _SOURCE_KEYS or kl in _TARGET_KEYS:
                 tables.append(
-                    new_table((libref or "WORK").upper(), name.upper())
+                    resolver.mint.table(
+                        (libref or "WORK").upper(), name.upper()
+                    )
                 )
 
         flags = [
             Flag(
-                ref_id=f"{job_id}.{step_name}",
-                reason=UnmappableReason.HAND_WRITTEN_CODE,
+                ref_id=step_ref(step),
+                reason=FlagReason.HAND_WRITTEN_CODE,
                 context="SCD2 macro: columns not traced, confirm manually",
                 snippet=code_block[:200],
             )

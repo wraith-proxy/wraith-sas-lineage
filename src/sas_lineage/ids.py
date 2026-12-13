@@ -19,10 +19,30 @@ def job_id(name: str) -> str:
     return f"job_{_hash(name.upper())}"
 
 
-def lineage_chain_id(
-    mart_col_id: str, source_col_id: str, chain_order: int
+def flow_id(name: str) -> str:
+    return f"flow_{_hash(name.upper())}"
+
+
+def hop_id(
+    job_id: str,
+    target_col_id: str,
+    source_col_id: str,
+    writer: int | None = None,
 ) -> str:
-    return f"lc_{_hash(f'{mart_col_id}.{source_col_id}.{chain_order}')}"
+    """One column hop: the edge merge key (job, target, source).
+
+    `writer` is the write-order position of the step, given only when more
+    than one step writes the target column.
+    """
+    key = f"{job_id}.{target_col_id}.{source_col_id}"
+    if writer is not None:
+        key += f".{writer}"
+    return f"hop_{_hash(key)}"
+
+
+def lineage_chain_id(hop: str, mart_col_id: str, chain_order: int) -> str:
+    """A stitched row: the hop it was built from, seen from one terminal."""
+    return f"lc_{_hash(f'{hop}.{mart_col_id}.{chain_order}')}"
 
 
 def table_lineage_id(

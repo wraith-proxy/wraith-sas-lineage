@@ -27,7 +27,8 @@ LIBNAME_DB2 = re.compile(
 
 # SLIBREF= for remote library alias
 LIBNAME_SLIBREF = re.compile(
-    r"libname\s+(\w+)\s+slibref\s*=\s*(\w+)\s+server\s*=\s*(&?\w+)",
+    r"libname\s+(\w+)(?=[^;]*\bslibref\s*=\s*(\w+))"
+    r"(?=[^;]*\bserver\s*=\s*(&?\w+))",
     re.IGNORECASE,
 )
 
@@ -49,6 +50,10 @@ DATA_TARGET = re.compile(
 SET_STMT = re.compile(r"\b(SET|MERGE|MODIFY|UPDATE)\b([^;]*);", re.IGNORECASE)
 
 # NULL datastep
+# A DATA step that reads a flat file (DI File Reader): group1 the path text.
+DATA_INFILE = re.compile(r"\binfile\s+[\"']([^\"']+)[\"']", re.IGNORECASE)
+DATA_INPUT = re.compile(r"\binput\s+([^;]+);", re.IGNORECASE)
+
 DATA_NULL = re.compile(r"\A\s*data\s+_null_\s*;", re.IGNORECASE)
 
 # DATA-step assignment statement: lhs = rhs  (group1 lhs, group2 rhs).
@@ -72,21 +77,50 @@ PROC_SQL = re.compile(r"\bproc\s+sql\b", re.IGNORECASE)
 PROC_DATA_ARG = re.compile(
     r"\bdata\s*=\s*(?:([A-Za-z]\w{0,7})\.)?(\w+)", re.IGNORECASE
 )
+# data= of PROC SORT may be a macro reference (&SYSLAST): group1 its text.
+PROC_SORT_DATA = re.compile(r"\bdata\s*=\s*([&\w.]+)", re.IGNORECASE)
 PROC_OUT_ARG = re.compile(
     r"\bout\s*=\s*(?:([A-Za-z]\w{0,7})\.)?(\w+)", re.IGNORECASE
 )
 
 # PROC SQL: CREATE TABLE ... AS
 SQL_CREATE_TABLE = re.compile(
-    r"\bcreate\s+table\s+" r"(?:([A-Za-z]\w{0,7})\.)?(\w+)" r"\s+as\b",
+    r"\bcreate\s+(?:table|view)\s+"
+    r"(?:([A-Za-z]\w{0,7})\.)?(\w+)"
+    r"\s+as\b",
     re.IGNORECASE,
 )
 
-# PROC SQL: CREATE TABLE [lib.]tbl AS SELECT. group1 libref, group2 table.
+# PROC SQL: CREATE TABLE|VIEW [lib.]tbl AS SELECT. group1 libref, group2
+# table.
 # The select-list/from-clause split and source-table harvest are done by
 # sql_tokeniser (F2/F3/F5); a flat regex cannot see paren depth.
 SQL_CREATE_AS_SELECT = re.compile(
-    r"create\s+table\s+(?:([A-Za-z]\w{0,7})\.)?(\w+)\s+as\s+select\b",
+    r"create\s+(?:table|view)\s+(?:([A-Za-z]\w{0,7})\.)?(\w+)"
+    r"\s+as\s+select\b",
+    re.IGNORECASE,
+)
+
+# PROC SQL: INSERT INTO [lib.]tbl (c1, c2, ...) SELECT. group1 libref,
+# group2 table, group3 the target column list.
+SQL_INSERT_SELECT = re.compile(
+    r"\binsert\s+into\s+(?:([A-Za-z]\w{0,7})\.)?(\w+)\s*\(([^)]*)\)"
+    r"\s*select\b",
+    re.IGNORECASE,
+)
+
+# DI appends length=/format=/label= attributes to a SELECT-list item.
+SQL_ITEM_ATTRS = re.compile(
+    r"(?:\s+(?:length|format|informat|label)\s*=\s*"
+    r"(?:'[^']*'|\"[^\"]*\"|[^\s,]+))+\s*$",
+    re.IGNORECASE,
+)
+
+# PROC APPEND base=[lib.]tbl data=<ds> [(keep=...)]; group1/2 base libref and
+# table, group3 the data= text, group4 the keep list or None.
+PROC_APPEND = re.compile(
+    r"\bproc\s+append\b\s+base\s*=\s*(?:([A-Za-z]\w{0,7})\.)?(\w+)"
+    r"\s+data\s*=\s*([&\w.]+)\s*(?:\([^)]*?\bkeep\s*=\s*([^)]*)\))?",
     re.IGNORECASE,
 )
 

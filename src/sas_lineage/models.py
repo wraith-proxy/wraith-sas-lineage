@@ -39,10 +39,35 @@ class UnmappableReason(StrEnum):
     MULTI_SOURCE = "multi_source"
 
 
+class FlagReason(StrEnum):
+    """Every reason a Flag can carry: UnmappableReason plus metadata ones."""
+
+    MACRO_UNRESOLVED = "macro_unresolved"
+    DYNAMIC_COLUMN_NAME = "dynamic_column_name"
+    HAND_WRITTEN_CODE = "hand_written_code"
+    REMOTE_EXECUTION = "remote_execution"
+    STEP_COUNT_MISMATCH = "step_count_mismatch"
+    MULTI_SOURCE = "multi_source"
+    CUSTOM_TRANSFORM_UNMAPPED = "custom_transform_unmapped"
+    SOURCE_STALE = "source_stale"
+    MEMBERSHIP_MISMATCH = "membership_mismatch"
+    JOB_IN_TWO_FLOWS = "job_in_two_flows"
+    JOB_NOT_RETURNED = "job_not_returned"
+    STEP_DISAGREEMENT = "step_disagreement"
+    TABLE_ALIAS = "table_alias"
+    META_ID_CONFLICT = "meta_id_conflict"
+    UNRESOLVED_LIBREF = "unresolved_libref"
+    JOB_NAME_MISMATCH = "job_name_mismatch"
+    LIBREF_CONFLICT = "libref_conflict"
+    UNSTITCHED_HOP = "unstitched_hop"
+    INVARIANT_VIOLATED = "invariant_violated"
+
+
 class Evidence(StrEnum):
     """Where a lineage edge was derived from."""
 
     METADATA_MACRO = "metadata_macro"
+    METADATA_QUERY = "metadata_query"
     PARSED_SQL = "parsed_sql"
     LOG_CONFIRMED = "log_confirmed"
 
@@ -70,6 +95,16 @@ class Table:
     is_remote: bool
     meta_id: str | None = None
     is_intermediate: bool = False
+    path_resolved: str = ""
+
+
+@dataclass
+class TableAlias:
+    """Two local tables behind different librefs on one resolved path."""
+
+    table_id_a: str
+    table_id_b: str
+    path: str
 
 
 @dataclass
@@ -85,6 +120,23 @@ class Column:
 
 
 @dataclass
+class Flow:
+    """A DI flow named by the metadata run's existing output."""
+
+    id: str
+    name: str
+    meta_id: str | None = None
+
+
+@dataclass
+class Trigger:
+    """What starts a job: type is time, file or dependency; raw text kept."""
+
+    type: str
+    raw_text: str
+
+
+@dataclass
 class Job:
     """A SAS program (file stem) processed by the parser."""
 
@@ -95,6 +147,11 @@ class Job:
     frequency_evidence: list[str] = field(default_factory=list)
     owner: str | None = None
     domain: str | None = None
+    meta_id: str | None = None
+    folder_path: str | None = None
+    triggers: list[Trigger] = field(default_factory=list)
+    inputs: set[str] = field(default_factory=set)
+    outputs: set[str] = field(default_factory=set)
 
 
 @dataclass
@@ -113,6 +170,9 @@ class LineageChain:
     nullable_at_step: bool | None = None
     unmappable_reason: UnmappableReason | None = None
     evidence: Evidence | None = None
+    hop_id: str = ""
+    transform_type: str | None = None
+    confirmed_by: set[Evidence] = field(default_factory=set)
 
 
 @dataclass
@@ -148,7 +208,7 @@ class Flag:
     """An item that could not be fully parsed and needs human review."""
 
     ref_id: str
-    reason: UnmappableReason
+    reason: FlagReason
     context: str
     snippet: str
 
@@ -165,6 +225,15 @@ class ReconciliationResult:
 
 
 @dataclass
+class MetadataRunMeta:
+    """The metadata run behind this output; null when there was none."""
+
+    run_id: str
+    extracted_at: str | None
+    existing_output_modified_at: str | None
+
+
+@dataclass
 class ProvenanceMeta:
     """Metadata header written into every provenance.json output."""
 
@@ -173,6 +242,7 @@ class ProvenanceMeta:
     estate: str
     job_count: int
     flow_count: int
+    metadata_run: MetadataRunMeta | None = None
 
 
 @dataclass
@@ -183,6 +253,8 @@ class Provenance:
     tables: list[Table] = field(default_factory=list)
     columns: list[Column] = field(default_factory=list)
     jobs: list[Job] = field(default_factory=list)
+    flows: list[Flow] = field(default_factory=list)
+    table_aliases: list[TableAlias] = field(default_factory=list)
     lineage_chain: list[LineageChain] = field(default_factory=list)
     table_lineage: list[TableLineage] = field(default_factory=list)
     quality_rules: list[QualityRule] = field(default_factory=list)
@@ -195,4 +267,4 @@ class Provenance:
         return asdict(self)
 
     def to_json(self, indent: int = 2) -> str:
-        return json.dumps(self.to_dict(), indent=indent)
+        return json.dumps(self.to_dict(), indent=indent, default=sorted)

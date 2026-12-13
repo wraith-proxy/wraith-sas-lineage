@@ -8,6 +8,7 @@ use_directory_urls: true
 
 theme:
   name: material
+  font: false
   palette:
     - scheme: slate
       primary: teal
@@ -16,6 +17,9 @@ theme:
     - navigation.tabs
     - content.code.copy
 
+extra_css:
+  - stylesheets/lineage-viewer.css
+
 nav:
   - Home: index.md
   - Usage: usage.md
@@ -23,6 +27,8 @@ nav:
   - Technical Reference: reference.md
   - API Reference: api.md
   - Security Statement: security.md
+  - Viewer Design: viewer-design.md
+  - Lineage Viewer: viewer/index.md
 
 plugins:
   - search

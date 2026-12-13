@@ -21,26 +21,33 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
-from sas_lineage.ids import lineage_chain_id, table_lineage_id
-from sas_lineage.ids import table_id as make_table_id
+from sas_lineage.flag_refs import column_ref
+from sas_lineage.ids import hop_id as make_hop_id
+from sas_lineage.ids import table_lineage_id
 from sas_lineage.models import (
     Column,
     Evidence,
     Flag,
+    FlagReason,
     LineageChain,
     StepType,
     Table,
     TableLineage,
-    UnmappableReason,
 )
-from sas_lineage.parser.extractors._factory import new_column, new_table
+from sas_lineage.parser.extractors._factory import new_column
+from sas_lineage.parser.log_resolver import unquote_macro
 from sas_lineage.parser.sql_tokeniser import (
     extract_sql_tables,
     qualified_column_refs,
 )
+from sas_lineage.parser.table_identity import TableMint
 
 _COMMENT_BLOCK = re.compile(r"/\*.*?\*/", re.DOTALL)
-_STEP_LINE = re.compile(r"^\s*\*?\s*Step:\s*(.+?)\s*\**\s*$", re.MULTILINE)
+# The step's metadata ID sits right-aligned on the banner line: not name.
+_STEP_LINE = re.compile(
+    r"^\s*\*?\s*Step:\s*(.+?)(?:\s+[A-Z0-9]{8}\.[A-Z0-9]{8})?\s*\**\s*$",
+    re.MULTILINE,
+)
 _TRANSFORM_LINE = re.compile(
     r"^\s*\*?\s*Transform:\s*(.+?)\s*\**\s*$", re.MULTILINE
 )
@@ -66,6 +73,14 @@ _LET_SYSLAST = re.compile(
 
 _SAS_TYPE = {"N": "NUM", "C": "CHAR"}
 
+# 4.905 banner: `Source Table:    LABEL - LIB.NAME      A5XXXXXX.BG000001 *`,
+# extra tables and wrapped names on continuation lines, ID right-aligned.
+_FRAME = re.compile(r"^\s*\*\s?(.*?)\s*\*?\s*$")
+_ROLE = re.compile(r"^(Source|Target)\s+Tables?:\s*(.*)$", re.IGNORECASE)
+_OTHER_KEY = re.compile(r"^[A-Z][\w ]*:")
+_TRAILING_ID = re.compile(r"(\S.*?)\s+([A-Z0-9]{8}\.[A-Z0-9]{8})$")
+_LABELLED_REF = re.compile(r"\s-\s+([A-Za-z_]\w{0,7})\.(\w+)")
+
 
 class DiHarvest(NamedTuple):
     tables: list[Table]
@@ -83,7 +98,9 @@ class _Step(NamedTuple):
     span: str
 
 
-def harvest_di_headers(code: str, job_id: str) -> DiHarvest:
+def harvest_di_headers(
+    code: str, job_id: str, mint: TableMint | None = None
+) -> DiHarvest:
     """Extract DI tables, table edges, and mapped column edges.
 
     A comment block counts as a step header only if it carries a Step:
@@ -91,13 +108,14 @@ def harvest_di_headers(code: str, job_id: str) -> DiHarvest:
     contributes nothing — the executable code below is still parsed by
     the ordinary extractors, so no lineage is lost, only the metadata.
     """
+    mint = mint or TableMint()
     tables: dict[str, Table] = {}
     table_edges: list[TableLineage] = []
     columns: dict[str, Column] = {}
     column_edges: list[LineageChain] = []
     flags: list[Flag] = []
 
-    steps = _parse_steps(code, tables)
+    steps = _parse_steps(code, tables, mint)
 
     edge_ids: set[str] = set()
 
@@ -120,9 +138,11 @@ def harvest_di_headers(code: str, job_id: str) -> DiHarvest:
                         evidence=Evidence.METADATA_MACRO,
                     )
                 )
-        _harvest_mapping(step, job_id, tables, columns, column_edges, flags)
+        _harvest_mapping(
+            step, job_id, tables, mint, columns, column_edges, flags
+        )
 
-    _harvest_syslast(code, job_id, steps, tables, _add_edge)
+    _harvest_syslast(code, job_id, steps, tables, mint, _add_edge)
 
     return DiHarvest(
         list(tables.values()),
@@ -138,14 +158,17 @@ def _harvest_syslast(
     job_id: str,
     steps: list[_Step],
     tables: dict[str, Table],
+    mint: TableMint,
     add_edge,
 ) -> None:
     """Chain consecutive %let SYSLAST assignments into table edges.
 
-    DI steps hand their output to the next step via SYSLAST, so each
-    consecutive pair is a step-to-step edge. Header-derived edges carry
-    the same (source, target, step) triple and win by id de-dupe; this
-    only adds flow where headers are missing or degraded.
+    Each step sets SYSLAST to its input on entry and to its output on
+    exit, so consecutive assignments inside one step are an edge. The
+    chain restarts at every step banner: where the flow branches, the
+    next step's input is not the previous step's output. Header-derived
+    edges carry the same (source, target, step) triple and win by id
+    de-dupe; this only adds flow where headers are missing or degraded.
     """
     header_spans = [
         (m.start(), _STEP_LINE.search(m.group(0)))
@@ -163,10 +186,13 @@ def _harvest_syslast(
         return name
 
     prev: Table | None = None
+    prev_step: str | None = None
     for m in _LET_SYSLAST.finditer(code):
-        current = _resolve_table(m.group(1), tables)
+        current = _resolve_table(m.group(1), tables, mint)
+        step_name = _step_name_at(m.start())
+        if step_name != prev_step:
+            prev, prev_step = None, step_name
         if prev is not None and prev.id != current.id:
-            step_name = _step_name_at(m.start())
             add_edge(
                 TableLineage(
                     id=table_lineage_id(prev.id, current.id, step_name),
@@ -181,7 +207,9 @@ def _harvest_syslast(
         prev = current
 
 
-def _parse_steps(code: str, tables: dict[str, Table]) -> list[_Step]:
+def _parse_steps(
+    code: str, tables: dict[str, Table], mint: TableMint
+) -> list[_Step]:
     headers: list[tuple[int, int, str]] = []
     for m in _COMMENT_BLOCK.finditer(code):
         if _STEP_LINE.search(m.group(0)):
@@ -193,10 +221,8 @@ def _parse_steps(code: str, tables: dict[str, Table]) -> list[_Step]:
         transform_m = _TRANSFORM_LINE.search(block)
         sources: list[Table] = []
         targets: list[Table] = []
-        for t in _TABLE_LINE.finditer(block):
-            role, libref, name, meta_id = t.groups()
-            tbl = new_table(libref, name)
-            tbl.meta_id = meta_id
+        for role, libref, name, meta_id in _header_tables(block):
+            tbl = mint.table(libref, name, meta_id)
             existing = tables.setdefault(tbl.id, tbl)
             if existing.meta_id is None:
                 existing.meta_id = meta_id
@@ -217,10 +243,51 @@ def _parse_steps(code: str, tables: dict[str, Table]) -> list[_Step]:
     return steps
 
 
+def _header_tables(block: str) -> list[tuple[str, str, str, str | None]]:
+    """(role, libref, name, meta_id) per table in a step banner."""
+    old_form = [t.groups() for t in _TABLE_LINE.finditer(block)]
+    if old_form:
+        return old_form
+    found: list[tuple[str, str, str, str | None]] = []
+    role, text, ids = None, "", []
+
+    def _flush() -> None:
+        refs = _LABELLED_REF.findall(" " + text)
+        for i, (libref, name) in enumerate(refs):
+            found.append(
+                (role, libref, name, ids[i] if i < len(ids) else None)
+            )
+
+    for line in block.splitlines():
+        framed = _FRAME.match(line)
+        content = framed.group(1).strip() if framed else ""
+        if m := _ROLE.match(content):
+            if role:
+                _flush()
+            role, text, ids, content = m.group(1), "", [], m.group(2)
+        elif _OTHER_KEY.match(content):
+            if role:
+                _flush()
+            role = None
+        if not role:
+            continue
+        # ponytail: an ID is only taken after other text on its line, so a
+        # wrapped name that alone looks like an ID (STAGING1.CUSTOMER) stays
+        # a name; a banner with IDs on lines of their own would lose them.
+        if m := _TRAILING_ID.match(content):
+            content = m.group(1)
+            ids.append(m.group(2))
+        text += " " + content
+    if role:
+        _flush()
+    return found
+
+
 def _harvest_mapping(
     step: _Step,
     job_id: str,
     tables: dict[str, Table],
+    mint: TableMint,
     columns: dict[str, Column],
     column_edges: list[LineageChain],
     flags: list[Flag],
@@ -241,13 +308,13 @@ def _harvest_mapping(
         target_ref = props.get("table") or output_tables.get(n)
         if not target_ref:
             continue
-        target = _resolve_table(target_ref, tables)
+        target = _resolve_table(target_ref, tables, mint)
         target_col = new_column(target.id, name)
         target_col.data_type = _SAS_TYPE.get(props.get("type", ""), "UNKNOWN")
         columns.setdefault(target_col.id, target_col)
 
         inputs = _input_list(props)
-        exp = props.get("exp", "")
+        exp = unquote_macro(props.get("exp", ""))
         if not inputs:
             continue
 
@@ -256,7 +323,7 @@ def _harvest_mapping(
             columns.setdefault(src_col.id, src_col)
             column_edges.append(
                 LineageChain(
-                    id=lineage_chain_id(target_col.id, src_col.id, 1),
+                    id=make_hop_id(job_id, target_col.id, src_col.id),
                     mart_column_id=target_col.id,
                     source_column_id=src_col.id,
                     chain_order=1,
@@ -265,6 +332,7 @@ def _harvest_mapping(
                     step_type=StepType.OTHER,
                     transformation_logic=exp,
                     evidence=ev,
+                    transform_type=step.transform_type or None,
                 )
             )
 
@@ -275,7 +343,7 @@ def _harvest_mapping(
 
         # Ambiguous mapping: the input names no table. Fall back to the
         # generated SQL in this step's span, where aliases qualify refs.
-        alias_map = _sql_alias_map(step.span, step.sources)
+        alias_map = _sql_alias_map(step.span, step.sources, mint)
         qrefs = qualified_column_refs(step.span)
         unresolved = False
         for source_name in inputs:
@@ -292,8 +360,8 @@ def _harvest_mapping(
         if unresolved:
             flags.append(
                 Flag(
-                    ref_id=f"{job_id}.{step.name}.{name}",
-                    reason=UnmappableReason.MULTI_SOURCE,
+                    ref_id=column_ref(target_col.id),
+                    reason=FlagReason.MULTI_SOURCE,
                     context=(
                         f"{len(step.sources)} source tables; mapping "
                         "input is unqualified and generated SQL did "
@@ -304,7 +372,9 @@ def _harvest_mapping(
             )
 
 
-def _sql_alias_map(span: str, sources: list[Table]) -> dict[str, Table]:
+def _sql_alias_map(
+    span: str, sources: list[Table], mint: TableMint
+) -> dict[str, Table]:
     """Map SQL aliases (and bare table names) to header source tables.
 
     Only tables the header declared as sources participate — a resolved
@@ -315,7 +385,7 @@ def _sql_alias_map(span: str, sources: list[Table]) -> dict[str, Table]:
     for libref, table, alias in extract_sql_tables(span):
         if table.startswith("&") or libref == "__UNPARSEABLE__":
             continue
-        tid = make_table_id(libref or "WORK", table)
+        tid = mint.table(libref or "WORK", table).id
         src = by_id.get(tid)
         if src is None:
             continue
@@ -325,9 +395,11 @@ def _sql_alias_map(span: str, sources: list[Table]) -> dict[str, Table]:
     return alias_map
 
 
-def _resolve_table(ref: str, tables: dict[str, Table]) -> Table:
+def _resolve_table(
+    ref: str, tables: dict[str, Table], mint: TableMint
+) -> Table:
     libref, _, name = ref.rpartition(".")
-    tbl = new_table(libref or "WORK", name)
+    tbl = mint.table(libref or "WORK", name)
     return tables.setdefault(tbl.id, tbl)
 
 

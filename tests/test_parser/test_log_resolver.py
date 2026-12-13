@@ -102,3 +102,15 @@ def test_executed_code_reassembles_mprint(tmp_path):
 
     r = LogResolver(log)
     assert r.executed_code() == "data work.a;\nset work.b;\nrun;"
+
+
+def test_partly_unresolved_let_does_not_override_the_log_value(
+    tmp_path: Path,
+):
+    log = tmp_path / "test.log"
+    log.write_text(
+        "SYMBOLGEN:  Macro variable OUTLIB resolves to PIZZA_MART\n"
+    )
+    r = LogResolver(log)
+    r.apply_lets("%let OUTLIB = &ENV._MART;")
+    assert r.resolve("&OUTLIB")[0] == "PIZZA_MART"

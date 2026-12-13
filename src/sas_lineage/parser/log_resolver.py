@@ -6,6 +6,11 @@ fully-resolved macro variable values. We prefer log-resolved values
 over code literals where they conflict, per the plan. Where no log is
 available, %LET / %SYSLPUT statements in the code itself are read as a
 best-effort fallback (log always wins on conflict).
+
+Exception: a name the code reassigns step by step (DI's SYSLAST,
+_INPUT, _OUTPUT) resolves to its value at that point in the code, fed in
+order by apply_lets; a log or whole-file value is a single flat value
+and wrong for all but one step.
 """
 
 from __future__ import annotations
@@ -15,6 +20,7 @@ from datetime import datetime
 from pathlib import Path
 
 from sas_lineage.parser import patterns
+from sas_lineage.parser.table_identity import TableMint
 
 
 class LogResolver:
@@ -22,11 +28,17 @@ class LogResolver:
 
     def __init__(self, log_path: Path | None) -> None:
         self._resolved: dict[str, str] = {}
+        self._in_scope: dict[str, str] = {}
+        self._relays: dict[str, tuple[tuple[str, str], set[str]]] = {}
+        self._relay_maps: dict[str, dict[str, list[str]]] = {}
+        self._columns: dict[str, list[str]] = {}
+        self._keyed: dict[str, tuple[tuple[str, str], dict]] = {}
         self._timestamps: list[datetime] = []
         self._mprint: list[str] = []
         self._datatypes: dict[str, str] = {}
         self._step_notes = 0
         self._row_counts: dict[str, int] = {}
+        self.mint = TableMint()
         if log_path and log_path.exists():
             self._parse(log_path.read_text(errors="replace"))
 
@@ -76,9 +88,101 @@ class LogResolver:
         Only fills names the log did not already resolve. Log wins.
         """
         for m in patterns.MACRO_LET.finditer(code):
-            self._resolved.setdefault(m.group(1).upper(), m.group(2).strip())
+            self._resolved.setdefault(
+                m.group(1).upper(), unquote_macro(m.group(2).strip())
+            )
         for m in patterns.MACRO_SYSLPUT.finditer(code):
             self._resolved.setdefault(m.group(1).upper(), m.group(2).strip())
+
+    def apply_lets(self, code: str) -> None:
+        """Replay the %LETs in a block, in order, into the current scope."""
+        for m in patterns.MACRO_LET.finditer(code):
+            name = m.group(1).upper()
+            value, resolved = self.resolve(unquote_macro(m.group(2).strip()))
+            if (not resolved or "%" in value) and name in self._resolved:
+                # A reference or macro function (%sysfunc) the parser
+                # cannot evaluate: the log holds the value it really had.
+                continue
+            self._in_scope[name] = value
+
+    def define_relay(
+        self,
+        view: tuple[str, str],
+        source: tuple[str, str],
+        computed: set[str],
+        mapping: dict[str, list[str]],
+    ) -> None:
+        """Record that ``view`` relays ``source``, bar its computed columns.
+
+        ``mapping`` is each view column -> the source columns it reads.
+        """
+        self._relays[".".join(view)] = (source, computed)
+        self._relay_maps[".".join(view)] = mapping
+
+    def relay_map(
+        self, view: tuple[str, str]
+    ) -> tuple[tuple[str, str], dict[str, list[str]]] | None:
+        """A relay view's source table and column map, if it is one."""
+        key = ".".join(view)
+        if key not in self._relays:
+            return None
+        return self._relays[key][0], self._relay_maps[key]
+
+    def through_relay(
+        self, table: tuple[str, str], column: str
+    ) -> tuple[str, str] | None:
+        """Where a read of ``table.column`` really comes from.
+
+        ``table`` itself unless it is a relay view; a relay's own computed
+        column has no source table (None).
+        """
+        relay = self._relays.get(".".join(table))
+        if relay is None:
+            return table
+        source, computed = relay
+        return None if column.upper() in computed else source
+
+    def scd2_target(self) -> tuple[str, str] | None:
+        """The loader target while inside a hand-written SCD2 step."""
+        if self.get("etls_scdBusKey") is None:
+            return None
+        target, _ = self.resolve("&_OUTPUT")
+        lib, _, name = target.upper().partition(".")
+        return (lib, name) if name and "&" not in target else None
+
+    def is_scd2_scratch(self, libref: str, name: str) -> bool:
+        """A work table the SCD2 loader stages through (etls_*)."""
+        return (
+            self.scd2_target() is not None
+            and libref.upper() == "WORK"
+            and name.upper().startswith("ETLS_")
+        )
+
+    def note_columns(self, table: tuple[str, str], names: list[str]) -> None:
+        """Record the output columns a step gave ``table``, in order."""
+        self._columns[".".join(table)] = list(names)
+
+    def columns_of(self, table: tuple[str, str]) -> list[str]:
+        return self._columns.get(".".join(table), [])
+
+    def define_keyed(
+        self,
+        table: tuple[str, str],
+        source: tuple[str, str],
+        keys: dict[str, tuple[str, str]],
+    ) -> None:
+        """Record a Surrogate Key Generator's key-join work table.
+
+        ``table`` carries every column of ``source`` plus the ``keys``
+        (column -> table it was read from); the generator's DATA step
+        collapses it into the step's output.
+        """
+        self._keyed[".".join(table)] = (source, keys)
+
+    def keyed(
+        self, table: tuple[str, str]
+    ) -> tuple[tuple[str, str], dict[str, tuple[str, str]]] | None:
+        return self._keyed.get(".".join(table))
 
     def run_timestamps(self) -> list[datetime]:
         """Return run timestamps found in the log (for cadence inference)."""
@@ -118,6 +222,8 @@ class LogResolver:
 
         def _sub(match: re.Match) -> str:
             key = match.group(1).upper()
+            if key in self._in_scope:
+                return self._in_scope[key]
             return self._resolved.get(key, match.group(0))
 
         result = patterns.MACRO_VAR_REF.sub(_sub, value)
@@ -125,4 +231,17 @@ class LogResolver:
         return result, fully_resolved
 
     def get(self, name: str) -> str | None:
-        return self._resolved.get(name.upper())
+        key = name.upper()
+        return self._in_scope.get(key, self._resolved.get(key))
+
+
+_QUOTING = re.compile(
+    r"^%(?:nr|b)?(?:quote|str|bquote)\((.*)\)$", re.IGNORECASE | re.DOTALL
+)
+
+
+def unquote_macro(value: str) -> str:
+    """Drop macro quoting functions: %nrquote(X) is X to the parser."""
+    while m := _QUOTING.match(value):
+        value = m.group(1).strip()
+    return value

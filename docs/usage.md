@@ -98,7 +98,7 @@ Runs are idempotent: `INSERT OR REPLACE` throughout. Re-running after a new pars
 
 ### ODCS contracts
 
-One YAML file per table, named `<LAYER>_<TABLE_NAME>.yml`. Format: [Open Data Contract Standard v2.3.0](https://github.com/bitol-io/open-data-contract-standard).
+One YAML file per persistent table (WORK tables get none), named `<LIBREF>.<TABLE_NAME>.yml` in upper case. Each run replaces the contracts from the last one; other files in the directory are left alone. Format: [Open Data Contract Standard v2.3.0](https://github.com/bitol-io/open-data-contract-standard).
 
 ```yaml
 apiVersion: v2.3.0

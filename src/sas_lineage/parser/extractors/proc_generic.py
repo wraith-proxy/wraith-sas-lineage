@@ -9,15 +9,18 @@ than SORT (a pure reorder that preserves columns unchanged).
 
 from __future__ import annotations
 
+from sas_lineage.flag_refs import (
+    StepRef,
+    step_ref,
+)
 from sas_lineage.models import (
     Column,
     Flag,
+    FlagReason,
     LineageChain,
     Table,
-    UnmappableReason,
 )
 from sas_lineage.parser import patterns
-from sas_lineage.parser.extractors._factory import new_table
 from sas_lineage.parser.log_resolver import LogResolver
 
 
@@ -26,13 +29,17 @@ class GenericProcExtractor:
 
     def can_extract(self, code_block: str) -> bool:
         m = patterns.PROC_STMT.search(code_block)
-        return bool(m) and m.group(1).lower() != "sql"
+        return bool(m) and m.group(1).lower() not in (
+            "sql",
+            "append",
+            "sort",
+        )
 
     def extract(
         self,
         code_block: str,
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
     ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
         m = patterns.PROC_STMT.search(code_block)
@@ -45,7 +52,7 @@ class GenericProcExtractor:
             m = pat.search(code_block)
             if m:
                 tables.append(
-                    new_table(
+                    resolver.mint.table(
                         (m.group(1) or "WORK").upper(), m.group(2).upper()
                     )
                 )
@@ -56,8 +63,8 @@ class GenericProcExtractor:
             dsn = out.group(2).upper()
             flags.append(
                 Flag(
-                    ref_id=f"{job_id}.{step_name}",
-                    reason=UnmappableReason.HAND_WRITTEN_CODE,
+                    ref_id=step_ref(step),
+                    reason=FlagReason.HAND_WRITTEN_CODE,
                     context=f"PROC {ptype} output {dsn} not column-traced",
                     snippet=code_block[:200],
                 )

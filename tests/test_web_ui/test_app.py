@@ -21,10 +21,10 @@ INSERT INTO columns VALUES
 INSERT INTO jobs (id, name) VALUES ('job_1', 'load_mart');
 INSERT INTO lineage_chain
     (id, mart_column_id, source_column_id, chain_order,
-     job_id, step_name, step_type)
+     job_id, step_name, step_type, hop_id)
 VALUES
-    ('lc_1', 'col_mart', 'col_src', 1, 'job_1', 'append_cust', 'DATA'),
-    ('lc_2', 'col_mart', 'col_int', 2, 'job_1', 'stage_cust', 'DATA');
+    ('lc_1', 'col_mart', 'col_src', 1, 'job_1', 'append_cust', 'DATA', 'h1'),
+    ('lc_2', 'col_mart', 'col_int', 2, 'job_1', 'stage_cust', 'DATA', 'h2');
 """
 
 

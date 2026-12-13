@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from sas_lineage.flag_refs import StepRef
 from sas_lineage.models import Column, Flag, LineageChain, Table
 from sas_lineage.parser.log_resolver import LogResolver
 
@@ -24,7 +25,7 @@ class StepExtractor(Protocol):
         self,
         code_block: str,
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
     ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
         """

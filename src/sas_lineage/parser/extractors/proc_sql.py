@@ -15,24 +15,53 @@ from __future__ import annotations
 
 import re
 
-from sas_lineage.ids import lineage_chain_id as make_lc_id
+from sas_lineage.flag_refs import (
+    StepRef,
+    column_ref,
+    step_ref,
+)
+from sas_lineage.ids import hop_id as make_hop_id
 from sas_lineage.models import (
     Column,
     Evidence,
     Flag,
+    FlagReason,
     LineageChain,
     StepType,
     Table,
-    UnmappableReason,
 )
 from sas_lineage.parser import patterns
 from sas_lineage.parser.extractors._factory import (
     flag_macro,
     new_column,
-    new_table,
 )
 from sas_lineage.parser.log_resolver import LogResolver
 from sas_lineage.parser.sql_tokeniser import extract_sql_tables, scan_tokens
+
+
+def _unwrap(expr: str) -> str:
+    """Drop the redundant parentheses DI wraps round a bare expression."""
+    while expr.startswith("(") and expr.endswith(")"):
+        depth = 0
+        for i, ch in enumerate(expr):
+            depth += (ch == "(") - (ch == ")")
+            if depth == 0 and i < len(expr) - 1:
+                return expr
+        expr = expr[1:-1].strip()
+    return expr
+
+
+def _item_parts(item: str) -> tuple[str, str]:
+    """A SELECT-list item as (output column name, source expression)."""
+    item = patterns.SQL_ITEM_ATTRS.sub("", item)
+    alias_match = patterns.SQL_ITEM_ALIAS.search(item)
+    if alias_match:
+        return (
+            alias_match.group(1).upper(),
+            _unwrap(item[: alias_match.start()].strip()),
+        )
+    qual = patterns.SQL_QUALIFIED_COL.search(item)
+    return (qual.group(2) if qual else item).upper(), _unwrap(item)
 
 
 def _split_top_level(select_list: str) -> list[str]:
@@ -71,6 +100,17 @@ def _split_select_from(rest: str) -> tuple[str, str]:
     return rest[:from_pos], rest[from_pos:end]
 
 
+def _is_loader_map(from_clause: str, resolver: LogResolver) -> bool:
+    """A view reading ``&etls_lastTable`` (or nothing) is the loader's map."""
+    clause = from_clause.strip()
+    if not clause:
+        return resolver.get("etls_lastTable") is not None
+    return bool(re.fullmatch(r"from\s+&etls_lastTable\.?", clause, re.I))
+
+
+_CALCULATED = re.compile(r"\bcalculated\s+(\w+)", re.IGNORECASE)
+
+
 class ProcSqlExtractor:
     """Extracts column-level lineage from PROC SQL CREATE TABLE statements."""
 
@@ -81,7 +121,7 @@ class ProcSqlExtractor:
         self,
         code_block: str,
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
     ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
         tables: list[Table] = []
@@ -91,15 +131,15 @@ class ProcSqlExtractor:
 
         for m in patterns.SQL_CREATE_TABLE.finditer(code_block):
             libref = (m.group(1) or "WORK").upper()
-            tables.append(new_table(libref, m.group(2).upper()))
+            tables.append(resolver.mint.table(libref, m.group(2).upper()))
 
         for mm in re.finditer(
             r"\bcreate\s+table\s+(&\w+)", code_block, re.IGNORECASE
         ):
             flags.append(
                 Flag(
-                    ref_id=f"{job_id}.{step_name}",
-                    reason=UnmappableReason.MACRO_UNRESOLVED,
+                    ref_id=step_ref(step),
+                    reason=FlagReason.MACRO_UNRESOLVED,
                     context=f"CREATE TABLE target is macro {mm.group(1)}",
                     snippet=mm.group(0),
                 )
@@ -108,7 +148,7 @@ class ProcSqlExtractor:
         for stmt in patterns.SQL_CREATE_AS_SELECT.finditer(code_block):
             out_libref = (stmt.group(1) or "WORK").upper()
             out_dsn = stmt.group(2).upper()
-            out_table = new_table(out_libref, out_dsn)
+            out_table = resolver.mint.table(out_libref, out_dsn)
             tables.append(out_table)
 
             select_list, from_clause = _split_select_from(
@@ -117,16 +157,80 @@ class ProcSqlExtractor:
             aliases = self._build_sources(
                 select_list + from_clause,
                 resolver,
-                f"{job_id}.{step_name}",
+                step_ref(step),
+                tables,
+                flags,
+            )
+            if out_dsn == "ETLS_KEYED":
+                self._define_keyed(
+                    (out_libref, out_dsn),
+                    _split_top_level(select_list),
+                    aliases,
+                    resolver,
+                )
+                continue
+            if _is_loader_map(from_clause, resolver):
+                # The Table Loader's own column map: DI draws one hop
+                # from the loader's input to the target, not two.
+                source = self._loader_input(from_clause, aliases, resolver)
+                if source:
+                    computed = {
+                        name
+                        for name, expr in map(
+                            _item_parts, _split_top_level(select_list)
+                        )
+                        if not expr.isidentifier()
+                    }
+                    mapping = {}
+                    for item in _split_top_level(select_list):
+                        name, expr = _item_parts(item)
+                        read = self._source_columns(
+                            expr, aliases, resolver, [], [], [], "", {}
+                        )
+                        names = [c.name for c in read]
+                        if not names and not expr.isidentifier():
+                            names = _bare_refs(expr)
+                        mapping[name.upper()] = names
+                    resolver.define_relay(
+                        (out_libref, out_dsn), source, computed, mapping
+                    )
+                continue
+            self._extract_select(
+                _split_top_level(select_list),
+                None,
+                out_table,
+                aliases,
+                resolver,
+                step,
+                step_name,
+                tables,
+                columns,
+                lineage,
+                flags,
+            )
+
+        for stmt in patterns.SQL_INSERT_SELECT.finditer(code_block):
+            target = resolver.mint.table(
+                (stmt.group(1) or "WORK").upper(), stmt.group(2).upper()
+            )
+            tables.append(target)
+            select_list, from_clause = _split_select_from(
+                code_block[stmt.end() :]
+            )
+            aliases = self._build_sources(
+                select_list + from_clause,
+                resolver,
+                step_ref(step),
                 tables,
                 flags,
             )
             self._extract_select(
-                select_list,
-                out_table,
+                _split_top_level(select_list),
+                [c.strip().upper() for c in stmt.group(3).split(",")],
+                target,
                 aliases,
                 resolver,
-                job_id,
+                step,
                 step_name,
                 tables,
                 columns,
@@ -157,7 +261,7 @@ class ProcSqlExtractor:
                 flags.append(
                     Flag(
                         ref_id=ref_id,
-                        reason=UnmappableReason.MACRO_UNRESOLVED,
+                        reason=FlagReason.MACRO_UNRESOLVED,
                         context=(
                             f"Unparseable three-part table ref: {table!r}"
                         ),
@@ -177,7 +281,7 @@ class ProcSqlExtractor:
             else:
                 lib = (libref or "WORK").upper()
                 name = table.upper()
-            tables.append(new_table(lib, name))
+            tables.append(resolver.mint.table(lib, name))
             aliases[name] = (lib, name)
             if alias:
                 aliases[alias.upper()] = (lib, name)
@@ -188,7 +292,7 @@ class ProcSqlExtractor:
             flags.append(
                 Flag(
                     ref_id=ref_id,
-                    reason=UnmappableReason.MULTI_SOURCE,
+                    reason=FlagReason.MULTI_SOURCE,
                     context=(
                         "Unresolved macro source alongside resolved sources;"
                         " column attribution is partial/suspect"
@@ -198,76 +302,123 @@ class ProcSqlExtractor:
             )
         return aliases
 
+    def _define_keyed(
+        self,
+        table: tuple[str, str],
+        items: list[str],
+        aliases: dict[str, tuple[str, str]],
+        resolver: LogResolver,
+    ) -> None:
+        """The Surrogate Key Generator's key join: ``s.*`` plus key columns.
+
+        No edges here: the generator's DATA step turns this work table into
+        the step's output (see ``skg``), as DI's own map does.
+        """
+        source = None
+        keys: dict[str, tuple[str, str]] = {}
+        for item in items:
+            if item.endswith(".*"):
+                source = aliases.get(item[:-2].strip().upper())
+                continue
+            name, expr = _item_parts(item)
+            alias, _, _ = expr.partition(".")
+            if alias.upper() in aliases and "." in expr:
+                keys[name] = aliases[alias.upper()]
+        if source:
+            resolver.define_keyed(table, source, keys)
+
+    def _loader_input(
+        self,
+        from_clause: str,
+        aliases: dict[str, tuple[str, str]],
+        resolver: LogResolver,
+    ) -> tuple[str, str] | None:
+        """The one table a Table Loader map reads, if it can be named."""
+        if from_clause.strip():
+            sources = set(aliases.values())
+        else:
+            last, ok = resolver.resolve("&etls_lastTable")
+            lib, _, name = last.upper().partition(".")
+            sources = {(lib, name)} if ok and name else set()
+        return sources.pop() if len(sources) == 1 else None
+
     def _extract_select(
         self,
-        select_list: str,
+        items: list[str],
+        out_names: list[str] | None,
         out_table: Table,
         aliases: dict[str, tuple[str, str]],
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
         tables: list[Table],
         columns: list[Column],
         lineage: list[LineageChain],
         flags: list[Flag],
     ) -> None:
-        for item in _split_top_level(select_list):
+        derived: dict[str, list[Column]] = {}
+        names: list[str] = []
+        for pos, item in enumerate(items):
             if item == "*" or item.endswith(".*"):
                 continue
 
-            alias_match = patterns.SQL_ITEM_ALIAS.search(item)
-            if alias_match:
-                out_name = alias_match.group(1).upper()
-                expr = item[: alias_match.start()].strip()
-            else:
-                expr = item
-                qual = patterns.SQL_QUALIFIED_COL.search(item)
-                out_name = (qual.group(2) if qual else item).upper()
+            out_name, expr = _item_parts(item)
+            if out_names is not None:
+                out_name = out_names[pos]
 
             out_col = new_column(out_table.id, out_name)
+            names.append(out_name.upper())
             columns.append(out_col)
 
             if "&" in expr:
                 flag_macro(
                     expr,
                     resolver,
-                    f"{job_id}.{step_name}.{out_name}",
+                    column_ref(out_col.id),
                     flags,
                 )
 
             sources = self._source_columns(
                 expr,
                 aliases,
+                resolver,
                 tables,
                 columns,
                 flags,
-                f"{job_id}.{step_name}.{out_name}",
+                column_ref(out_col.id),
+                derived,
             )
+            derived[out_name.upper()] = sources
             for src_col in sources:
                 lineage.append(
                     LineageChain(
-                        id=make_lc_id(out_col.id, src_col.id, 1),
+                        id=make_hop_id(step.job_id, out_col.id, src_col.id),
                         mart_column_id=out_col.id,
                         source_column_id=src_col.id,
                         chain_order=1,
-                        job_id=job_id,
+                        job_id=step.job_id,
                         step_name=step_name,
                         step_type=StepType.PROC_SQL,
                         transformation_logic=expr,
                         evidence=Evidence.PARSED_SQL,
                     )
                 )
+        resolver.note_columns((out_table.libref, out_table.name), names)
 
     def _source_columns(
         self,
         expr: str,
         aliases: dict[str, tuple[str, str]],
+        resolver: LogResolver,
         tables: list[Table],
         columns: list[Column],
         flags: list[Flag],
         ref_id: str,
+        derived: dict[str, list[Column]],
     ) -> list[Column]:
         found: list[Column] = []
+        for name in dict.fromkeys(_CALCULATED.findall(expr)):
+            found.extend(derived.get(name.upper(), []))
         qualified = list(
             dict.fromkeys(patterns.SQL_QUALIFIED_COL.findall(expr))
         )
@@ -276,26 +427,54 @@ class ProcSqlExtractor:
                 libref, name = aliases.get(
                     alias.upper(), ("WORK", alias.upper())
                 )
-                tbl = new_table(libref, name)
+                real = resolver.through_relay((libref, name), col)
+                if real is None:
+                    continue
+                libref, name = real
+                tbl = resolver.mint.table(libref, name)
                 tables.append(tbl)
                 src_col = new_column(tbl.id, col.upper())
                 columns.append(src_col)
                 found.append(src_col)
-        elif len(aliases) == 1 and expr.isidentifier():
+        elif len(aliases) == 1:
             ((libref, name),) = set(aliases.values())
-            tbl = new_table(libref, name)
-            tables.append(tbl)
-            src_col = new_column(tbl.id, expr.upper())
-            columns.append(src_col)
-            found.append(src_col)
+            for ident in _bare_refs(expr):
+                real = resolver.through_relay((libref, name), ident)
+                if real is None:
+                    continue
+                tbl = resolver.mint.table(*real)
+                tables.append(tbl)
+                src_col = new_column(tbl.id, ident)
+                columns.append(src_col)
+                found.append(src_col)
         elif expr.isidentifier() and len(set(aliases.values())) > 1:
             n = len(set(aliases.values()))
             flags.append(
                 Flag(
                     ref_id=ref_id,
-                    reason=UnmappableReason.MULTI_SOURCE,
+                    reason=FlagReason.MULTI_SOURCE,
                     context=f"unqualified column {expr} in {n}-table join",
                     snippet=expr,
                 )
             )
         return found
+
+
+_LITERAL = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"")
+
+
+_SQL_WORDS = frozenset(
+    "as case when then else end is null not and or in like between "
+    "distinct all exists missing contains calculated".split()
+)
+_CALCULATED_REF = re.compile(r"\bcalculated\s+\w+", re.I)
+
+
+def _bare_refs(expr: str) -> list[str]:
+    """Unqualified columns an expression reads (not function calls)."""
+    text = _CALCULATED_REF.sub(" ", _LITERAL.sub(" ", expr))
+    return [
+        r.upper()
+        for r in dict.fromkeys(patterns.BARE_IDENT.findall(text))
+        if r.lower() not in _SQL_WORDS
+    ]

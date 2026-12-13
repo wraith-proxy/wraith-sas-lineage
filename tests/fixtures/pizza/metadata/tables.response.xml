@@ -1,0 +1,569 @@
+<GetMetadataObjects>
+  <Reposid>A0000001.A5PIZZA1</Reposid>
+  <Type>PhysicalTable</Type>
+  <Objects>
+    <PhysicalTable Id="A5PIZZA1.BG000001" Name="CUSTOMERS" SASTableName="CUSTOMERS" Desc="Registered customers from the till and app" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000001" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK000002" Name="FIRST_NAME" SASColumnName="FIRST_NAME" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer first name" />
+        <Column Id="A5PIZZA1.BK000003" Name="LAST_NAME" SASColumnName="LAST_NAME" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer surname" />
+        <Column Id="A5PIZZA1.BK000004" Name="EMAIL" SASColumnName="EMAIL" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Contact email" />
+        <Column Id="A5PIZZA1.BK000005" Name="PHONE" SASColumnName="PHONE" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Contact phone, digits only" />
+        <Column Id="A5PIZZA1.BK000006" Name="ADDRESS_LINE1" SASColumnName="ADDRESS_LINE1" SASColumnType="C" SASColumnLength="100" SASFormat="$100." Desc="First line of delivery address" />
+        <Column Id="A5PIZZA1.BK000007" Name="POSTCODE" SASColumnName="POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Postcode, upper case, no spaces" />
+        <Column Id="A5PIZZA1.BK000008" Name="SIGNUP_DT" SASColumnName="SIGNUP_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Date the customer registered" />
+        <Column Id="A5PIZZA1.BK000009" Name="MARKETING_OPT_IN" SASColumnName="MARKETING_OPT_IN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if the customer accepts marketing" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B5000001" Name="Pizza POS" Libref="POSSRC" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00006" Name="POS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000002" Name="CUSTOMERS" SASTableName="CUSTOMERS" Desc="Registered customers from the till and app" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00000A" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK00000B" Name="FIRST_NAME" SASColumnName="FIRST_NAME" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer first name" />
+        <Column Id="A5PIZZA1.BK00000C" Name="LAST_NAME" SASColumnName="LAST_NAME" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer surname" />
+        <Column Id="A5PIZZA1.BK00000D" Name="EMAIL" SASColumnName="EMAIL" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Contact email" />
+        <Column Id="A5PIZZA1.BK00000E" Name="PHONE" SASColumnName="PHONE" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Contact phone, digits only" />
+        <Column Id="A5PIZZA1.BK00000F" Name="ADDRESS_LINE1" SASColumnName="ADDRESS_LINE1" SASColumnType="C" SASColumnLength="100" SASFormat="$100." Desc="First line of delivery address" />
+        <Column Id="A5PIZZA1.BK00000G" Name="POSTCODE" SASColumnName="POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Postcode, upper case, no spaces" />
+        <Column Id="A5PIZZA1.BK00000H" Name="SIGNUP_DT" SASColumnName="SIGNUP_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Date the customer registered" />
+        <Column Id="A5PIZZA1.BK00000I" Name="MARKETING_OPT_IN" SASColumnName="MARKETING_OPT_IN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if the customer accepts marketing" />
+        <Column Id="A5PIZZA1.BK00000J" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B6000001" Name="Pizza Raw" Libref="RAW" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="RAW" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000003" Name="STORES" SASTableName="STORES" Desc="Pizza shops" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00000K" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK00000L" Name="STORE_NAME" SASColumnName="STORE_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Store trading name" />
+        <Column Id="A5PIZZA1.BK00000M" Name="STORE_POSTCODE" SASColumnName="STORE_POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Store postcode" />
+        <Column Id="A5PIZZA1.BK00000N" Name="OPENED_DT" SASColumnName="OPENED_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Date the store opened" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B5000001" Name="Pizza POS" Libref="POSSRC" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00006" Name="POS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000004" Name="STORES" SASTableName="STORES" Desc="Pizza shops" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00000O" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK00000P" Name="STORE_NAME" SASColumnName="STORE_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Store trading name" />
+        <Column Id="A5PIZZA1.BK00000Q" Name="STORE_POSTCODE" SASColumnName="STORE_POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Store postcode" />
+        <Column Id="A5PIZZA1.BK00000R" Name="OPENED_DT" SASColumnName="OPENED_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Date the store opened" />
+        <Column Id="A5PIZZA1.BK00000S" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B6000001" Name="Pizza Raw" Libref="RAW" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="RAW" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000005" Name="MENU_ITEMS" SASTableName="MENU_ITEMS" Desc="Menu as sold" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00000T" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00000U" Name="ITEM_NAME" SASColumnName="ITEM_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Menu item name" />
+        <Column Id="A5PIZZA1.BK00000V" Name="ITEM_CATEGORY" SASColumnName="ITEM_CATEGORY" SASColumnType="C" SASColumnLength="2" SASFormat="$2." Desc="Category code: PZ, SD, DS, DR" />
+        <Column Id="A5PIZZA1.BK00000W" Name="PIZZA_SIZE" SASColumnName="PIZZA_SIZE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Size: SMALL, MEDIUM, LARGE" />
+        <Column Id="A5PIZZA1.BK00000X" Name="BASE_PRICE" SASColumnName="BASE_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="List price in GBP" />
+        <Column Id="A5PIZZA1.BK00000Y" Name="IS_VEGETARIAN" SASColumnName="IS_VEGETARIAN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if suitable for vegetarians" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B5000001" Name="Pizza POS" Libref="POSSRC" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00006" Name="POS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000006" Name="MENU_ITEMS" SASTableName="MENU_ITEMS" Desc="Menu as sold" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00000Z" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK000010" Name="ITEM_NAME" SASColumnName="ITEM_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Menu item name" />
+        <Column Id="A5PIZZA1.BK000011" Name="ITEM_CATEGORY" SASColumnName="ITEM_CATEGORY" SASColumnType="C" SASColumnLength="2" SASFormat="$2." Desc="Category code: PZ, SD, DS, DR" />
+        <Column Id="A5PIZZA1.BK000012" Name="PIZZA_SIZE" SASColumnName="PIZZA_SIZE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Size: SMALL, MEDIUM, LARGE" />
+        <Column Id="A5PIZZA1.BK000013" Name="BASE_PRICE" SASColumnName="BASE_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="List price in GBP" />
+        <Column Id="A5PIZZA1.BK000014" Name="IS_VEGETARIAN" SASColumnName="IS_VEGETARIAN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if suitable for vegetarians" />
+        <Column Id="A5PIZZA1.BK000015" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B6000001" Name="Pizza Raw" Libref="RAW" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="RAW" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000007" Name="ORDERS" SASTableName="ORDERS" Desc="Order headers" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000016" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK000017" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK000018" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK000019" Name="ORDER_TS" SASColumnName="ORDER_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order was placed" />
+        <Column Id="A5PIZZA1.BK00001A" Name="ORDER_CHANNEL" SASColumnName="ORDER_CHANNEL" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="APP, WEB, PHONE or INSTORE" />
+        <Column Id="A5PIZZA1.BK00001B" Name="PAYMENT_METHOD" SASColumnName="PAYMENT_METHOD" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="CARD, CASH or VOUCHER" />
+        <Column Id="A5PIZZA1.BK00001C" Name="ORDER_STATUS" SASColumnName="ORDER_STATUS" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="COMPLETED, CANCELLED or REFUNDED" />
+        <Column Id="A5PIZZA1.BK00001D" Name="ORDER_TOTAL" SASColumnName="ORDER_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Order value in GBP as charged" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B5000001" Name="Pizza POS" Libref="POSSRC" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00006" Name="POS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000008" Name="ORDERS" SASTableName="ORDERS" Desc="Order headers" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00001E" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00001F" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK00001G" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK00001H" Name="ORDER_TS" SASColumnName="ORDER_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order was placed" />
+        <Column Id="A5PIZZA1.BK00001I" Name="ORDER_CHANNEL" SASColumnName="ORDER_CHANNEL" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="APP, WEB, PHONE or INSTORE" />
+        <Column Id="A5PIZZA1.BK00001J" Name="PAYMENT_METHOD" SASColumnName="PAYMENT_METHOD" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="CARD, CASH or VOUCHER" />
+        <Column Id="A5PIZZA1.BK00001K" Name="ORDER_STATUS" SASColumnName="ORDER_STATUS" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="COMPLETED, CANCELLED or REFUNDED" />
+        <Column Id="A5PIZZA1.BK00001L" Name="ORDER_TOTAL" SASColumnName="ORDER_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Order value in GBP as charged" />
+        <Column Id="A5PIZZA1.BK00001M" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B6000001" Name="Pizza Raw" Libref="RAW" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="RAW" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG000009" Name="ORDER_LINES" SASTableName="ORDER_LINES" Desc="Items on each order" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00001N" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00001O" Name="LINE_NO" SASColumnName="LINE_NO" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Line number within the order" />
+        <Column Id="A5PIZZA1.BK00001P" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00001Q" Name="QTY" SASColumnName="QTY" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Quantity ordered" />
+        <Column Id="A5PIZZA1.BK00001R" Name="UNIT_PRICE" SASColumnName="UNIT_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Price charged per unit in GBP" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B5000001" Name="Pizza POS" Libref="POSSRC" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00006" Name="POS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000A" Name="ORDER_LINES" SASTableName="ORDER_LINES" Desc="Items on each order" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00001S" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00001T" Name="LINE_NO" SASColumnName="LINE_NO" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Line number within the order" />
+        <Column Id="A5PIZZA1.BK00001U" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00001V" Name="QTY" SASColumnName="QTY" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Quantity ordered" />
+        <Column Id="A5PIZZA1.BK00001W" Name="UNIT_PRICE" SASColumnName="UNIT_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Price charged per unit in GBP" />
+        <Column Id="A5PIZZA1.BK00001X" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B6000001" Name="Pizza Raw" Libref="RAW" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="RAW" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000B" Name="DELIVERIES" SASTableName="DELIVERIES" Desc="Courier delivery outcomes" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000024" Name="DELIVERY_ID" SASColumnName="DELIVERY_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Courier delivery number" />
+        <Column Id="A5PIZZA1.BK000025" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK000026" Name="DRIVER_ID" SASColumnName="DRIVER_ID" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Courier driver code" />
+        <Column Id="A5PIZZA1.BK000027" Name="DISPATCHED_TS" SASColumnName="DISPATCHED_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the driver left the store" />
+        <Column Id="A5PIZZA1.BK000028" Name="DELIVERED_TS" SASColumnName="DELIVERED_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order reached the customer" />
+        <Column Id="A5PIZZA1.BK000029" Name="DELIVERY_STATUS" SASColumnName="DELIVERY_STATUS" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="DELIVERED, FAILED or RETURNED" />
+        <Column Id="A5PIZZA1.BK00002A" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B6000001" Name="Pizza Raw" Libref="RAW" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="RAW" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000C" Name="POSTCODE_TOWNS" SASTableName="POSTCODE_TOWNS" Desc="Postcode to town reference" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00002F" Name="POSTCODE" SASColumnName="POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Postcode, upper case, no spaces" />
+        <Column Id="A5PIZZA1.BK00002G" Name="TOWN" SASColumnName="TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Town" />
+        <Column Id="A5PIZZA1.BK00002H" Name="COUNTY" SASColumnName="COUNTY" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="County" />
+        <Column Id="A5PIZZA1.BK00002I" Name="REGION" SASColumnName="REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Sales region" />
+        <Column Id="A5PIZZA1.BK00002J" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B6000001" Name="Pizza Raw" Libref="RAW" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="RAW" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000D" Name="CUSTOMERS" SASTableName="CUSTOMERS" Desc="Registered customers from the till and app" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00002K" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK00002L" Name="CUSTOMER_NAME" SASColumnName="CUSTOMER_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Customer full name, proper case" />
+        <Column Id="A5PIZZA1.BK00002M" Name="EMAIL" SASColumnName="EMAIL" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Contact email" />
+        <Column Id="A5PIZZA1.BK00002N" Name="PHONE" SASColumnName="PHONE" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Contact phone, digits only" />
+        <Column Id="A5PIZZA1.BK00002O" Name="ADDRESS_LINE1" SASColumnName="ADDRESS_LINE1" SASColumnType="C" SASColumnLength="100" SASFormat="$100." Desc="First line of delivery address" />
+        <Column Id="A5PIZZA1.BK00002P" Name="POSTCODE" SASColumnName="POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Postcode, upper case, no spaces" />
+        <Column Id="A5PIZZA1.BK00002Q" Name="SIGNUP_DT" SASColumnName="SIGNUP_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Date the customer registered" />
+        <Column Id="A5PIZZA1.BK00002R" Name="MARKETING_OPT_IN" SASColumnName="MARKETING_OPT_IN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if the customer accepts marketing" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000E" Name="POSTCODES" SASTableName="POSTCODES" Desc="Cleansed postcode to town reference" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00002S" Name="POSTCODE" SASColumnName="POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Postcode, upper case, no spaces" />
+        <Column Id="A5PIZZA1.BK00002T" Name="TOWN" SASColumnName="TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Town" />
+        <Column Id="A5PIZZA1.BK00002U" Name="COUNTY" SASColumnName="COUNTY" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="County" />
+        <Column Id="A5PIZZA1.BK00002V" Name="REGION" SASColumnName="REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Sales region" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000F" Name="MENU_ITEMS" SASTableName="MENU_ITEMS" Desc="Menu as sold" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00002W" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00002X" Name="ITEM_NAME" SASColumnName="ITEM_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Menu item name" />
+        <Column Id="A5PIZZA1.BK00002Y" Name="ITEM_CATEGORY" SASColumnName="ITEM_CATEGORY" SASColumnType="C" SASColumnLength="2" SASFormat="$2." Desc="Category code: PZ, SD, DS, DR" />
+        <Column Id="A5PIZZA1.BK00002Z" Name="CATEGORY_NAME" SASColumnName="CATEGORY_NAME" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Category: Pizza, Side, Dessert, Drink" />
+        <Column Id="A5PIZZA1.BK000030" Name="PIZZA_SIZE" SASColumnName="PIZZA_SIZE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Size: SMALL, MEDIUM, LARGE" />
+        <Column Id="A5PIZZA1.BK000031" Name="BASE_PRICE" SASColumnName="BASE_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="List price in GBP" />
+        <Column Id="A5PIZZA1.BK000032" Name="IS_VEGETARIAN" SASColumnName="IS_VEGETARIAN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if suitable for vegetarians" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000G" Name="DELIVERIES_OK" SASTableName="DELIVERIES_OK" Desc="Delivered orders" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000033" Name="DELIVERY_ID" SASColumnName="DELIVERY_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Courier delivery number" />
+        <Column Id="A5PIZZA1.BK000034" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK000035" Name="DRIVER_ID" SASColumnName="DRIVER_ID" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Courier driver code" />
+        <Column Id="A5PIZZA1.BK000036" Name="DISPATCHED_TS" SASColumnName="DISPATCHED_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the driver left the store" />
+        <Column Id="A5PIZZA1.BK000037" Name="DELIVERED_TS" SASColumnName="DELIVERED_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order reached the customer" />
+        <Column Id="A5PIZZA1.BK000038" Name="DELIVERY_STATUS" SASColumnName="DELIVERY_STATUS" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="DELIVERED, FAILED or RETURNED" />
+        <Column Id="A5PIZZA1.BK000039" Name="DELIVERY_MINS" SASColumnName="DELIVERY_MINS" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Minutes from dispatch to delivery" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000H" Name="DELIVERIES_FAILED" SASTableName="DELIVERIES_FAILED" Desc="Deliveries that did not complete" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00003A" Name="DELIVERY_ID" SASColumnName="DELIVERY_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Courier delivery number" />
+        <Column Id="A5PIZZA1.BK00003B" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00003C" Name="DRIVER_ID" SASColumnName="DRIVER_ID" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Courier driver code" />
+        <Column Id="A5PIZZA1.BK00003D" Name="DISPATCHED_TS" SASColumnName="DISPATCHED_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the driver left the store" />
+        <Column Id="A5PIZZA1.BK00003E" Name="DELIVERY_STATUS" SASColumnName="DELIVERY_STATUS" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="DELIVERED, FAILED or RETURNED" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000I" Name="ORDERS" SASTableName="ORDERS" Desc="Order headers" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00003F" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00003G" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK00003H" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK00003I" Name="ORDER_TS" SASColumnName="ORDER_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order was placed" />
+        <Column Id="A5PIZZA1.BK00003J" Name="ORDER_CHANNEL" SASColumnName="ORDER_CHANNEL" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="APP, WEB, PHONE or INSTORE" />
+        <Column Id="A5PIZZA1.BK00003K" Name="PAYMENT_METHOD" SASColumnName="PAYMENT_METHOD" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="CARD, CASH or VOUCHER" />
+        <Column Id="A5PIZZA1.BK00003L" Name="ORDER_STATUS" SASColumnName="ORDER_STATUS" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="COMPLETED, CANCELLED or REFUNDED" />
+        <Column Id="A5PIZZA1.BK00003M" Name="ORDER_TOTAL" SASColumnName="ORDER_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Order value in GBP as charged" />
+        <Column Id="A5PIZZA1.BK00003N" Name="DELIVERED_TS" SASColumnName="DELIVERED_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order reached the customer" />
+        <Column Id="A5PIZZA1.BK00003O" Name="DELIVERY_MINS" SASColumnName="DELIVERY_MINS" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Minutes from dispatch to delivery" />
+        <Column Id="A5PIZZA1.BK00003P" Name="DELIVERED_FLAG" SASColumnName="DELIVERED_FLAG" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if a successful delivery exists" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000J" Name="ORDER_LINES" SASTableName="ORDER_LINES" Desc="Items on each order" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00003W" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00003X" Name="LINE_NO" SASColumnName="LINE_NO" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Line number within the order" />
+        <Column Id="A5PIZZA1.BK00003Y" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00003Z" Name="QTY" SASColumnName="QTY" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Quantity ordered" />
+        <Column Id="A5PIZZA1.BK000040" Name="UNIT_PRICE" SASColumnName="UNIT_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Price charged per unit in GBP" />
+        <Column Id="A5PIZZA1.BK000041" Name="LINE_AMT" SASColumnName="LINE_AMT" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="QTY times unit price in GBP" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000K" Name="ORDER_LINE_REJECTS" SASTableName="ORDER_LINE_REJECTS" Desc="Order lines whose menu item is unknown" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00003Q" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00003R" Name="LINE_NO" SASColumnName="LINE_NO" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Line number within the order" />
+        <Column Id="A5PIZZA1.BK00003S" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00003T" Name="QTY" SASColumnName="QTY" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Quantity ordered" />
+        <Column Id="A5PIZZA1.BK00003U" Name="UNIT_PRICE" SASColumnName="UNIT_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Price charged per unit in GBP" />
+        <Column Id="A5PIZZA1.BK00003V" Name="ERROR_REASON" SASColumnName="ERROR_REASON" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Why the row was rejected" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B7000001" Name="Pizza Staging" Libref="STG" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="STG" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000L" Name="POSTCODE" SASTableName="POSTCODE" Desc="Postcode to town, integrated" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000042" Name="POSTCODE" SASColumnName="POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Postcode, upper case, no spaces" />
+        <Column Id="A5PIZZA1.BK000043" Name="TOWN" SASColumnName="TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Town" />
+        <Column Id="A5PIZZA1.BK000044" Name="COUNTY" SASColumnName="COUNTY" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="County" />
+        <Column Id="A5PIZZA1.BK000045" Name="REGION" SASColumnName="REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Sales region" />
+        <Column Id="A5PIZZA1.BK000046" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B8000001" Name="Pizza ODS" Libref="ODS" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="ODS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000M" Name="STORE" SASTableName="STORE" Desc="Store, integrated" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000047" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK000048" Name="STORE_NAME" SASColumnName="STORE_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Store trading name" />
+        <Column Id="A5PIZZA1.BK000049" Name="STORE_POSTCODE" SASColumnName="STORE_POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Store postcode" />
+        <Column Id="A5PIZZA1.BK00004A" Name="STORE_TOWN" SASColumnName="STORE_TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Town of the store" />
+        <Column Id="A5PIZZA1.BK00004B" Name="STORE_REGION" SASColumnName="STORE_REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Region of the store" />
+        <Column Id="A5PIZZA1.BK00004C" Name="OPENED_DT" SASColumnName="OPENED_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Date the store opened" />
+        <Column Id="A5PIZZA1.BK00004D" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B8000001" Name="Pizza ODS" Libref="ODS" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="ODS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000N" Name="CUSTOMER" SASTableName="CUSTOMER" Desc="Customer history, one row per version" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00004E" Name="CUSTOMER_VERSION_ID" SASColumnName="CUSTOMER_VERSION_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Retained key of the customer version" />
+        <Column Id="A5PIZZA1.BK00004F" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK00004G" Name="CUSTOMER_NAME" SASColumnName="CUSTOMER_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Customer full name, proper case" />
+        <Column Id="A5PIZZA1.BK00004H" Name="EMAIL" SASColumnName="EMAIL" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Contact email" />
+        <Column Id="A5PIZZA1.BK00004I" Name="PHONE" SASColumnName="PHONE" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Contact phone, digits only" />
+        <Column Id="A5PIZZA1.BK00004J" Name="ADDRESS_LINE1" SASColumnName="ADDRESS_LINE1" SASColumnType="C" SASColumnLength="100" SASFormat="$100." Desc="First line of delivery address" />
+        <Column Id="A5PIZZA1.BK00004K" Name="POSTCODE" SASColumnName="POSTCODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Postcode, upper case, no spaces" />
+        <Column Id="A5PIZZA1.BK00004L" Name="TOWN" SASColumnName="TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Town" />
+        <Column Id="A5PIZZA1.BK00004M" Name="REGION" SASColumnName="REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Sales region" />
+        <Column Id="A5PIZZA1.BK00004N" Name="SIGNUP_DT" SASColumnName="SIGNUP_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Date the customer registered" />
+        <Column Id="A5PIZZA1.BK00004O" Name="MARKETING_OPT_IN" SASColumnName="MARKETING_OPT_IN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if the customer accepts marketing" />
+        <Column Id="A5PIZZA1.BK00004P" Name="RECORD_DIGEST" SASColumnName="RECORD_DIGEST" SASColumnType="C" SASColumnLength="32" SASFormat="$32." Desc="MD5 of the tracked columns, for change detection" />
+        <Column Id="A5PIZZA1.BK00004Q" Name="VALID_FROM_DTTM" SASColumnName="VALID_FROM_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid from" />
+        <Column Id="A5PIZZA1.BK00004R" Name="VALID_TO_DTTM" SASColumnName="VALID_TO_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid to; 31DEC9999 for the current version" />
+        <Column Id="A5PIZZA1.BK00004S" Name="CURRENT_IND" SASColumnName="CURRENT_IND" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y for the current version" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B8000001" Name="Pizza ODS" Libref="ODS" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="ODS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000O" Name="MENU_ITEM" SASTableName="MENU_ITEM" Desc="Menu item history, one row per version" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00004T" Name="MENU_ITEM_VERSION_ID" SASColumnName="MENU_ITEM_VERSION_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Retained key of the menu item version" />
+        <Column Id="A5PIZZA1.BK00004U" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00004V" Name="ITEM_NAME" SASColumnName="ITEM_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Menu item name" />
+        <Column Id="A5PIZZA1.BK00004W" Name="CATEGORY_NAME" SASColumnName="CATEGORY_NAME" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Category: Pizza, Side, Dessert, Drink" />
+        <Column Id="A5PIZZA1.BK00004X" Name="PIZZA_SIZE" SASColumnName="PIZZA_SIZE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Size: SMALL, MEDIUM, LARGE" />
+        <Column Id="A5PIZZA1.BK00004Y" Name="BASE_PRICE" SASColumnName="BASE_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="List price in GBP" />
+        <Column Id="A5PIZZA1.BK00004Z" Name="IS_VEGETARIAN" SASColumnName="IS_VEGETARIAN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if suitable for vegetarians" />
+        <Column Id="A5PIZZA1.BK000050" Name="RECORD_DIGEST" SASColumnName="RECORD_DIGEST" SASColumnType="C" SASColumnLength="32" SASFormat="$32." Desc="MD5 of the tracked columns, for change detection" />
+        <Column Id="A5PIZZA1.BK000051" Name="VALID_FROM_DTTM" SASColumnName="VALID_FROM_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid from" />
+        <Column Id="A5PIZZA1.BK000052" Name="VALID_TO_DTTM" SASColumnName="VALID_TO_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid to; 31DEC9999 for the current version" />
+        <Column Id="A5PIZZA1.BK000053" Name="CURRENT_IND" SASColumnName="CURRENT_IND" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y for the current version" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B8000001" Name="Pizza ODS" Libref="ODS" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="ODS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000P" Name="PIZZA_ORDER" SASTableName="PIZZA_ORDER" Desc="Order, integrated" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000054" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK000055" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK000056" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK000057" Name="ORDER_TS" SASColumnName="ORDER_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order was placed" />
+        <Column Id="A5PIZZA1.BK000058" Name="ORDER_CHANNEL" SASColumnName="ORDER_CHANNEL" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="APP, WEB, PHONE or INSTORE" />
+        <Column Id="A5PIZZA1.BK000059" Name="PAYMENT_METHOD" SASColumnName="PAYMENT_METHOD" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="CARD, CASH or VOUCHER" />
+        <Column Id="A5PIZZA1.BK00005A" Name="ORDER_STATUS" SASColumnName="ORDER_STATUS" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="COMPLETED, CANCELLED or REFUNDED" />
+        <Column Id="A5PIZZA1.BK00005B" Name="ORDER_TOTAL" SASColumnName="ORDER_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Order value in GBP as charged" />
+        <Column Id="A5PIZZA1.BK00005C" Name="DELIVERED_TS" SASColumnName="DELIVERED_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the order reached the customer" />
+        <Column Id="A5PIZZA1.BK00005D" Name="DELIVERY_MINS" SASColumnName="DELIVERY_MINS" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Minutes from dispatch to delivery" />
+        <Column Id="A5PIZZA1.BK00005E" Name="DELIVERED_FLAG" SASColumnName="DELIVERED_FLAG" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if a successful delivery exists" />
+        <Column Id="A5PIZZA1.BK00005F" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B8000001" Name="Pizza ODS" Libref="ODS" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="ODS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000Q" Name="ORDER_LINE" SASTableName="ORDER_LINE" Desc="Order line, integrated" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00005G" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00005H" Name="LINE_NO" SASColumnName="LINE_NO" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Line number within the order" />
+        <Column Id="A5PIZZA1.BK00005I" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00005J" Name="QTY" SASColumnName="QTY" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Quantity ordered" />
+        <Column Id="A5PIZZA1.BK00005K" Name="UNIT_PRICE" SASColumnName="UNIT_PRICE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Price charged per unit in GBP" />
+        <Column Id="A5PIZZA1.BK00005L" Name="LINE_AMT" SASColumnName="LINE_AMT" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="QTY times unit price in GBP" />
+        <Column Id="A5PIZZA1.BK00005M" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B8000001" Name="Pizza ODS" Libref="ODS" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00003" Name="ODS" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000R" Name="DIM_DATE" SASTableName="DIM_DATE" Desc="Calendar dimension" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00005N" Name="DATE_SK" SASColumnName="DATE_SK" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Date key YYYYMMDD" />
+        <Column Id="A5PIZZA1.BK00005O" Name="CALENDAR_DT" SASColumnName="CALENDAR_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Calendar date" />
+        <Column Id="A5PIZZA1.BK00005P" Name="CAL_YEAR" SASColumnName="CAL_YEAR" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Calendar year" />
+        <Column Id="A5PIZZA1.BK00005Q" Name="CAL_MONTH" SASColumnName="CAL_MONTH" SASColumnType="N" SASColumnLength="8" SASFormat="2." Desc="Calendar month number" />
+        <Column Id="A5PIZZA1.BK00005R" Name="YEAR_MONTH" SASColumnName="YEAR_MONTH" SASColumnType="C" SASColumnLength="7" SASFormat="$7." Desc="Year and month, YYYY-MM" />
+        <Column Id="A5PIZZA1.BK00005S" Name="DAY_NAME" SASColumnName="DAY_NAME" SASColumnType="C" SASColumnLength="9" SASFormat="$9." Desc="Day of week" />
+        <Column Id="A5PIZZA1.BK00005T" Name="IS_WEEKEND" SASColumnName="IS_WEEKEND" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y on Saturday and Sunday" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B9000001" Name="Pizza Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000S" Name="DIM_CUSTOMER" SASTableName="DIM_CUSTOMER" Desc="Customer dimension" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00005U" Name="CUSTOMER_SK" SASColumnName="CUSTOMER_SK" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer surrogate key" />
+        <Column Id="A5PIZZA1.BK00005V" Name="CUSTOMER_ID" SASColumnName="CUSTOMER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer number from the till system" />
+        <Column Id="A5PIZZA1.BK00005W" Name="CUSTOMER_NAME" SASColumnName="CUSTOMER_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Customer full name, proper case" />
+        <Column Id="A5PIZZA1.BK00005X" Name="CUSTOMER_TOWN" SASColumnName="CUSTOMER_TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer's town" />
+        <Column Id="A5PIZZA1.BK00005Y" Name="CUSTOMER_REGION" SASColumnName="CUSTOMER_REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer's region" />
+        <Column Id="A5PIZZA1.BK00005Z" Name="MARKETING_OPT_IN" SASColumnName="MARKETING_OPT_IN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if the customer accepts marketing" />
+        <Column Id="A5PIZZA1.BK000060" Name="VALID_FROM_DTTM" SASColumnName="VALID_FROM_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid from" />
+        <Column Id="A5PIZZA1.BK000061" Name="VALID_TO_DTTM" SASColumnName="VALID_TO_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid to; 31DEC9999 for the current version" />
+        <Column Id="A5PIZZA1.BK000062" Name="CURRENT_IND" SASColumnName="CURRENT_IND" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y for the current version" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B9000001" Name="Pizza Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000T" Name="DIM_STORE" SASTableName="DIM_STORE" Desc="Store dimension" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000063" Name="STORE_SK" SASColumnName="STORE_SK" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store surrogate key" />
+        <Column Id="A5PIZZA1.BK000064" Name="STORE_ID" SASColumnName="STORE_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store number" />
+        <Column Id="A5PIZZA1.BK000065" Name="STORE_NAME" SASColumnName="STORE_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Store trading name" />
+        <Column Id="A5PIZZA1.BK000066" Name="STORE_TOWN" SASColumnName="STORE_TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Town of the store" />
+        <Column Id="A5PIZZA1.BK000067" Name="STORE_REGION" SASColumnName="STORE_REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Region of the store" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B9000001" Name="Pizza Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000U" Name="DIM_PRODUCT" SASTableName="DIM_PRODUCT" Desc="Product dimension" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK000068" Name="PRODUCT_SK" SASColumnName="PRODUCT_SK" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Product surrogate key" />
+        <Column Id="A5PIZZA1.BK000069" Name="MENU_ITEM_ID" SASColumnName="MENU_ITEM_ID" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Menu item number" />
+        <Column Id="A5PIZZA1.BK00006A" Name="PRODUCT_NAME" SASColumnName="PRODUCT_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Product name" />
+        <Column Id="A5PIZZA1.BK00006B" Name="CATEGORY_NAME" SASColumnName="CATEGORY_NAME" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Category: Pizza, Side, Dessert, Drink" />
+        <Column Id="A5PIZZA1.BK00006C" Name="PIZZA_SIZE" SASColumnName="PIZZA_SIZE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Size: SMALL, MEDIUM, LARGE" />
+        <Column Id="A5PIZZA1.BK00006D" Name="IS_VEGETARIAN" SASColumnName="IS_VEGETARIAN" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if suitable for vegetarians" />
+        <Column Id="A5PIZZA1.BK00006E" Name="VALID_FROM_DTTM" SASColumnName="VALID_FROM_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid from" />
+        <Column Id="A5PIZZA1.BK00006F" Name="VALID_TO_DTTM" SASColumnName="VALID_TO_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid to; 31DEC9999 for the current version" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B9000001" Name="Pizza Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000V" Name="FACT_ORDER_LINE" SASTableName="FACT_ORDER_LINE" Desc="One row per order line sold" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00006G" Name="DATE_SK" SASColumnName="DATE_SK" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Date key YYYYMMDD" />
+        <Column Id="A5PIZZA1.BK00006H" Name="CUSTOMER_SK" SASColumnName="CUSTOMER_SK" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Customer surrogate key" />
+        <Column Id="A5PIZZA1.BK00006I" Name="STORE_SK" SASColumnName="STORE_SK" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Store surrogate key" />
+        <Column Id="A5PIZZA1.BK00006J" Name="PRODUCT_SK" SASColumnName="PRODUCT_SK" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Product surrogate key" />
+        <Column Id="A5PIZZA1.BK00006K" Name="ORDER_ID" SASColumnName="ORDER_ID" SASColumnType="N" SASColumnLength="8" SASFormat="15." Desc="Order number" />
+        <Column Id="A5PIZZA1.BK00006L" Name="LINE_NO" SASColumnName="LINE_NO" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Line number within the order" />
+        <Column Id="A5PIZZA1.BK00006M" Name="ORDER_CHANNEL" SASColumnName="ORDER_CHANNEL" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="APP, WEB, PHONE or INSTORE" />
+        <Column Id="A5PIZZA1.BK00006N" Name="QTY" SASColumnName="QTY" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Quantity ordered" />
+        <Column Id="A5PIZZA1.BK00006O" Name="LINE_AMT" SASColumnName="LINE_AMT" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="QTY times unit price in GBP" />
+        <Column Id="A5PIZZA1.BK00006P" Name="DELIVERED_FLAG" SASColumnName="DELIVERED_FLAG" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y if a successful delivery exists" />
+        <Column Id="A5PIZZA1.BK00006Q" Name="DELIVERY_MINS" SASColumnName="DELIVERY_MINS" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Minutes from dispatch to delivery" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B9000001" Name="Pizza Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5PIZZA1.BG00000W" Name="ORDERS_BY_CUSTOMER_TOWN" SASTableName="ORDERS_BY_CUSTOMER_TOWN" Desc="Orders, pizzas and revenue by customer town, month and category" MemberType="DATA">
+      <Columns>
+        <Column Id="A5PIZZA1.BK00006R" Name="CUSTOMER_TOWN" SASColumnName="CUSTOMER_TOWN" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer's town" />
+        <Column Id="A5PIZZA1.BK00006S" Name="CUSTOMER_REGION" SASColumnName="CUSTOMER_REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Customer's region" />
+        <Column Id="A5PIZZA1.BK00006T" Name="YEAR_MONTH" SASColumnName="YEAR_MONTH" SASColumnType="C" SASColumnLength="7" SASFormat="$7." Desc="Year and month, YYYY-MM" />
+        <Column Id="A5PIZZA1.BK00006U" Name="CATEGORY_NAME" SASColumnName="CATEGORY_NAME" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Category: Pizza, Side, Dessert, Drink" />
+        <Column Id="A5PIZZA1.BK00006V" Name="ORDER_COUNT" SASColumnName="ORDER_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Distinct orders" />
+        <Column Id="A5PIZZA1.BK00006W" Name="PIZZA_QTY" SASColumnName="PIZZA_QTY" SASColumnType="N" SASColumnLength="8" SASFormat="11." Desc="Pizzas sold" />
+        <Column Id="A5PIZZA1.BK00006X" Name="REVENUE" SASColumnName="REVENUE" SASColumnType="N" SASColumnLength="8" SASFormat="15.2" Desc="Sum of line amounts in GBP" />
+        <Column Id="A5PIZZA1.BK00006Y" Name="AVG_ORDER_VALUE" SASColumnName="AVG_ORDER_VALUE" SASColumnType="N" SASColumnLength="8" SASFormat="12.2" Desc="Revenue divided by distinct orders" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5PIZZA1.B9000001" Name="Pizza Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5PIZZA1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+  </Objects>
+  <NS>SAS</NS>
+  <Flags>388</Flags>
+  <Options />
+</GetMetadataObjects>

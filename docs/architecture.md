@@ -8,7 +8,7 @@ wraith-sas-lineage is a pipeline: SAS code in, ODCS contracts and a queryable li
 
 ```mermaid
 flowchart TD
-    SAS["SAS DI Studio\n(LSF on Unix)"] --> CODE[".sas files"]
+    SAS["SAS DI Studio"] --> CODE[".sas files"]
     SAS --> LOGS["Verbose logs\n(SYMBOLGEN / MLOGIC)"]
 
     CODE --> PARSE["sas-parse\nWalker + LogResolver\n+ Extractors"]
@@ -123,7 +123,7 @@ flowchart TD
     LOADER --> DB["lineage.db\n(turso.sql DDL)"]
 
     ENRICH --> ODCS_GEN["odcs.generate_contract\nper table (freshness carried\nfrom provenance.json)"]
-    ODCS_GEN --> YAML["LAYER_TABLE.yml\nODCS v2.3.0"]
+    ODCS_GEN --> YAML["LIBREF.TABLE.yml\nODCS v2.3.0"]
 
     ENRICH --> GAPS["gaps.generate_gaps_report"]
     GAPS --> GAPS_JSON["mapping_gaps.json"]

@@ -14,7 +14,7 @@ _JOB = """\
 libname SALESODS BASE '/data/ods';
 libname MART BASE '/data/mart';
 
-data SALESODS.STG;
+data WORK.STG;
     set SALESODS.SRC;
     AMOUNT = QTY * PRICE;
 run;
@@ -22,7 +22,7 @@ run;
 proc sql;
     create table MART.SALES_FACT as
     select s.AMOUNT as FINAL_AMT
-    from SALESODS.STG s;
+    from WORK.STG s;
 quit;
 """
 
@@ -104,7 +104,7 @@ def test_full_pipeline_emits_and_renders(tmp_path: Path):
     )
     assert r.exit_code == 0, r.output
 
-    mart_contract = next(contracts.glob("MART_SALES_FACT.yml"))
+    mart_contract = next(contracts.glob("MART.SALES_FACT.yml"))
     contract = yaml.safe_load(mart_contract.read_text())
     assert contract["schema"]["columns"], "contract should carry columns"
     assert contract["owner"] == "Sales Team"

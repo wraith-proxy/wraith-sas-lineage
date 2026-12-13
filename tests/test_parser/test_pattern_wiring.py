@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from sas_lineage.flag_refs import StepRef
 from sas_lineage.models import UnmappableReason
 from sas_lineage.parser.builder import ProvenanceBuilder, _strip_comments
 from sas_lineage.parser.extractors._factory import flag_macro
@@ -10,6 +11,7 @@ from sas_lineage.parser.extractors.macro_call import MacroCallExtractor
 from sas_lineage.parser.extractors.rsubmit import RsubmitExtractor
 from sas_lineage.parser.log_resolver import LogResolver
 
+_STEP = StepRef("j1", position=1)
 _NO_LOG = LogResolver(None)
 
 
@@ -74,7 +76,7 @@ def test_mprint_captured(tmp_path):
 def test_libname_db2_captures_database():
     ex = LibnameExtractor()
     code = "libname DB2LIB DB2 schema=SALES database=PR01;"
-    tables, *_ = ex.extract(code, _NO_LOG, "j", "s")
+    tables = ex.libraries(code, _NO_LOG)
     assert tables[0].engine == "DB2"
     assert tables[0].path == "PR01"
 
@@ -82,7 +84,7 @@ def test_libname_db2_captures_database():
 def test_libname_slibref_captures_server():
     ex = LibnameExtractor()
     code = "libname RLIB slibref=SALESODS server=PROD;"
-    tables, *_ = ex.extract(code, _NO_LOG, "j", "s")
+    tables = ex.libraries(code, _NO_LOG)
     assert tables[0].is_remote
     assert tables[0].path == "PROD"
 
@@ -97,7 +99,7 @@ def test_rsubmit_server_from_signon():
         "data WORK.OUT; set WORK.IN; run;\n"
         "endrsubmit;"
     )
-    _, _, _, flags = ex.extract(code, _NO_LOG, "j", "s")
+    _, _, _, flags = ex.extract(code, _NO_LOG, _STEP, "s1")
     assert any(
         f.reason == UnmappableReason.REMOTE_EXECUTION and "PROD01" in f.context
         for f in flags
@@ -153,7 +155,9 @@ def test_builder_applies_log_datatype(tmp_path):
 
 def test_unknown_macro_flagged():
     ex = MacroCallExtractor()
-    _, _, _, flags = ex.extract("%load_sales(in=A, out=B);", _NO_LOG, "j", "s")
+    _, _, _, flags = ex.extract(
+        "%load_sales(in=A, out=B);", _NO_LOG, _STEP, "s1"
+    )
     assert flags[0].reason == UnmappableReason.HAND_WRITTEN_CODE
     assert "load_sales" in flags[0].context
 
@@ -161,14 +165,14 @@ def test_unknown_macro_flagged():
 def test_sas_builtin_macros_not_flagged():
     ex = MacroCallExtractor()
     code = "%let x=1; %put hello; %do; %end;"
-    _, _, _, flags = ex.extract(code, _NO_LOG, "j", "s")
+    _, _, _, flags = ex.extract(code, _NO_LOG, _STEP, "s1")
     assert flags == []
 
 
 def test_scd2_macro_not_flagged_as_unknown():
     ex = MacroCallExtractor()
     _, _, _, flags = ex.extract(
-        "%di_scd2_load(in=A, out=B);", _NO_LOG, "j", "s"
+        "%di_scd2_load(in=A, out=B);", _NO_LOG, _STEP, "s1"
     )
     assert flags == []
 

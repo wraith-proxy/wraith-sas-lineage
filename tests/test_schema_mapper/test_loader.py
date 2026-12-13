@@ -204,3 +204,98 @@ def test_loader_job_frequency(tmp_path: Path, provenance_file: Path):
     row = conn.execute("SELECT frequency FROM jobs").fetchone()
     conn.close()
     assert row[0] == "daily"
+
+
+def _load(db: Path, data: dict, ddl: Path | None = None) -> None:
+    loader = (
+        ProvenanceLoader(db, ddl_path=ddl) if ddl else (ProvenanceLoader(db))
+    )
+    loader.connect()
+    loader.load(data)
+    loader.close()
+
+
+def _count(db: Path, table: str) -> int:
+    import sqlite3
+
+    conn = sqlite3.connect(db)
+    try:
+        return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    finally:
+        conn.close()
+
+
+def test_loading_twice_leaves_no_orphan_rows(tmp_path: Path):
+    db = tmp_path / "test.db"
+    _load(db, _MINIMAL_PROVENANCE)
+    smaller = dict(_MINIMAL_PROVENANCE, tables=[], columns=[], jobs=[])
+    _load(db, smaller)
+    assert _count(db, "tables") == 0
+    assert _count(db, "columns") == 0
+    assert _count(db, "jobs") == 0
+
+
+def test_load_replaces_a_stale_schema(tmp_path: Path):
+    import sqlite3
+
+    db = tmp_path / "test.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE tables (id TEXT, junk TEXT)")
+    conn.commit()
+    conn.close()
+
+    _load(db, _MINIMAL_PROVENANCE)
+    assert _count(db, "tables") == 1
+
+
+def test_missing_ddl_is_an_error(tmp_path: Path):
+    db = tmp_path / "test.db"
+    loader = ProvenanceLoader(db, ddl_path=tmp_path / "nope.sql")
+    with pytest.raises(FileNotFoundError):
+        loader.connect()
+    assert not db.exists()
+
+
+def test_failed_load_keeps_the_previous_database(tmp_path: Path):
+    db = tmp_path / "test.db"
+    _load(db, _MINIMAL_PROVENANCE)
+    bad_job = dict(_MINIMAL_PROVENANCE["jobs"][0], frequency="hourly")
+    loader = ProvenanceLoader(db)
+    loader.connect()
+    with pytest.raises(Exception):
+        loader.load(dict(_MINIMAL_PROVENANCE, jobs=[bad_job]))
+    assert _count(db, "jobs") == 1
+
+
+def test_loader_persists_table_aliases_and_path_resolved(tmp_path: Path):
+    import sqlite3
+
+    t = _MINIMAL_PROVENANCE["tables"][0]
+    data = dict(_MINIMAL_PROVENANCE)
+    data["tables"] = [
+        dict(t, path_resolved="/data/ods"),
+        dict(
+            t, id="tbl_112233445566", libref="ALT", path_resolved="/data/ods"
+        ),
+    ]
+    data["table_aliases"] = [
+        {
+            "table_id_a": "tbl_aabbccddeeff",
+            "table_id_b": "tbl_112233445566",
+            "path": "/data/ods",
+        }
+    ]
+    p = tmp_path / "provenance.json"
+    p.write_text(json.dumps(data))
+    loader = ProvenanceLoader(tmp_path / "t.db")
+    loader.connect()
+    loader.load(p)
+    loader.close()
+    conn = sqlite3.connect(tmp_path / "t.db")
+    alias = conn.execute("SELECT * FROM table_aliases").fetchone()
+    resolved = conn.execute(
+        "SELECT path_resolved FROM tables WHERE id = 'tbl_aabbccddeeff'"
+    ).fetchone()
+    conn.close()
+    assert alias == ("tbl_aabbccddeeff", "tbl_112233445566", "/data/ods")
+    assert resolved == ("/data/ods",)
