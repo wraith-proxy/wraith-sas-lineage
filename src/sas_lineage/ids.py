@@ -7,8 +7,12 @@ def _hash(content: str) -> str:
     return hashlib.sha256(content.encode()).hexdigest()[:12]
 
 
-def table_id(libref: str, name: str) -> str:
-    return f"tbl_{_hash(f'{libref.upper()}.{name.upper()}')}"
+def table_id(libref: str, name: str, job: str = "") -> str:
+    """A WORK table lives for one SAS session, so `job` scopes its id."""
+    key = f"{libref.upper()}.{name.upper()}"
+    if job and libref.upper() == "WORK":
+        key = f"{job}.{key}"
+    return f"tbl_{_hash(key)}"
 
 
 def column_id(table_id: str, name: str) -> str:
@@ -57,3 +61,13 @@ def quality_rule_id(job_id: str, rule_name: str) -> str:
 
 def flag_id(ref_id: str, reason: str) -> str:
     return f"flg_{_hash(f'{ref_id}.{reason}')}"
+
+
+def statement_id(
+    job_id: str, path: str | None, start_line: int, text: str
+) -> str:
+    """A Statement: its job, file place and verbatim text.
+
+    The place tells apart identical text written twice in one job.
+    """
+    return f"stmt_{_hash(f'{job_id}.{path}.{start_line}.{text}')}"

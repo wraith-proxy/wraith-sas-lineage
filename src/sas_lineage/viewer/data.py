@@ -13,7 +13,7 @@ _ERROR = {
     "custom_transform_unmapped",
     "unresolved_libref",
 }
-_INFO = {"table_alias"}
+_INFO = {"libref_alias"}
 
 
 def severity(reason: str | None) -> str:
@@ -25,12 +25,12 @@ def severity(reason: str | None) -> str:
     return "warning"
 
 
-def _path(description: str) -> list[dict]:
-    steps = []
-    for part in description.split(" -> "):
-        step, _, logic = part.partition(": ")
-        steps.append({"step": step, "logic": logic})
-    return steps
+def _hop_statement(link: dict) -> dict:
+    if "statementId" in link:
+        return {"statement_id": link["statementId"]}
+    if "noStatementReason" in link:
+        return {"no_statement_reason": link["noStatementReason"]}
+    return {}
 
 
 class _Facets:
@@ -40,6 +40,8 @@ class _Facets:
         self.flags: dict[str, dict] = {}
         self.node_flags: dict[str, list[str]] = defaultdict(list)
         self.columns: dict[str, dict[str, dict]] = defaultdict(dict)
+        self.statements: dict[str, dict] = {}
+        self.flows: dict[str, list[str]] = defaultdict(list)
 
     def flag(self, flag_id: str, reason: str | None = None, **more) -> str:
         known = self.flags.get(flag_id)
@@ -54,15 +56,42 @@ class _Facets:
 
     def field(self, ds_id: str, name: str) -> dict:
         return self.columns[ds_id].setdefault(
-            name, {"evidence": [], "flags": [], "inputs": []}
+            name,
+            {
+                "evidence": [],
+                "flags": [],
+                "inputs": [],
+                "ordinal": None,
+                "type": None,
+            },
         )
 
     def job(self, event: dict) -> None:
         facet = event["job"].get("facets", {}).get("wraith_job", {})
         node = f"job:{event['job']['name']}"
+        for name in facet.get("flow_names", []):
+            self.flows[name].append(node)
         for f in facet.get("flags", []):
             self.flag(f["id"], f["reason"], ref=f["ref"])
             self.node_flags[node].append(f["id"])
+        for s in (
+            event["job"]
+            .get("facets", {})
+            .get("wraith_statements", {})
+            .get("statements", [])
+        ):
+            self.statements[s["id"]] = {
+                k: v for k, v in s.items() if k != "id"
+            }
+
+    def described(self, ds: dict) -> None:
+        """Take only the ordinals and types of a read table's fields."""
+        wraith = ds.get("facets", {}).get("wraith_dataset", {})
+        for name, info in wraith.get("fields", {}).items():
+            field = self.field(f"ds:{ds['name']}", name)
+            for key in ("ordinal", "type"):
+                if info.get(key) is not None:
+                    field[key] = info[key]
 
     def dataset(self, ds: dict, job_id: str) -> None:
         ds_id = f"ds:{ds['name']}"
@@ -78,6 +107,9 @@ class _Facets:
                 set(field["evidence"]) | set(info["evidence"])
             )
             field["flags"] += [self.flag(f) for f in info["flag_ids"]]
+            for key in ("ordinal", "type"):
+                if info.get(key) is not None:
+                    field[key] = info[key]
         lineage = facets.get("columnLineage", {}).get("fields", {})
         for name, info in lineage.items():
             field = self.field(ds_id, name)
@@ -90,7 +122,16 @@ class _Facets:
                             "field": src["field"],
                             "job": job_id,
                             "subtype": t.get("subtype"),
-                            "path": _path(t.get("description", "")),
+                            "statement_id": t.get("statementId"),
+                            "no_statement_reason": t.get("noStatementReason"),
+                            "hop_statements": [
+                                _hop_statement(h)
+                                for h in t.get("hopStatements", [])
+                            ],
+                            "path": [
+                                {"step": h["step"], "logic": h["logic"]}
+                                for h in t.get("hopStatements", [])
+                            ],
                         }
                     )
 
@@ -140,6 +181,8 @@ def build_viewer_data(events: list[dict], max_depth: int = MAX_DEPTH) -> dict:
                 edges.add((ds_id, job) if side == "in" else (job, ds_id))
                 if side == "out":
                     facets.dataset(ds, job)
+                else:
+                    facets.described(ds)
 
     down: dict[str, list[str]] = defaultdict(list)
     up: dict[str, list[str]] = defaultdict(list)
@@ -170,6 +213,8 @@ def build_viewer_data(events: list[dict], max_depth: int = MAX_DEPTH) -> dict:
         nodes[node_id]["flag_ids"] = sorted(set(flag_ids))
     return {
         "flags": facets.flags,
+        "flows": {n: sorted(set(j)) for n, j in sorted(facets.flows.items())},
+        "statements": facets.statements,
         "columns": facets.columns,
         "nodes": sorted(nodes.values(), key=lambda n: n["id"]),
         "edges": [list(e) for e in sorted(edges)],

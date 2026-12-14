@@ -196,7 +196,7 @@ still get custom transform lineage without double-counting.
 - Library rows become their own type in the Table identity module,
   replacing the `name == libref` sentinel, which collides with a dataset
   named like its libref.
-- Two local librefs with the same resolved path: `table_alias` record +
+- Two local librefs with the same resolved path: `libref_alias` record +
   Flag, never merged. Carry `path_resolved` onto `Table`. **pilot** (count)
 - Metadata object IDs are attributes; one name with two object IDs, or one
   object ID with two names, raises a Flag (replaces first-write-wins in
@@ -206,7 +206,7 @@ still get custom transform lineage without double-counting.
 
 | Where | Change |
 |---|---|
-| top level | `flows: [Flow {id, name, meta_id}]`; `table_aliases: [{table_id_a, table_id_b, path}]` |
+| top level | `flows: [Flow {id, name, meta_id}]`; `libref_aliases: [{table_id_a, table_id_b, path}]` |
 | `meta` | `metadata_run: {run_id, extracted_at, existing_output_modified_at}` or null (`existing_output_modified_at` = the copy's `source_modified_at`) |
 | `Job` | `flow_id` set; `triggers: [{type: time\|file\|dependency, raw_text}]`; `inputs`, `outputs` (table id sets); `meta_id`; `folder_path` |
 | `Table` | `path_resolved` |
@@ -214,7 +214,7 @@ still get custom transform lineage without double-counting.
 | `LineageChain` | `transform_type: str \| None`; `confirmed_by: set[Evidence]`; `hop_id`; id becomes `lc(hop_id, terminal, order)` (job-scoped; today's ids have no job and overwrite across jobs) |
 | `TableLineage` | `confirmed_by: set[Evidence]` |
 | `Evidence` | + `metadata_query` (metadata extract; distinct from `metadata_macro`, the DI header `%let` mappings) |
-| `Flag.reason` | widened from `UnmappableReason` to a new `FlagReason` superset (model + schema; `lineage_chain.unmappable_reason` keeps `UnmappableReason`), adding `custom_transform_unmapped`, `source_stale`, `membership_mismatch`, `job_in_two_flows`, `job_not_returned`, `step_disagreement`, `table_alias`, `meta_id_conflict`, `unresolved_libref`, `job_name_mismatch`, `libref_conflict`; `step_count_mismatch` carries over |
+| `Flag.reason` | widened from `UnmappableReason` to a new `FlagReason` superset (model + schema; `lineage_chain.unmappable_reason` keeps `UnmappableReason`), adding `custom_transform_unmapped`, `source_stale`, `membership_mismatch`, `job_in_two_flows`, `job_not_returned`, `step_disagreement`, `libref_alias`, `meta_id_conflict`, `unresolved_libref`, `job_name_mismatch`, `libref_conflict`; `step_count_mismatch` carries over |
 | `Flag.ref_id` | typed prefix + canonical id, exact match (below) |
 
 `frequency_evidence` stays a token vocabulary; raw trigger text never goes
@@ -259,7 +259,7 @@ flag id changes once; the DB rebuild (below) clears the old rows.
 | `job_in_two_flows` | `job:` |
 | `step_disagreement` | `edge:<hop_id>`, once per hop; other source in `context` |
 | `custom_transform_unmapped` | `step:<job_id>@<metadata step Id>` |
-| `table_alias` | `table:` each side |
+| `libref_alias` | `table:` each side |
 | `meta_id_conflict` | `table:` / `column:` / `job:` |
 | `unresolved_libref` | `table:` provisional id |
 | `job_name_mismatch` (deployed file stem ≠ Job name) | `job:` |
@@ -272,7 +272,7 @@ flag id changes once; the DB rebuild (below) clears the old rows.
 
 - Every row above lands in three hand-written places: `models.py`,
   `schema/provenance.schema.json` and `schema/turso.sql`. New DDL:
-  `table_aliases` table; `tables.path_resolved`,
+  `libref_aliases` table; `tables.path_resolved`,
   `columns.meta_id`, `jobs.meta_id` / `folder_path`, job input/output sets,
   `lineage_chain.transform_type` / `hop_id`, `confirmed_by` (JSON-array TEXT, like
   `frequency_evidence`); widened CHECKs for reason and evidence.

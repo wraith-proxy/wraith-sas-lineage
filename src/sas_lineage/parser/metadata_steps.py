@@ -52,6 +52,9 @@ class MetaStep:
         return self.transform_type == _CUSTOM_ROLE
 
 
+_SAS_TYPES = {"C": "CHAR", "N": "NUM"}
+
+
 def _table(el: ET.Element) -> MetaTable | None:
     name = el.get("SASTableName") or el.get("Name", "")
     return MetaTable(
@@ -90,7 +93,8 @@ def _step(el: ET.Element) -> MetaStep:
     for cm in el.findall("Transformations/*"):
         step.sources += _tables(cm.find("ClassifierSources"))
         step.targets += _tables(cm.find("ClassifierTargets"))
-        step.code = step.code or _stored_text(cm)
+        if not step.code:
+            step.code = _stored_text(cm)
         for fm in cm.findall("FeatureMaps/FeatureMap"):
             targets = fm.findall("FeatureTargets/Column")
             if not targets:
@@ -103,6 +107,35 @@ def _step(el: ET.Element) -> MetaStep:
                 )
             )
     return step
+
+
+def read_table_columns(
+    run_dir: Path,
+) -> dict[tuple[str, str], dict[str, tuple[int, str | None]]]:
+    """(libref, table) -> column name -> (1-based ordinal, SAS type).
+
+    All names upper-case. The ordinal is the `<Column>` document order of a
+    tables response in the run folder, the type CHAR or NUM (None if the
+    response gives none). A run without a tables response gives {}.
+    """
+    found: dict[tuple[str, str], dict[str, tuple[int, str | None]]] = {}
+    for path in sorted(run_dir.glob("*_req[0-9][0-9][0-9].xml")):
+        for table in ET.parse(path).getroot().findall("Objects/PhysicalTable"):
+            lib = table.find("TablePackage/SASLibrary")
+            if lib is None:
+                continue
+            key = (
+                lib.get("Libref", "").upper(),
+                (table.get("SASTableName") or table.get("Name", "")).upper(),
+            )
+            found[key] = {
+                (c.get("SASColumnName") or c.get("Name", "")).upper(): (
+                    n,
+                    _SAS_TYPES.get(c.get("SASColumnType", "")),
+                )
+                for n, c in enumerate(table.findall("Columns/Column"), 1)
+            }
+    return found
 
 
 def read_steps(run_dir: Path) -> dict[str, list[MetaStep]]:

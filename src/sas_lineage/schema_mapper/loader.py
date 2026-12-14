@@ -96,9 +96,9 @@ class ProvenanceLoader:
                 ),
             )
 
-        for row in data.get("table_aliases", []):
+        for row in data.get("libref_aliases", []):
             conn.execute(
-                "INSERT OR REPLACE INTO table_aliases "
+                "INSERT OR REPLACE INTO libref_aliases "
                 "(table_id_a, table_id_b, path) VALUES (?,?,?)",
                 (row["table_id_a"], row["table_id_b"], row["path"]),
             )

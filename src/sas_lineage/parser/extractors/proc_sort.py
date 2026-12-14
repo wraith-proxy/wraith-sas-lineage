@@ -1,8 +1,9 @@
 """
 PROC SORT extractor: a pure reorder/dedupe, so every column passes through.
 
-Columns are those earlier steps of the job wrote to the input table. If
-none are known the step is flagged, not guessed.
+Columns are those earlier steps of the job wrote to the input table, or
+failing that those other jobs declared for it. If none are known, or
+they rest only on INSERT column lists, the step is flagged.
 """
 
 from __future__ import annotations
@@ -16,10 +17,14 @@ from sas_lineage.models import (
     FlagReason,
     LineageChain,
     StepType,
-    Table,
 )
 from sas_lineage.parser import patterns
-from sas_lineage.parser.extractors._factory import flag_macro, new_column
+from sas_lineage.parser.extractor import ExtractResult
+from sas_lineage.parser.extractors._factory import (
+    flag_macro,
+    new_column,
+    whole_block,
+)
 from sas_lineage.parser.log_resolver import LogResolver
 
 
@@ -36,29 +41,35 @@ class ProcSortExtractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         data = patterns.PROC_SORT_DATA.search(code_block)
         out = patterns.PROC_OUT_ARG.search(code_block)
         if data is None or out is None:
-            return [], [], [], []
+            return ExtractResult()
         ref_id = step_ref(step)
         flags: list[Flag] = []
         text, resolved = resolver.resolve(data.group(1))
         if not resolved:
             flag_macro(text, resolver, ref_id, flags)
-            return [], [], [], flags
+            return ExtractResult(flags=flags)
         lib, _, name = text.upper().rpartition(".")
         source = resolver.mint.table(lib or "WORK", name)
         target = resolver.mint.table(
             (out.group(1) or "WORK").upper(), out.group(2).upper()
         )
         names = resolver.columns_of((source.libref, source.name))
-        if not names:
+        inferred = resolver.columns_inferred((source.libref, source.name))
+        if not names or inferred:
+            known = (
+                "columns inferred from INSERT lists"
+                if names
+                else "has no known columns"
+            )
             flags.append(
                 Flag(
                     ref_id=ref_id,
                     reason=FlagReason.HAND_WRITTEN_CODE,
-                    context=f"PROC SORT input {name} has no known columns",
+                    context=f"PROC SORT input {name} {known}",
                     snippet=code_block[:200],
                 )
             )
@@ -81,5 +92,9 @@ class ProcSortExtractor:
                     evidence=Evidence.PARSED_SQL,
                 )
             )
-        resolver.note_columns((target.libref, target.name), names)
-        return [source, target], columns, lineage, flags
+        resolver.note_columns(
+            (target.libref, target.name), names, inferred=inferred
+        )
+        return whole_block(
+            code_block, [source, target], columns, lineage, flags, [target]
+        )

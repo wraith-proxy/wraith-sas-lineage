@@ -37,7 +37,9 @@
             "type": "array",
             "items": {"enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed"]}
           },
-          "flag_ids": {"type": "array", "items": {"type": "string"}}
+          "flag_ids": {"type": "array", "items": {"type": "string"}},
+          "type": {"enum": ["CHAR", "NUM"], "description": "SAS column type; absent when unknown."},
+          "ordinal": {"type": "integer", "minimum": 1, "description": "1-based position of the column in its metadata table; absent when unknown."}
         }
       }
     }

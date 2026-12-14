@@ -99,6 +99,22 @@ sas-ui --db lineage.db
 
 ---
 
+## Lineage viewer
+
+A standalone page (`docs/viewer/index.html`) draws column-level lineage from
+the viewer data: search flows, jobs, tables and columns, trace them upstream or
+downstream, and open any hop's Statement. Design and behaviour are in
+[docs/viewer-design.md](docs/viewer-design.md). To see it locally:
+
+```bash
+scripts/viewer_data.sh && uv run mkdocs serve   # http://localhost:8000/viewer/
+```
+
+`scripts/viewer_data.sh` writes the gitignored `docs/viewer/data/viewer-data.json`
+from the bus fixture, the way the Pages workflow does.
+
+---
+
 ## Developer quality gate
 
 ```bash
@@ -107,6 +123,8 @@ uv run poe test-ci    # pytest + coverage ≥ 80%
 uv run poe lint       # ruff check
 uv run poe format     # ruff format
 uv run poe docs-serve # mkdocs at localhost:8000
+uv run playwright install chromium   # once, for the browser smoke test
+uv run pytest -m browser             # viewer smoke test (about 6 s)
 ```
 
 All commits go through commitizen:

@@ -19,7 +19,7 @@ ENV/
 .env
 .env.private
 /site
-# CI generates the pizza viewer data before mkdocs build
+# CI generates the bus viewer data before mkdocs build
 docs/viewer/data/
 .mypy_cache/
 *.db

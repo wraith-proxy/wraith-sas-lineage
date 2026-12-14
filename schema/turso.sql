@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS tables (
     path_resolved   TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE IF NOT EXISTS table_aliases (
+CREATE TABLE IF NOT EXISTS libref_aliases (
     table_id_a  TEXT NOT NULL REFERENCES tables(id),
     table_id_b  TEXT NOT NULL REFERENCES tables(id),
     path        TEXT NOT NULL,
@@ -75,7 +75,10 @@ CREATE TABLE IF NOT EXISTS lineage_chain (
                             ) OR evidence IS NULL),
     hop_id                  TEXT NOT NULL,
     transform_type          TEXT,
-    confirmed_by            TEXT NOT NULL DEFAULT '[]'  -- JSON array of evidence
+    confirmed_by            TEXT NOT NULL DEFAULT '[]',  -- JSON array of evidence
+    no_statement_reason     TEXT CHECK (no_statement_reason IN (
+                                'log_origin', 'macro_unresolved', 'no_code'
+                            ) OR no_statement_reason IS NULL)
 );
 
 CREATE TABLE IF NOT EXISTS table_lineage (
@@ -120,10 +123,14 @@ CREATE TABLE IF NOT EXISTS flags (
                     'custom_transform_unmapped', 'source_stale',
                     'membership_mismatch', 'job_in_two_flows',
                     'job_not_returned', 'step_disagreement',
-                    'table_alias', 'meta_id_conflict',
+                    'libref_alias', 'meta_id_conflict',
                     'unresolved_libref', 'job_name_mismatch',
                     'libref_conflict', 'unstitched_hop',
-                    'invariant_violated'
+                    'invariant_violated', 'query_alias_rebound',
+                    'multi_writer_temp_column', 'literal_only_temp_table',
+                    'unreached_temp_table', 'code_source_mismatch',
+                    'log_only_provenance', 'duplicate_job_stem',
+                    'inventory_row_skipped'
                 )),
     context     TEXT NOT NULL DEFAULT '',
     snippet     TEXT NOT NULL DEFAULT ''

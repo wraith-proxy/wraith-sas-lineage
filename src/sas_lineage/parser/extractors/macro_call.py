@@ -15,13 +15,11 @@ from sas_lineage.flag_refs import (
     step_ref,
 )
 from sas_lineage.models import (
-    Column,
     Flag,
     FlagReason,
-    LineageChain,
-    Table,
 )
 from sas_lineage.parser import patterns
+from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.log_resolver import LogResolver
 
 # SAS macro-language statements and stock functions: control flow / utility,
@@ -108,7 +106,7 @@ class MacroCallExtractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         flags: list[Flag] = []
         seen: set[str] = set()
         for m in patterns.MACRO_CALL.finditer(code_block):
@@ -127,4 +125,4 @@ class MacroCallExtractor:
                     snippet=code_block[m.start() : m.start() + 200],
                 )
             )
-        return [], [], [], flags
+        return ExtractResult(flags=flags)

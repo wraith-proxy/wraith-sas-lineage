@@ -10,6 +10,7 @@ from sas_lineage.openlineage.wraith_facets import (
     DatasetFacets,
     FlagRouter,
     job_facet,
+    statements_facet,
 )
 
 _SCHEMA_URL = (
@@ -62,7 +63,8 @@ def build_job_events(provenance: dict) -> list[dict]:
                     "name": job["name"],
                     "facets": {
                         "wraith_job": job_facet(provenance, job, router)
-                    },
+                    }
+                    | _statements(provenance, job),
                 },
                 "inputs": _datasets(inputs, datasets, ds_facets),
                 "outputs": _with_facets(
@@ -72,6 +74,11 @@ def build_job_events(provenance: dict) -> list[dict]:
             }
         )
     return events
+
+
+def _statements(provenance: dict, job: dict) -> dict:
+    facet = statements_facet(provenance, job)
+    return {"wraith_statements": facet} if facet else {}
 
 
 def _job_table_ids(job: dict, job_edges: list[dict]) -> tuple[set, set]:

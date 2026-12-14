@@ -108,9 +108,13 @@ def test_partly_unresolved_let_does_not_override_the_log_value(
     tmp_path: Path,
 ):
     log = tmp_path / "test.log"
-    log.write_text(
-        "SYMBOLGEN:  Macro variable OUTLIB resolves to PIZZA_MART\n"
-    )
+    log.write_text("SYMBOLGEN:  Macro variable OUTLIB resolves to BUS_MART\n")
     r = LogResolver(log)
     r.apply_lets("%let OUTLIB = &ENV._MART;")
-    assert r.resolve("&OUTLIB")[0] == "PIZZA_MART"
+    assert r.resolve("&OUTLIB")[0] == "BUS_MART"
+
+
+def test_a_table_s_columns_are_found_whatever_its_case():
+    r = LogResolver(None)
+    r.note_columns(("ods", "t"), ["K"])
+    assert r.columns_of(("ODS", "T")) == ["K"]

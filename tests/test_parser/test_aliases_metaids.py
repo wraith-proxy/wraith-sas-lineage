@@ -1,4 +1,4 @@
-"""Table aliases and metadata object-id conflicts, via the builder seam."""
+"""Libref aliases and metadata object-id conflicts, via the builder seam."""
 
 from pathlib import Path
 
@@ -11,9 +11,7 @@ from sas_lineage.parser.builder import ProvenanceBuilder
 from sas_lineage.parser.extractors.data_step import DataStepExtractor
 
 _RUN = next(
-    (
-        Path(__file__).parents[1] / "fixtures" / "pizza" / "metadata_run"
-    ).iterdir()
+    (Path(__file__).parents[1] / "fixtures" / "bus" / "metadata_run").iterdir()
 )
 _SCHEMA = Path(__file__).parents[2] / "schema" / "provenance.schema.json"
 
@@ -53,11 +51,11 @@ _ALIASED = (
 def test_two_librefs_one_path_give_one_alias_and_two_flags(tmp_path):
     p = _build(tmp_path, {"J": _ALIASED})
     a, b = table_id("A", "T"), table_id("B", "T")
-    assert len(p.table_aliases) == 1
-    row = p.table_aliases[0]
+    assert len(p.libref_aliases) == 1
+    row = p.libref_aliases[0]
     assert {row.table_id_a, row.table_id_b} == {a, b}
     assert row.path == "/data/shared"
-    flags = [f for f in p.flags if f.reason == FlagReason.TABLE_ALIAS]
+    flags = [f for f in p.flags if f.reason == FlagReason.LIBREF_ALIAS]
     assert {f.ref_id for f in flags} == {table_ref(a), table_ref(b)}
     assert {t.id for t in p.tables if t.name == "T"} == {a, b}
 
@@ -71,7 +69,7 @@ def test_alias_tables_carry_path_resolved(tmp_path):
 def test_distinct_paths_are_not_aliases(tmp_path):
     code = _ALIASED.replace("/data/shared/", "/data/other")
     p = _build(tmp_path, {"J": code})
-    assert p.table_aliases == []
+    assert p.libref_aliases == []
 
 
 def test_one_name_two_object_ids_is_a_conflict(tmp_path):

@@ -21,9 +21,11 @@ from sas_lineage.models import (
     Table,
 )
 from sas_lineage.parser import patterns
+from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.extractors._factory import (
     flag_macro,
     new_column,
+    whole_block,
 )
 from sas_lineage.parser.log_resolver import LogResolver
 
@@ -40,10 +42,10 @@ class ProcAppendExtractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         m = patterns.PROC_APPEND.search(code_block)
         if m is None:
-            return [], [], [], []
+            return ExtractResult()
         ref_id = step_ref(step)
         target = resolver.mint.table(
             (m.group(1) or "WORK").upper(), m.group(2).upper()
@@ -54,7 +56,7 @@ class ProcAppendExtractor:
         data, resolved = resolver.resolve(m.group(3))
         if not resolved:
             flag_macro(m.group(3), resolver, ref_id, flags)
-            return tables, [], [], flags
+            return ExtractResult(tables, [], [], flags, outputs=[target])
         lib, _, name = data.upper().rpartition(".")
         source = resolver.mint.table(lib or "WORK", name)
         tables.append(source)
@@ -63,7 +65,13 @@ class ProcAppendExtractor:
             relay = resolver.relay_map((lib or "WORK", name))
             if relay is not None:
                 return self._through_relay(
-                    relay, resolver, target, tables, step, step_name
+                    code_block,
+                    relay,
+                    resolver,
+                    target,
+                    tables,
+                    step,
+                    step_name,
                 )
             flags.append(
                 Flag(
@@ -73,7 +81,7 @@ class ProcAppendExtractor:
                     snippet=code_block[:200],
                 )
             )
-            return tables, [], [], flags
+            return ExtractResult(tables, [], [], flags, outputs=[target])
 
         columns: list[Column] = []
         lineage: list[LineageChain] = []
@@ -94,17 +102,20 @@ class ProcAppendExtractor:
                     evidence=Evidence.PARSED_SQL,
                 )
             )
-        return tables, columns, lineage, flags
+        return whole_block(
+            code_block, tables, columns, lineage, flags, [target]
+        )
 
     def _through_relay(
         self,
+        code_block: str,
         relay: tuple[tuple[str, str], dict[str, list[str]]],
         resolver: LogResolver,
         target: Table,
         tables: list[Table],
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         """Appending a Table Loader map view: its map is the column map."""
         (lib, name), mapping = relay
         source = resolver.mint.table(lib, name)
@@ -130,4 +141,4 @@ class ProcAppendExtractor:
                         evidence=Evidence.PARSED_SQL,
                     )
                 )
-        return tables, columns, lineage, []
+        return whole_block(code_block, tables, columns, lineage, [], [target])

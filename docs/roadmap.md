@@ -4,10 +4,12 @@ Single source of truth: the spec, what is delivered, and what remains.
 Supersedes `sas-lineage-scaffolding-plan.md` and `build-plan.md` (both
 consolidated here).
 
-**Status:** the three-tool pipeline emits real column-level provenance end to
-end (sas-parse → sas-map → sas-ui), verified by `tests/test_end_to_end.py`
-(186 passing, 96% coverage). Tool 1 and Tool 2 are feature-complete against the
-spec; Tool 3 and cross-system inputs (flows) have known remaining scope. See
+**Status (v1.0.0):** the pipeline emits real column-level provenance end
+to end (sas-parse → sas-map → sas-ui, plus OpenLineage events), verified by
+`tests/test_end_to_end.py`. Each column hop carries its real Statement and
+resolved aliases. The published lineage viewer (v2) searches flows, jobs,
+tables and columns and traces them across hops; see
+[viewer-design.md](viewer-design.md). Remaining scope is under
 **Outstanding**.
 
 ---
@@ -155,12 +157,13 @@ from the original build log:
 
 Real scope still open, ranked. Column-level lineage is complete and shipped; the items below are in-flight UI enhancements and data enrichment.
 
-### 1. Flows: `flow_id` / `flow_count` (blocked on source)
+### 1. Flows: from the flow inventory (v1.1.0)
 
-`builder.py` hardcodes `Job.flow_id=None` → `flow_count` always 0. Flow
-membership lives in the scheduler's metadata, not in `.sas`/logs. **Needs a
-decision:** which manifest/export is the flow source, then a loader keyed by job
-name (same pattern as `enrich.load_owners`).
+Each job's `flow_names` comes from the metadata run's `existing_output.csv`
+today, and the viewer searches flows from it. Next: load the flow inventory
+(FlowName, JobName, TableName, Usage; a SAS dataset or its Excel export) via
+`--flow-inventory` into the same field, so flows work from the inventory
+alone (#118, #119).
 
 ### 2. Tool 3: remaining views
 
@@ -187,3 +190,5 @@ All are flat SQLite queries + a template; no new dependencies.
 SCD2 and generic-PROC steps emit tables + a flag but no column-level lineage.
 Column detail is opaque from code alone. Revisit with real logs, watching the
 flag tallies in `parse_report.json`.
+
+Timings on a 5,000-job synthetic estate: see [Performance](performance.md).

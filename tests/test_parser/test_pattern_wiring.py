@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from sas_lineage.flag_refs import StepRef
 from sas_lineage.models import UnmappableReason
 from sas_lineage.parser.builder import ProvenanceBuilder, _strip_comments
@@ -121,10 +123,39 @@ def test_strip_all_comment_forms():
     assert "data x" in clean
 
 
+def test_continuation_line_starting_with_star_is_code_not_comment():
+    code = "data x; set y;\n  h = a ** 2\n      * b ** 2;\n  z = h;\nrun;\n"
+    assert "* b ** 2;" in _strip_comments(code)
+
+
+@pytest.mark.parametrize(
+    "call", ["%init_vars", "%init_vars(a=1)", "%mend", "%end"]
+)
+def test_star_line_after_a_macro_call_is_a_comment(call):
+    code = f"{call}\n* data stg.old; set x; run;\ndata y; set z; run;\n"
+    assert "stg.old" not in _strip_comments(code)
+
+
 def test_strip_unterminated_block_comment():
     code = "data x; run;\n/* dangling never closed\ndata y; run;"
     clean = _strip_comments(code)
     assert "data y" not in clean
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "%* macro comment;\n* stmt comment;\n/* block\n  comment */\nx;\n",
+        "data x; /* inline */ set y; run;\n/* dangling\nnever closed",
+        "%init\n* data stg.old;\n  set x;\n",
+    ],
+)
+def test_comments_blank_to_same_length_keeping_newlines(code):
+    clean = _strip_comments(code)
+    assert len(clean) == len(code)
+    assert [i for i, c in enumerate(clean) if c == "\n"] == [
+        i for i, c in enumerate(code) if c == "\n"
+    ]
 
 
 # --- datatype applied to columns end to end -----------------------------

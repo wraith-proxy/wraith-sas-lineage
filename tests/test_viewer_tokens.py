@@ -48,7 +48,7 @@ CASES = [
     (scheme, tok)
     for scheme, toks in SCHEMES.items()
     for tok in toks
-    if tok not in NON_COLOUR
+    if tok not in NON_COLOUR and not tok.startswith("fill-")
 ]
 
 
@@ -60,6 +60,37 @@ def test_token_meets_thresholds_and_states_its_ratio(scheme, token):
     threshold = 4.5 if token.startswith("text") else 3.0
     assert all(r >= threshold for r in actual)
     assert [round(r, 1) for r in actual] == stated
+
+
+FILLS = [
+    (scheme, tok)
+    for scheme, toks in SCHEMES.items()
+    for tok in toks
+    if tok.startswith("fill-")
+]
+
+
+@pytest.mark.parametrize(("scheme", "token"), FILLS)
+def test_fill_carries_readable_text_and_states_its_ratio(scheme, token):
+    block = (
+        CSS.read_text()
+        .split(
+            '[data-md-color-scheme="slate"] {'
+            if scheme == "dark"
+            else '[data-md-color-scheme="default"] {',
+            1,
+        )[1]
+        .split("}", 1)[0]
+    )
+    stated = float(
+        re.search(
+            rf"--lin-{token}: #[0-9a-f]{{6}}; /\* ([\d.]+) text on it", block
+        )[1]
+    )
+    tokens = SCHEMES[scheme]
+    ratio = _ratio(tokens[token][0], tokens["text"][0])
+    assert ratio >= 4.5
+    assert round(ratio, 1) == stated
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
@@ -75,3 +106,13 @@ def test_dash_patterns_are_distinct_and_no_remote_assets():
     ]
     assert len(set(dashes)) == len(EVIDENCE)
     assert "url(" not in text and "http" not in text
+
+
+def test_every_stated_ratio_belongs_to_a_checked_token():
+    text = CSS.read_text()
+    stated = re.findall(r"--lin-([\w-]+): #[0-9a-f]{6}; /\* [\d.]", text)
+    checked = {t for _, t in CASES} | {t for _, t in FILLS}
+    assert stated and set(stated) <= checked
+    # every hex token is either checked or a plain surface/hairline
+    hexed = re.findall(r"--lin-([\w-]+): #", text)
+    assert set(hexed) - checked <= NON_COLOUR

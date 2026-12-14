@@ -1,4 +1,4 @@
-"""sas-openlineage on the pizza estate, scored against its answer key."""
+"""sas-openlineage on the bus estate, scored against its answer key."""
 
 import json
 from pathlib import Path
@@ -10,11 +10,12 @@ from referencing import Registry, Resource
 
 from sas_lineage.openlineage.cli import main as sas_openlineage
 from sas_lineage.parser.cli import main as sas_parse
-from tests.test_parser.test_pizza_columns import _JOB_XFAIL
 
 _ROOT = Path(__file__).parents[2]
-_PIZZA = _ROOT / "tests" / "fixtures" / "pizza"
-_KEY = json.loads((_PIZZA / "expected_lineage.json").read_text())
+_BUS = _ROOT / "tests" / "fixtures" / "bus"
+_KEY = json.loads((_BUS / "expected_lineage.json").read_text())
+# Read from `--code-dir` alone: the metadata-only job has no file to parse.
+_JOBS = {n: j for n, j in _KEY["jobs"].items() if j["file"]}
 _SCHEMA = json.loads(
     (_ROOT / "schema/openlineage/OpenLineage-2-0-2.json").read_text()
 )
@@ -27,16 +28,16 @@ _FACET_SCHEMA = json.loads(
 
 @pytest.fixture(scope="module")
 def run(tmp_path_factory) -> Path:
-    out = tmp_path_factory.mktemp("pizza")
+    out = tmp_path_factory.mktemp("bus")
     result = CliRunner().invoke(
         sas_parse,
         [
             "--code-dir",
-            str(_PIZZA / "jobs"),
+            str(_BUS / "jobs"),
             "--log-dir",
-            str(_PIZZA / "logs"),
+            str(_BUS / "logs"),
             "--estate",
-            "pizza",
+            "bus",
             "--output",
             str(out / "p.json"),
             "--report",
@@ -68,7 +69,7 @@ def _persistent(tables) -> set[str]:
 
 
 def test_one_job_event_per_job(events):
-    assert sorted(events) == sorted(_KEY["jobs"])
+    assert sorted(events) == sorted(_JOBS)
 
 
 def test_inputs_and_outputs_equal_the_keys_reads_and_writes(events):
@@ -77,8 +78,8 @@ def test_inputs_and_outputs_equal_the_keys_reads_and_writes(events):
         for name, e in events.items()
         if (_names(e["inputs"]), _names(e["outputs"]))
         != (
-            _persistent(_KEY["jobs"][name]["reads"]),
-            _persistent(_KEY["jobs"][name]["writes"]),
+            _persistent(_JOBS[name]["reads"]),
+            _persistent(_JOBS[name]["writes"]),
         )
     }
     assert wrong == {}
@@ -96,15 +97,15 @@ def test_every_event_validates_against_the_published_schema(events):
 
 
 def test_names_are_sas_native_in_the_estate_namespace(events):
-    event = events["RAW_LOAD_CUSTOMERS"]
+    event = events["RAW_LOAD_ROUTES"]
     assert (event["job"]["namespace"], event["job"]["name"]) == (
-        "sas://pizza",
-        "RAW_LOAD_CUSTOMERS",
+        "sas://bus",
+        "RAW_LOAD_ROUTES",
     )
     assert {d["namespace"] for d in event["inputs"] + event["outputs"]} == {
-        "sas://pizza"
+        "sas://bus"
     }
-    assert _names(event["outputs"]) == {"RAW.CUSTOMERS"}
+    assert _names(event["outputs"]) == {"RAW.ROUTES"}
 
 
 def test_no_work_table_is_a_dataset(events):
@@ -145,13 +146,13 @@ def test_job_without_table_edges_falls_back_to_the_metadata_table_sets(
         sas_parse,
         [
             "--code-dir",
-            str(_PIZZA / "jobs"),
+            str(_BUS / "jobs"),
             "--log-dir",
-            str(_PIZZA / "logs"),
+            str(_BUS / "logs"),
             "--metadata-run",
-            str(next((_PIZZA / "metadata_run").iterdir())),
+            str(next((_BUS / "metadata_run").iterdir())),
             "--estate",
-            "pizza",
+            "bus",
             "--output",
             str(p),
             "--report",
@@ -168,10 +169,10 @@ def test_job_without_table_edges_falls_back_to_the_metadata_table_sets(
     )
     assert result.exit_code == 0, result.output
     event = {e["job"]["name"]: e for e in json.loads(out.read_text())}[
-        "RAW_LOAD_CUSTOMERS"
+        "RAW_LOAD_ROUTES"
     ]
-    assert _names(event["inputs"]) == {"POSSRC.CUSTOMERS"}
-    assert _names(event["outputs"]) == {"RAW.CUSTOMERS"}
+    assert _names(event["inputs"]) == {"TTSRC.ROUTES"}
+    assert _names(event["outputs"]) == {"RAW.ROUTES"}
 
 
 def _facet_pairs(event) -> set[tuple[str, str]]:
@@ -198,13 +199,11 @@ def _transformations(events, job, out_col, src_col):
     raise AssertionError("no such inputField")
 
 
-@pytest.mark.parametrize(
-    "job", [j for j in _KEY["jobs"] if j not in _JOB_XFAIL]
-)
+@pytest.mark.parametrize("job", list(_JOBS))
 def test_column_lineage_facets_equal_the_keys_job_level_columns(job, events):
     expected = {
         (c["to"], src)
-        for c in _KEY["jobs"][job]["columns"]
+        for c in _JOBS[job]["columns"]
         for src in c["from"]
         if not src.startswith("FILE:")
     }
@@ -240,19 +239,17 @@ def test_column_lineage_facets_validate_against_the_published_schema(events):
 
 
 def test_identity_only_for_pure_pass_through_columns(events):
-    passthrough = _transformations(
-        events, "STG_ORDERS", "ORDER_ID", "ORDER_ID"
-    )
+    passthrough = _transformations(events, "STG_TRIPS", "TRIP_ID", "TRIP_ID")
     assert [(t["type"], t.get("subtype")) for t in passthrough] == [
         ("DIRECT", "IDENTITY")
     ]
     changed = _transformations(
-        events, "STG_ORDERS", "ORDER_CHANNEL", "ORDER_CHANNEL"
+        events, "STG_TRIPS", "TRIP_HEADSIGN", "TRIP_HEADSIGN"
     )
     assert [(t["type"], t.get("subtype")) for t in changed] == [
         ("DIRECT", None)
     ]
-    assert "upcase(o.ORDER_CHANNEL)" in changed[0]["description"]
+    assert "propcase(strip(t.TRIP_HEADSIGN))" in changed[0]["description"]
 
 
 def _hop(job: str, target: str, source: str) -> dict:
@@ -270,6 +267,7 @@ def _hop(job: str, target: str, source: str) -> dict:
         "evidence": "parsed_sql",
         "transform_type": None,
         "confirmed_by": [],
+        "statement_id": None,
     }
 
 
@@ -296,6 +294,7 @@ def test_hand_written_job_has_inputs_and_outputs_from_its_column_chain():
             {"id": "c_out", "table_id": "t_out", "name": "X"},
         ],
         "jobs": [{"id": "j", "name": "J", "flow_id": None}],
+        "statements": [],
         "lineage_chain": [_hop("j", "c_out", "c_in")],
         "table_lineage": [],
         "flags": [],

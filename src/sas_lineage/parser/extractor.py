@@ -7,11 +7,36 @@ and converts a raw code block + optional log block into typed model objects.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from sas_lineage.flag_refs import StepRef
-from sas_lineage.models import Column, Flag, LineageChain, Table
+from sas_lineage.models import (
+    Column,
+    Flag,
+    LineageChain,
+    StatementDraft,
+    Table,
+)
 from sas_lineage.parser.log_resolver import LogResolver
+
+
+@dataclass
+class ExtractResult:
+    """What an extractor found. Unpacks as (tables, columns, lineage,
+    flags); `statements` rides along for extractors that own Statements,
+    `outputs` for the tables the step writes, even when no edge shows it.
+    """
+
+    tables: list[Table] = field(default_factory=list)
+    columns: list[Column] = field(default_factory=list)
+    lineage: list[LineageChain] = field(default_factory=list)
+    flags: list[Flag] = field(default_factory=list)
+    statements: list[StatementDraft] = field(default_factory=list)
+    outputs: list[Table] = field(default_factory=list)
+
+    def __iter__(self):
+        return iter((self.tables, self.columns, self.lineage, self.flags))
 
 
 class StepExtractor(Protocol):
@@ -27,7 +52,7 @@ class StepExtractor(Protocol):
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         """
         Parse code_block and return discovered entities.
 

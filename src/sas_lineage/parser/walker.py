@@ -7,6 +7,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from sas_lineage.ids import job_id
+
 
 @dataclass
 class JobPair:
@@ -25,6 +27,18 @@ def walk_pairs(code_dir: Path, log_dir: Path | None) -> Iterator[JobPair]:
         yield JobPair(
             name=sas_path.stem, code_path=sas_path, log_path=log_path
         )
+
+
+def duplicate_jobs(pairs: list[JobPair]) -> dict[str, list[Path]]:
+    """Job id -> code paths, for ids that more than one file gives.
+
+    Both files run; the later one in walk order is the one the
+    provenance keeps.
+    """
+    by_id: dict[str, list[Path]] = {}
+    for pair in pairs:
+        by_id.setdefault(job_id(pair.name), []).append(pair.code_path)
+    return {i: paths for i, paths in by_id.items() if len(paths) > 1}
 
 
 # Batch logs default to JOB_#Y.#m.#d_#H.#M.#s.log; zero-padded, so the

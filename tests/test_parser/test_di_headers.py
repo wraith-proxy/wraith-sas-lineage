@@ -188,26 +188,26 @@ class TestBuilderIntegration:
 
 _DI_4905_SPLITTER = """\
 /*==========================================================================*
- * Step:            Split by status                       A5PIZZA1.BZ00000N *
+ * Step:            Split by status                       A5BUSCO1.BZ00000N *
  * Transform:       Splitter                                                *
  * Description:                                                             *
  *                                                                          *
- * Source Table:    DELIVERIES - RAW.DELIVERIES           A5PIZZA1.BG00000B *
- * Target Tables:   Splitter - work.W4SLLHKG              A5PIZZA1.C400000F *
- *                  Splitter - work.W2YJ18OA              A5PIZZA1.C400000G *
+ * Source Table:    VEHICLE_ACTIVITY - RAW.VEHICLE_ACTIVITY A5BUSCO1.BG00000B *
+ * Target Tables:   Splitter - work.W4SLLHKG              A5BUSCO1.C400000F *
+ *                  Splitter - work.W2YJ18OA              A5BUSCO1.C400000G *
  *==========================================================================*/
-data work.W4SLLHKG work.W2YJ18OA; set RAW.DELIVERIES; run;
+data work.W4SLLHKG work.W2YJ18OA; set RAW.VEHICLE_ACTIVITY; run;
 
 /*==========================================================================*
- * Step:            Load STG.DELIVERIES_FAILED            A5PIZZA1.BZ00000P *
+ * Step:            Load STG.PINGS_REJECTED               A5BUSCO1.BZ00000P *
  * Transform:       Table Loader                                            *
  * Description:                                                             *
  *                                                                          *
- * Source Table:    Splitter - work.W2YJ18OA              A5PIZZA1.C400000G *
- * Target Table:    DELIVERIES_FAILED -                   A5PIZZA1.BG00000H *
- *                   STG.DELIVERIES_FAILED                                  *
+ * Source Table:    Splitter - work.W2YJ18OA              A5BUSCO1.C400000G *
+ * Target Table:    PINGS_REJECTED -                      A5BUSCO1.BG00000H *
+ *                   STG.PINGS_REJECTED                                  *
  *==========================================================================*/
-proc append base = STG.DELIVERIES_FAILED data = work.W2YJ18OA; run;
+proc append base = STG.PINGS_REJECTED data = work.W2YJ18OA; run;
 """
 
 
@@ -218,17 +218,17 @@ class TestDi4905Banner:
     def test_tables_carry_their_meta_ids(self):
         named = _by_name(harvest_di_headers(_DI_4905_SPLITTER, "j").tables)
         assert {k: t.meta_id for k, t in named.items()} == {
-            "RAW.DELIVERIES": "A5PIZZA1.BG00000B",
-            "work.W4SLLHKG": "A5PIZZA1.C400000F",
-            "work.W2YJ18OA": "A5PIZZA1.C400000G",
-            "STG.DELIVERIES_FAILED": "A5PIZZA1.BG00000H",
+            "RAW.VEHICLE_ACTIVITY": "A5BUSCO1.BG00000B",
+            "work.W4SLLHKG": "A5BUSCO1.C400000F",
+            "work.W2YJ18OA": "A5BUSCO1.C400000G",
+            "STG.PINGS_REJECTED": "A5BUSCO1.BG00000H",
         }
 
     def test_continuation_line_ids_belong_to_their_table(self):
         splitter_only = _DI_4905_SPLITTER.split("data work.")[0]
         named = _by_name(harvest_di_headers(splitter_only, "j").tables)
-        assert named["work.W2YJ18OA"].meta_id == "A5PIZZA1.C400000G"
-        assert all("A5PIZZA1" not in k for k in named)
+        assert named["work.W2YJ18OA"].meta_id == "A5BUSCO1.C400000G"
+        assert all("A5BUSCO1" not in k for k in named)
 
     def test_branching_flow_gets_no_false_edge(self):
         harvest = harvest_di_headers(_DI_4905_SPLITTER, "j")
@@ -238,17 +238,17 @@ class TestDi4905Banner:
             for e in harvest.table_edges
         }
         assert edges == {
-            ("RAW.DELIVERIES", "work.W4SLLHKG"),
-            ("RAW.DELIVERIES", "work.W2YJ18OA"),
-            ("work.W2YJ18OA", "STG.DELIVERIES_FAILED"),
+            ("RAW.VEHICLE_ACTIVITY", "work.W4SLLHKG"),
+            ("RAW.VEHICLE_ACTIVITY", "work.W2YJ18OA"),
+            ("work.W2YJ18OA", "STG.PINGS_REJECTED"),
         }
 
 
 def _banner(step: str, src: str, tgt: str) -> str:
     return (
-        f" * Step:            {step:<36}  A5PIZZA1.BZ00000N *\n"
-        f" * Source Table:    x - {src:<32}  A5PIZZA1.C400000F *\n"
-        f" * Target Table:    x - {tgt:<32}  A5PIZZA1.C400000G *\n"
+        f" * Step:            {step:<36}  A5BUSCO1.BZ00000N *\n"
+        f" * Source Table:    x - {src:<32}  A5BUSCO1.C400000F *\n"
+        f" * Target Table:    x - {tgt:<32}  A5BUSCO1.C400000G *\n"
     )
 
 

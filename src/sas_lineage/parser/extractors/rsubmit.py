@@ -19,9 +19,12 @@ from sas_lineage.models import (
     Flag,
     FlagReason,
     LineageChain,
+    Span,
+    StatementDraft,
     Table,
 )
 from sas_lineage.parser import patterns
+from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.log_resolver import LogResolver
 
 
@@ -37,7 +40,7 @@ class RsubmitExtractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         # Imported here to avoid a module-level cycle with the builder.
         from sas_lineage.parser.builder import _split_into_blocks
         from sas_lineage.parser.extractors.data_step import DataStepExtractor
@@ -59,11 +62,13 @@ class RsubmitExtractor:
         )
         session = " (explicit signon/off)" if has_signon else ""
 
-        inner = _extract_inner(code_block)
+        inner, inner_start = _extract_inner(code_block)
 
         tables: list[Table] = []
         columns: list[Column] = []
         lineage: list[LineageChain] = []
+        drafts: list[StatementDraft] = []
+        outputs: list[Table] = []
         flags: list[Flag] = [
             Flag(
                 ref_id=step_ref(step),
@@ -76,22 +81,30 @@ class RsubmitExtractor:
         ]
 
         inner_extractors = (DataStepExtractor(), ProcSqlExtractor())
-        for inner_name, block in _split_into_blocks(inner):
+        for inner_name, block, block_start in _split_into_blocks(inner):
             for ex in inner_extractors:
                 if ex.can_extract(block):
-                    t, c, lc, f = ex.extract(
+                    found = ex.extract(
                         block, resolver, step, f"{step_name}.{inner_name}"
                     )
+                    t, c, lc, f = found
+                    shift = inner_start + block_start
+                    for draft in found.statements:
+                        draft.span = Span(
+                            draft.span.start + shift, draft.span.end + shift
+                        )
+                        drafts.append(draft)
                     tables.extend(replace(tbl, is_remote=True) for tbl in t)
                     columns.extend(c)
                     lineage.extend(lc)
                     flags.extend(f)
+                    outputs.extend(found.outputs)
 
-        return tables, columns, lineage, flags
+        return ExtractResult(tables, columns, lineage, flags, drafts, outputs)
 
 
-def _extract_inner(code_block: str) -> str:
-    """Return the body between RSUBMIT and ENDRSUBMIT.
+def _extract_inner(code_block: str) -> tuple[str, int]:
+    """Return the body between RSUBMIT and ENDRSUBMIT, and its offset.
 
     Drops the `rsubmit <server>;` statement itself so the body starts at the
     first real step. Otherwise a single-line block would hide the inner step
@@ -100,9 +113,12 @@ def _extract_inner(code_block: str) -> str:
     start = patterns.RSUBMIT_START.search(code_block)
     end = patterns.RSUBMIT_END.search(code_block)
     if start and end and end.start() > start.end():
-        inner = code_block[start.end() : end.start()]
+        offset = start.end()
+        inner = code_block[offset : end.start()]
         semi = inner.find(";")
         if semi != -1:
+            offset += semi + 1
             inner = inner[semi + 1 :]
-        return inner.strip()
-    return code_block
+        offset += len(inner) - len(inner.lstrip())
+        return inner.strip(), offset
+    return code_block, 0

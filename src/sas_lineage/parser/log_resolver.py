@@ -31,7 +31,10 @@ class LogResolver:
         self._in_scope: dict[str, str] = {}
         self._relays: dict[str, tuple[tuple[str, str], set[str]]] = {}
         self._relay_maps: dict[str, dict[str, list[str]]] = {}
-        self._columns: dict[str, list[str]] = {}
+        self._columns: dict[tuple[str, str], list[str]] = {}
+        self._unknown: set[tuple[str, str]] = set()
+        self._inferred: set[tuple[str, str]] = set()
+        self._assumed: dict[tuple[str, str], tuple[list[str], bool]] = {}
         self._keyed: dict[str, tuple[tuple[str, str], dict]] = {}
         self._timestamps: list[datetime] = []
         self._mprint: list[str] = []
@@ -158,12 +161,71 @@ class LogResolver:
             and name.upper().startswith("ETLS_")
         )
 
-    def note_columns(self, table: tuple[str, str], names: list[str]) -> None:
-        """Record the output columns a step gave ``table``, in order."""
-        self._columns[".".join(table)] = list(names)
+    def note_columns(
+        self,
+        table: tuple[str, str],
+        names: list[str],
+        *,
+        inferred: bool = False,
+    ) -> None:
+        """Record the columns a step gave ``table``, in order.
+
+        ``inferred`` marks a partial view, an INSERT's column list: it
+        adds to what is known instead of replacing it, and never shrinks
+        a shape a full write declared.
+        """
+        key = _table_key(table)
+        if not inferred:
+            self._columns[key] = list(names)
+            self._inferred.discard(key)
+            return
+        if key in self._columns and key not in self._inferred:
+            return
+        known = self._columns.setdefault(key, [])
+        known += [n for n in names if n not in known]
+        self._inferred.add(key)
+
+    def assume_columns(
+        self, table: tuple[str, str], names: list[str], *, inferred: bool
+    ) -> None:
+        """Other jobs' columns for ``table``, until this job writes it."""
+        self._assumed[_table_key(table)] = (list(names), inferred)
+
+    def drop_assumed(self, table: tuple[str, str]) -> None:
+        self._assumed.pop(_table_key(table), None)
 
     def columns_of(self, table: tuple[str, str]) -> list[str]:
-        return self._columns.get(".".join(table), [])
+        """The columns this job noted for ``table``, else those assumed.
+
+        A read this job's own steps cannot answer is remembered, so the
+        builder can give the job what other jobs declared (see
+        ``unknown_tables``).
+        """
+        key = _table_key(table)
+        if key in self._columns:
+            return list(self._columns[key])
+        self._unknown.add(key)
+        return list(self._assumed.get(key, ([], False))[0])
+
+    def columns_inferred(self, table: tuple[str, str]) -> bool:
+        """Whether ``columns_of(table)`` rests only on INSERT lists."""
+        key = _table_key(table)
+        if key in self._columns:
+            return key in self._inferred
+        return self._assumed.get(key, ([], False))[1]
+
+    def declared_columns(
+        self,
+    ) -> dict[tuple[str, str], tuple[list[str], bool]]:
+        """Each table's columns as this job wrote them; inferred or not."""
+        return {
+            key: (list(names), key in self._inferred)
+            for key, names in self._columns.items()
+        }
+
+    def unknown_tables(self) -> set[tuple[str, str]]:
+        """Tables read before any step of this job noted their columns."""
+        return set(self._unknown)
 
     def define_keyed(
         self,
@@ -238,6 +300,10 @@ class LogResolver:
 _QUOTING = re.compile(
     r"^%(?:nr|b)?(?:quote|str|bquote)\((.*)\)$", re.IGNORECASE | re.DOTALL
 )
+
+
+def _table_key(table: tuple[str, str]) -> tuple[str, str]:
+    return (table[0].upper(), table[1].upper())
 
 
 def unquote_macro(value: str) -> str:

@@ -730,6 +730,36 @@ class TestProcSortExtractor:
         assert lineage == []
         assert [f.reason for f in flags] == [FlagReason.HAND_WRITTEN_CODE]
 
+    def test_persistent_input_with_known_columns_carries_each_column(self):
+        from sas_lineage.parser.extractors.proc_sort import (
+            ProcSortExtractor,
+        )
+
+        resolver = LogResolver(None)
+        resolver.apply_lets("%let SYSLAST = %nrquote(ODS.OPERATOR);")
+        resolver.note_columns(("ODS", "OPERATOR"), ["NOC_CODE", "OP_NAME"])
+        code = (
+            "proc sort data = &SYSLAST\n"
+            "          out = work.WSR33VKT;\n   by NOC_CODE;\nrun;"
+        )
+        tables, cols, lineage, flags = ProcSortExtractor().extract(
+            code, resolver, _STEP, "Order operators"
+        )
+        by_id = {t.id: t for t in tables}
+        named = {
+            c.id: f"{by_id[c.table_id].libref}.{by_id[c.table_id].name}"
+            f".{c.name}"
+            for c in cols
+        }
+        assert {
+            (named[e.source_column_id], named[e.mart_column_id])
+            for e in lineage
+        } == {
+            ("ODS.OPERATOR.NOC_CODE", "WORK.WSR33VKT.NOC_CODE"),
+            ("ODS.OPERATOR.OP_NAME", "WORK.WSR33VKT.OP_NAME"),
+        }
+        assert flags == []
+
 
 class TestProcSqlKeywordsAreNotColumns:
     ex = ProcSqlExtractor()
@@ -811,3 +841,10 @@ class TestFileReaderMacroTarget:
         assert not any("&" in t.name for t in tables)
         assert lineage == []
         assert [f.reason for f in flags] == [FlagReason.MACRO_UNRESOLVED]
+
+
+def test_insert_list_shorter_than_select_is_flagged_not_fatal():
+    code = "proc sql;\ninsert into ODS.T (K) select K, V from SRC.Y;\nquit;"
+    _, cols, _, flags = ProcSqlExtractor().extract(code, _NO_LOG, _STEP, "s1")
+    assert {c.name for c in cols if c.name in ("K", "V")} == {"K"}
+    assert any("INSERT" in (f.context or "") for f in flags)

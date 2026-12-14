@@ -1,0 +1,50 @@
+<GetMetadataObjects>
+  <Reposid>A0000001.A5BUSCO1</Reposid>
+  <Type>Job</Type>
+  <Objects/>
+  <NS>SAS</NS>
+  <!-- 388 = OMI_GET_METADATA(256) + OMI_XMLSELECT(128) + OMI_TEMPLATE(4) -->
+  <Flags>388</Flags>
+  <Options>
+    <XMLSelect search="Job[@PublicType='Job']"/>
+    <Templates>
+      <Job Id="" Name="" Desc="" PublicType="" MetadataCreated="" MetadataUpdated="">
+        <JobActivities/>
+        <Trees/>
+      </Job>
+      <TransformationActivity Id="" Name="">
+        <Steps/>
+      </TransformationActivity>
+      <TransformationStep Id="" Name="" TransformRole="">
+        <Transformations/>
+      </TransformationStep>
+      <ClassifierMap Id="" Name="" TransformRole="">
+        <ClassifierSources/>
+        <ClassifierTargets/>
+        <FeatureMaps/>
+        <SourceCode/>
+      </ClassifierMap>
+      <Select Id="" Name="" TransformRole="">
+        <ClassifierSources/>
+        <ClassifierTargets/>
+        <FeatureMaps/>
+      </Select>
+      <FeatureMap Id="" Name="">
+        <FeatureSources/>
+        <FeatureTargets/>
+        <SourceCode/>
+      </FeatureMap>
+      <Column Id="" Name="" SASColumnName="">
+        <Table/>
+      </Column>
+      <PhysicalTable Id="" Name="" SASTableName="" Desc="">
+        <TablePackage/>
+      </PhysicalTable>
+      <SASLibrary Id="" Name="" Libref="" Engine=""/>
+      <WorkTable Id="" Name="" SASTableName=""/>
+      <ExternalTable Id="" Name="" FileName=""/>
+      <TextStore Id="" Name="" StoredText=""/>
+      <Tree Id="" Name=""/>
+    </Templates>
+  </Options>
+</GetMetadataObjects>

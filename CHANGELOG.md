@@ -2,6 +2,184 @@
 
 All notable changes to `wraith-sas-lineage` are documented here.
 
+## v1.1.0 (2026-12-14)
+
+### Features
+
+- document --flow-inventory, inventory_tables and new flag reasons (#119)' (#127) from feature/TJP-14121 into main
+- document --flow-inventory, inventory_tables and new flag reasons (#119)
+- merge synthetic large-estate benchmark (#125)
+- shorten benchmark docstring (#125)
+- benchmark sas-parse on a synthetic estate (#125)
+- merge many mapping workbooks per run (#116)
+- keep unknown-job rows in excel_only, name agreeing workbooks, report unreadable ones (#116)
+- --excel takes folders and repeats, hops keep their job (#116)
+- reconcile many workbooks keyed by job (#116)
+- merge inventory tables fill and check job tables (#124)
+- skip and flag inventory rows that are not LIB.NAME, diff every listed code job, share the WORK/FILE exclusion (#124)
+- merge integration tip into #124
+- merge inline views resolve to their sources (#126)
+- treat a star view as one candidate source among several (#126)
+- resolve columns read through a star inline view (#126)
+- resolve PROC SQL inline views through to their sources (#126)
+- inventory table rows fill no-code jobs and diff parsed tables (#124)
+- merge flow inventory loader (#118)
+- inventory flow ids ignore row order and every inventory flow is a Flow (#118)
+- --flow-inventory fills job flows, reports no-code jobs, flags duplicate stems (#118)
+- merge scalar subquery scope and set operations (#120)
+- top-level set operations read every branch (#120)
+- subquery set operations and full-table-name qualifiers (#120)
+- pin macro call across lines keeps its alias source (#120)
+- scope scalar subqueries in select items (#120)
+- merge one SQL comment rule (#121)
+- consecutive macro calls each end a statement (#121)
+- a macro call ends a statement only when it is the whole statement (#121)
+- starred comments only after a semicolon in fragments, macro-call heuristic builder-only (#121)
+- one string-aware, token-based comment rule for SQL scan, DI spans and builder (#121)
+
+## v1.0.0 (2026-12-14)
+
+### Breaking Changes
+
+- release v1.0.0 with lineage viewer v2 (#115)
+
+### Bug Fixes
+
+- the sql scanner skips block comments, not a text pre-pass (#114)
+- match join-group parens by token and ignore comments (#114)
+- parse a parenthesised join group as its own table list (#114)
+- only a parenthesised select is a subquery scope, and a join group keeps its first table (#114)
+- published viewer build reads the bus metadata run (#114)
+- name the real tables behind a temporary alias in the statements facet (#114)
+- scope proc sql aliases per query so a subquery cannot rebind the outer one (#114)
+
+### Features
+
+- docs for v1.0.0: roadmap status, flows source, stable classifier (#115)' (#123) from feature/TJP-12121-viewer-v2 into main
+- docs for v1.0.0: roadmap status, flows source, stable classifier (#115)
+- run the browser smoke test locally only, not in CI (#122)
+- name the filter box foreignObject so codespell passes (#122)
+- merge the whole-branch review fixes (#122)
+- fix paste tokens and hop Statement choice (#122)
+- merge the copy-hop Statement fix for r7-4 (#122)
+- show a copy hop's Statement from any step that has one (#122)
+- merge slice D, viewer checks, smoke test and docs (#122)
+- rewrite viewer design doc for v2 and README viewer section (#122)
+- manual acceptance screenshot script and local viewer-data command (#122)
+- browser smoke test on the built viewer page, wired into CI (#122)
+- built-page checks on the mkdocs site and token ratio guard (#122)
+- merge slice C, viewer v2 page (#122)
+- viewer review fixes for flags, hop node, keys and job list (#122)
+- refit on drawer change in full screen, no remote host in viewer.js (#122)
+- viewer v2 page, ELK canvas, drawer and table view (#122)
+- viewer v2 design tokens and page styles (#122)
+- merge slice B, viewer core v2 (#122)
+- viewer core review fixes: kind cap, one token resolver, per-step copy, structured keys (#122)
+- merge the viewer v2 tip into slice B (#122)
+- viewer v2 core: search, union reach, rows, hops, hash (#122)
+- merge slice A2, column types in viewer data (#122)
+- carry column SAS type into facets and viewer data (#122)
+- merge slice A, flows and ordinals in viewer data (#122)
+- merge the viewer v2 tip into slice A (#122)
+- vendor elk.bundled.js 0.12.2 and its licence (#122)
+- let hooks accept vendored elk.bundled.js for viewer v2
+- lock the bus hop with two logic steps for the hop node's +N more rule (#122)
+- read column ordinals from input datasets too (#122)
+- carry job flow names and column ordinals into facets and viewer data (#122)
+
+## v0.9.0 (2026-12-13)
+
+### Bug Fixes
+
+- every table-writing extractor reports its outputs (#101)
+- share one parse_jobs fixture across statement CLI tests (#101)
+- rename find_aliases to find_libref_aliases (#101)
+- every extractor returns ExtractResult (#101)
+- raise log_only_provenance flag for each log-only hop (#101)
+- hopStatements carry step and logic; viewer stops splitting the description (#101)
+- propagate outputs from RSUBMIT and file readers (#101)
+- macro blocks drop the second body pass; their hops carry macro_unresolved and no Statement (#108)
+- metadata-only and macro-flag bus tests allow the log-only fixture hop (#108)
+- metadata Statements are located by their step id (#107)
+- every empty resolves_to leaves a flag; unreached_temp_table added (#106)
+- a rebound query alias keeps its outermost table (#105)
+- acceptance test for per-job WORK tables (#102)
+- scope WORK table ids to their job (#102)
+
+### Features
+
+- add a metadata-only job to the bus fixture (#101)
+- OpenLineage and viewer data carry the no-statement reason; log-only bus hop and invariant (#108)
+- hops without a Statement carry no_statement_reason (#108)
+- PROC SORT, PROC APPEND, file reader and key-generator hops take their whole block as Statement (#108)
+- user-written steps link their hops to the .sas region or stored metadata code (#107)
+- schemas take location kind metadata and the code_source_mismatch flag; bus key holds user-written regions (#107)
+- resolves_to lists the real tables behind a temporary table (#106)
+- rename TableAlias to LibrefAlias (#109)
+- bus PROC SQL statements and Query aliases keyed; OL aliases name their tables (#105)
+- PROC SQL statements carry sub-spans and Query aliases (#105)
+- drafts carry statement edges; OL hopStatements, terminal statementId (#104)
+- viewer data carries the statements map and statement_id per input (#104)
+- sas-openlineage emits a statements job facet and statementId links (#104)
+- provenance schema gains statements and the hop link (#104)
+- bus key asserts DATA-step Statements and their lines (#104)
+- DATA-step hops link to a verbatim Statement in provenance.json (#104)
+- add Provenance, Statement, Query alias and Libref alias terms (#92)
+- blank comments to same-length spaces keeping newlines (#103)
+
+## v0.8.0 (2026-12-13)
+
+### Breaking Changes
+
+- pizza estate deleted; bus is the one fixture estate (#78)
+
+### Bug Fixes
+
+- pin User Written expression with literals kept verbatim (#70)' (#82) from feature/TJP-13121 into main
+- pin User Written expression with literals kept verbatim (#70)
+- flag INSERT list shorter than SELECT instead of crashing (#70)
+- flag run; inside %do that cuts the DATA step walk (#70)
+- drop dead xfail branch in invariant scenarios (#70)
+- User Written declarations held to the code on literals, undeclared columns and else-if; sources rebuilt from all hops (#72)
+- a macro star comment is masked like a star comment (#79)
+- a star comment is masked before quotes, so an apostrophe inside it opens no string (#79)
+- DATA step statements split once and typed from one table; unknown statements and unmatched closers flagged (#79)
+- SET restores input values, RENAME= names the input column, strings cannot split a statement, helper tracing is linear (#79)
+- a name is the step's own only when no statement can see an input value for it; macro code, SELECT and step-local names handled (#79)
+- a continuation line starting with * is multiplication, not a statement comment (#79)
+- DATA step counters and helpers are never source columns; columns built from them trace to their inputs (#79)
+- a Table Loader INSERT listing every map column is a full write, not inferred (#81)
+- re-runs repeat until settled, a read before the job's own rebuild gets its columns, and INSERT lists only infer a shape (#81)
+- a job that read a persistent table before its writer declared it runs again with the writer's columns, whatever the file order (#81)
+- jobs run writers before readers and see persistent tables' known columns (#81)
+- merge integration tip (#81)
+- one flag per hop and reason; disagreements from separate passes fold into it (#80)
+- unit test pins a Sort on a persistent input with known columns (#81)
+
+### Features
+
+- bus coalescec literal trap, drop empty xfail machinery (#74)
+- column lineage cluster tests read the bus fixture (#74)
+- invariant tests drop flag_ids_unique xfails now parser emits unique flag ids (#76)
+- invariant and schema tests build the bus fixture (#76)
+- parser estate and metadata cluster tests read the bus fixture (#75)
+- acceptance checks each User Written output column's sources against the parser's hops (#72)
+- one literal-safe assignment scan holds User Written declarations to their code; calendar declares its expressions (#72)
+- hold User Written declarations to their code: text checked directly, declared inputs checked against what the code reads (#72)
+- User Written declarations spell each column as its code assigns it (#72)
+- Viewer data tests, pages build and docs use the bus estate (#77)
+- User Written input macros number from 1 as DI does; code alone carries their lineage (#72)
+- journey cut maps every column it reads, the 30-minute gap included (#72)
+- proc sort log notes name the sorted data set without its semicolon; self-check guards log data set names (#72)
+- rename pizza strings to bus in header and log-resolver tests (#73)
+- align the haversine continuation lines in the journey cut (#72)
+- bus estate ODS + MART, 24 jobs, every pizza trap has a bus counterpart (#72)
+- stop tracking CLAUDE.md; agent files ignored locally (#70)
+- keep docs/agents local; stop tracking and publishing it (#70)
+- drop the superseded .scratch research notes (#70)
+- bus estate RAW + STG beside pizza, acceptance parametrised over both (#71)
+- spec the bus fixture estate that replaces pizza (#70)
+
 ## v0.7.0 (2026-12-12)
 
 ### Bug Fixes

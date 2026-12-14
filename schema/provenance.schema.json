@@ -4,7 +4,7 @@
   "title": "SAS Lineage Provenance",
   "description": "Canonical parser output — column-level provenance from a SAS DI Studio estate",
   "type": "object",
-  "required": ["meta", "tables", "columns", "jobs", "flows", "table_aliases", "lineage_chain", "table_lineage", "quality_rules", "flags", "reconciliation"],
+  "required": ["meta", "tables", "columns", "jobs", "flows", "libref_aliases", "statements", "lineage_chain", "table_lineage", "quality_rules", "flags", "reconciliation"],
   "properties": {
     "meta": {
       "type": "object",
@@ -56,7 +56,8 @@
           "name": { "type": "string" },
           "layer": { "type": "string", "enum": ["RAW", "ODS", "STG", "MART"] },
           "data_type": { "type": "string" },
-          "nullable": { "type": "boolean" }
+          "nullable": { "type": "boolean" },
+          "ordinal": { "type": ["integer", "null"], "minimum": 1 }
         }
       }
     },
@@ -75,6 +76,7 @@
           "domain": { "type": ["string", "null"] },
           "meta_id": { "type": ["string", "null"] },
           "folder_path": { "type": ["string", "null"] },
+          "flow_names": { "type": "array", "items": { "type": "string" } },
           "triggers": {
             "type": "array",
             "items": {
@@ -103,7 +105,7 @@
         }
       }
     },
-    "table_aliases": {
+    "libref_aliases": {
       "type": "array",
       "items": {
         "type": "object",
@@ -115,11 +117,54 @@
         }
       }
     },
+    "statements": {
+      "type": "array",
+      "description": "Each Statement once, verbatim as written; hops link to it by statement_id.",
+      "items": {
+        "type": "object",
+        "required": ["id", "job_id", "text", "location", "query_aliases"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^stmt_[0-9a-f]{12}$" },
+          "job_id": { "type": "string" },
+          "text": { "type": "string", "minLength": 1 },
+          "location": {
+            "type": "object",
+            "required": ["kind", "start_line", "end_line"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["file", "metadata"] },
+              "path": { "type": "string", "description": "kind file: the job's .sas file, relative to the code directory." },
+              "metadata_object_id": { "type": "string", "description": "kind metadata: the object holding the stored code; the lines count within that text." },
+              "start_line": { "type": "integer", "minimum": 1 },
+              "end_line": { "type": "integer", "minimum": 1 }
+            },
+            "oneOf": [
+              { "properties": { "kind": { "const": "file" } }, "required": ["path"], "not": { "required": ["metadata_object_id"] } },
+              { "properties": { "kind": { "const": "metadata" } }, "required": ["metadata_object_id"], "not": { "required": ["path"] } }
+            ]
+          },
+          "query_aliases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["alias", "table_id", "resolves_to"],
+              "additionalProperties": false,
+              "properties": {
+                "alias": { "type": "string", "description": "As written in the Statement." },
+                "table_id": { "type": "string" },
+                "resolves_to": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
     "lineage_chain": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "mart_column_id", "source_column_id", "chain_order", "job_id", "step_name", "step_type", "transformation_logic", "data_type_at_step", "nullable_at_step", "unmappable_reason", "evidence", "hop_id", "transform_type", "confirmed_by"],
+        "required": ["id", "mart_column_id", "source_column_id", "chain_order", "job_id", "step_name", "step_type", "transformation_logic", "data_type_at_step", "nullable_at_step", "unmappable_reason", "evidence", "hop_id", "transform_type", "confirmed_by", "statement_id", "no_statement_reason"],
         "properties": {
           "id": { "type": "string", "pattern": "^lc_[0-9a-f]{12}$" },
           "mart_column_id": { "type": "string" },
@@ -135,8 +180,14 @@
           "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", null] },
           "hop_id": { "type": "string", "pattern": "^hop_[0-9a-f]{12}$" },
           "transform_type": { "type": ["string", "null"] },
-          "confirmed_by": { "type": "array", "items": { "type": "string", "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed"] } }
-        }
+          "confirmed_by": { "type": "array", "items": { "type": "string", "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed"] } },
+          "statement_id": { "type": ["string", "null"], "pattern": "^stmt_[0-9a-f]{12}$", "description": "The Statement that produced this hop; null when the hop has none." },
+          "no_statement_reason": { "type": ["string", "null"], "enum": ["log_origin", "macro_unresolved", "no_code", null], "description": "Why the hop has no Statement: log_origin (seen only in the executed log), macro_unresolved (inside a %macro definition), no_code (nothing recovered). Null exactly when statement_id is set." }
+        },
+        "oneOf": [
+          { "properties": { "statement_id": { "type": "string" }, "no_statement_reason": { "type": "null" } } },
+          { "properties": { "statement_id": { "type": "null" }, "no_statement_reason": { "type": "string" } } }
+        ]
       }
     },
     "table_lineage": {
@@ -176,7 +227,7 @@
         "required": ["ref_id", "reason", "context", "snippet"],
         "properties": {
           "ref_id": { "type": "string" },
-          "reason": { "type": "string", "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "table_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated"] },
+          "reason": { "type": "string", "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "libref_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated", "query_alias_rebound", "multi_writer_temp_column", "literal_only_temp_table", "unreached_temp_table", "code_source_mismatch", "log_only_provenance", "duplicate_job_stem", "inventory_row_skipped"] },
           "context": { "type": "string" },
           "snippet": { "type": "string" }
         }
@@ -188,9 +239,12 @@
       "properties": {
         "excel_supplied": { "type": "boolean" },
         "matches": { "type": "integer", "minimum": 0 },
-        "mismatches": { "type": "array" },
-        "parser_only": { "type": "array", "items": { "type": "string" } },
-        "excel_only": { "type": "array", "items": { "type": "string" } }
+        "mismatches": { "type": "array", "items": { "type": "object", "required": ["job", "target", "workbooks"] } },
+        "parser_only": { "type": "array", "items": { "type": "object", "required": ["job", "target", "workbooks"] } },
+        "excel_only": { "type": "array", "items": { "type": "object", "required": ["job", "target", "workbooks"] } },
+        "workbook_conflicts": { "type": "array", "items": { "type": "object", "required": ["job", "target", "workbooks"] } },
+        "workbooks": { "type": "array", "items": { "type": "object" } },
+        "unmatched_workbooks": { "type": "array", "items": { "type": "object" } }
       }
     }
   }

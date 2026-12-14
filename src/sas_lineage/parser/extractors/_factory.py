@@ -7,8 +7,18 @@ Tables are minted by `resolver.mint` (see `parser.table_identity`).
 from __future__ import annotations
 
 from sas_lineage.ids import column_id as make_col_id
-from sas_lineage.models import Column, Flag, FlagReason, Layer
+from sas_lineage.models import (
+    Column,
+    Flag,
+    FlagReason,
+    Layer,
+    LineageChain,
+    Span,
+    StatementDraft,
+    Table,
+)
 from sas_lineage.parser import patterns
+from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.log_resolver import LogResolver
 
 
@@ -51,4 +61,23 @@ def new_column(table_id: str, name: str) -> Column:
         layer=Layer.RAW,
         data_type="UNKNOWN",
         nullable=True,
+    )
+
+
+def whole_block(
+    code_block: str,
+    tables: list[Table],
+    columns: list[Column],
+    lineage: list[LineageChain],
+    flags: list[Flag],
+    outputs: list[Table] | None = None,
+) -> ExtractResult:
+    """A result whose hops all take the whole block as their Statement."""
+    span = Span(
+        len(code_block) - len(code_block.lstrip()),
+        len(code_block.rstrip()),
+    )
+    drafts = [StatementDraft(span, lineage)] if lineage else []
+    return ExtractResult(
+        tables, columns, lineage, flags, drafts, outputs or []
     )

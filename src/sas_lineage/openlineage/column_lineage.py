@@ -122,7 +122,27 @@ def _transformation(path: list[dict], columns: dict) -> dict:
     }
     if all(_is_identity(hop, columns) for hop in path):
         transformation["subtype"] = "IDENTITY"
+    # `statementId` is the terminal hop's alone; an upstream hop's
+    # Statement is not the one that produced this column.
+    transformation.update(_statement_link(path[-1]))
+    transformation["hopStatements"] = [
+        {
+            "step": h["step_name"],
+            "logic": h["transformation_logic"],
+            **_statement_link(h),
+        }
+        for h in path
+    ]
     return transformation
+
+
+def _statement_link(hop: dict) -> dict:
+    """The hop's Statement, or why it has none."""
+    if hop["statement_id"]:
+        return {"statementId": hop["statement_id"]}
+    if hop.get("no_statement_reason"):
+        return {"noStatementReason": hop["no_statement_reason"]}
+    return {}
 
 
 def _is_identity(hop: dict, columns: dict) -> bool:

@@ -288,3 +288,210 @@ def test_hash_lookup_table_outside_set_builds(tmp_path: Path):
     )
     p = _builder(code_dir, log_dir).build()
     assert any(t.name == "LOOKUP" for t in p.tables)
+
+
+def test_full_run_raises_each_finding_once_per_ref():
+    bus = Path(__file__).parents[1] / "fixtures" / "bus"
+    p = ProvenanceBuilder.with_default_extractors(
+        bus / "jobs",
+        bus / "logs",
+        estate="bus",
+        metadata_run=next((bus / "metadata_run").iterdir()),
+    ).build()
+
+    keys = [(f.ref_id, f.reason) for f in p.flags]
+    assert len(keys) == len(set(keys))
+
+
+def _estate_edges(
+    code_dir: Path, log_dir: Path, jobs: dict[str, str]
+) -> tuple[set[tuple[str, str]], list[str]]:
+    """Every (source, target) column hop, upper case, and flag contexts."""
+    from sas_lineage.parser.extractors.proc_sort import ProcSortExtractor
+
+    for rel, code in jobs.items():
+        (code_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        (code_dir / rel).write_text(code)
+    b = _builder(code_dir, log_dir)
+    b.register(ProcSortExtractor())
+    p = b.build()
+    tables = {t.id: t for t in p.tables}
+    name = {
+        c.id: f"{tables[c.table_id].libref}.{tables[c.table_id].name}"
+        f".{c.name}".upper()
+        for c in p.columns
+    }
+    edges = {
+        (name[e.source_column_id], name[e.mart_column_id])
+        for e in b.step_edges
+    }
+    return edges, [f.context for f in p.flags]
+
+
+_SORT_T = "proc sort data = ODS.T out = work.S; by K; run;\n"
+
+
+def test_reader_sorting_before_a_header_less_writer_sees_its_columns(
+    tmp_path,
+):
+    """Lineage does not depend on which job's file name sorts first."""
+    edges, _ = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "A_READER.sas": _SORT_T,
+            "Z_WRITER.sas": (
+                "proc sql;\ncreate table ODS.T as select K, V from SRC.X;"
+                "\nquit;\n"
+            ),
+        },
+    )
+    assert {("ODS.T.K", "WORK.S.K"), ("ODS.T.V", "WORK.S.V")} <= edges
+
+
+def test_same_named_jobs_in_different_folders_are_both_extracted(tmp_path):
+    edges, _ = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "nightly/LOAD.sas": (
+                "proc sql;\ncreate table ODS.A as select K from SRC.X;"
+                "\nquit;\n"
+            ),
+            "weekly/LOAD.sas": (
+                "proc sql;\ncreate table ODS.B as select K from SRC.X;"
+                "\nquit;\n"
+            ),
+        },
+    )
+    assert {("SRC.X.K", "ODS.A.K"), ("SRC.X.K", "ODS.B.K")} <= edges
+
+
+def test_columns_only_read_elsewhere_leave_the_sort_flagged(tmp_path):
+    """A read site names some columns, not the table's whole output."""
+    edges, flags = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "A_READ.sas": (
+                "proc sql;\ncreate table WORK.Y as select K from ODS.T;"
+                "\nquit;\n"
+            ),
+            "B_SORT.sas": _SORT_T,
+        },
+    )
+    assert not any(target.startswith("WORK.S.") for _, target in edges)
+    assert "PROC SORT input T has no known columns" in flags
+
+
+def test_a_job_sorting_the_table_it_rebuilt_uses_its_own_columns(tmp_path):
+    edges, _ = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "A_OLD.sas": (
+                "proc sql;\ncreate table ODS.T as select A, B from SRC.X;"
+                "\nquit;\n"
+            ),
+            "B_REBUILD.sas": (
+                "data ODS.T; set SRC.Y; C = E; D = F; run;\n"
+                "proc sort data = ODS.T out = work.S; by C; run;\n"
+            ),
+        },
+    )
+    assert not {("ODS.T.A", "WORK.S.A"), ("ODS.T.B", "WORK.S.B")} & edges
+
+
+def test_a_lower_case_writer_serves_an_upper_case_reader(tmp_path):
+    """The writer's DI banner names ``ods.T``; the reader says ODS.T."""
+    banner = (
+        "/*" + "=" * 74 + "*\n"
+        " * Step:            Load" + " " * 34 + "A5TEST01.BZ000001 *\n"
+        " * Source Table:    X - src.X" + " " * 29 + "A5TEST01.BG000001 *\n"
+        " * Target Table:    T - ods.T" + " " * 29 + "A5TEST01.BG000002 *\n"
+        " *" + "=" * 74 + "*/\n"
+    )
+    edges, _ = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "A_READ.sas": _SORT_T,
+            "Z_WRITE.sas": banner
+            + "proc sql;\ncreate table ods.T as select K from src.X;"
+            "\nquit;\n",
+        },
+    )
+    assert ("ODS.T.K", "WORK.S.K") in edges
+
+
+_CHAIN = {
+    "make": ("proc sql;\ncreate table ODS.C as select X from SRC.Z;\nquit;\n"),
+    "middle": "proc sort data = ODS.C out = ODS.B; by X; run;\n",
+    "end": "proc sort data = ODS.B out = work.S; by X; run;\n",
+}
+
+
+def test_a_chain_of_sorts_reads_the_same_whatever_the_file_order(tmp_path):
+    """Each reader learns its table once the writer before it has."""
+    found = []
+    for order, names in enumerate([("C", "B", "A"), ("A", "B", "C")]):
+        jobs = {
+            f"{name}_JOB.sas": _CHAIN[step]
+            for name, step in zip(names, _CHAIN, strict=True)
+        }
+        (tmp_path / str(order)).mkdir()
+        code_dir, log_dir = _make_estate(tmp_path / str(order))
+        found.append(_estate_edges(code_dir, log_dir, jobs)[0])
+    assert ("ODS.B.X", "WORK.S.X") in found[0]
+    assert found[0] == found[1]
+
+
+def test_a_read_before_the_job_rebuilds_the_table_gets_its_columns(
+    tmp_path,
+):
+    edges, _ = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "SNAPSHOT.sas": (
+                "proc sort data = MART.T out = work.PREV; by K; run;\n"
+                "proc sql;\ncreate table MART.T as select K, V from SRC.X;"
+                "\nquit;\n"
+            ),
+        },
+    )
+    assert {("MART.T.K", "WORK.PREV.K"), ("MART.T.V", "WORK.PREV.V")} <= edges
+
+
+def test_an_insert_column_list_does_not_shrink_the_table(tmp_path):
+    edges, _ = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "LOAD.sas": (
+                "proc sql;\ncreate table ODS.T as select K, V from SRC.X;"
+                "\nquit;\n"
+                "proc sql;\ninsert into ODS.T (K) select K from SRC.Y;"
+                "\nquit;\n" + _SORT_T
+            ),
+        },
+    )
+    assert {("ODS.T.K", "WORK.S.K"), ("ODS.T.V", "WORK.S.V")} <= edges
+
+
+def test_columns_known_only_from_an_insert_list_are_flagged(tmp_path):
+    """An INSERT names the columns it fills, not the table's shape."""
+    edges, flags = _estate_edges(
+        *_make_estate(tmp_path),
+        {
+            "A_SORT.sas": _SORT_T,
+            "B_INSERT.sas": (
+                "proc sql;\ninsert into ODS.T (K) select K from SRC.Y;"
+                "\nquit;\n"
+            ),
+        },
+    )
+    assert ("ODS.T.K", "WORK.S.K") in edges
+    assert "PROC SORT input T columns inferred from INSERT lists" in flags
+
+
+def test_a_table_loader_insert_is_a_full_write_not_an_inferred_one():
+    """DI's loader INSERT lists every column of its map: no flag."""
+    bus = Path(__file__).parents[1] / "fixtures" / "bus"
+    p = ProvenanceBuilder.with_default_extractors(
+        bus / "jobs", bus / "logs", estate="bus"
+    ).build()
+    assert not [f.context for f in p.flags if "INSERT lists" in f.context]

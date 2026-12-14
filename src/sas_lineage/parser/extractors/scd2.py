@@ -16,13 +16,12 @@ from sas_lineage.flag_refs import (
     step_ref,
 )
 from sas_lineage.models import (
-    Column,
     Flag,
     FlagReason,
-    LineageChain,
     Table,
 )
 from sas_lineage.parser import patterns
+from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.log_resolver import LogResolver
 
 _SOURCE_KEYS = {"in", "source", "base", "intable", "src", "source_table"}
@@ -42,16 +41,18 @@ class Scd2Extractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         tables: list[Table] = []
+        outputs: list[Table] = []
         for key, libref, name in _KWARG.findall(code_block):
             kl = key.lower()
             if kl in _SOURCE_KEYS or kl in _TARGET_KEYS:
-                tables.append(
-                    resolver.mint.table(
-                        (libref or "WORK").upper(), name.upper()
-                    )
+                table = resolver.mint.table(
+                    (libref or "WORK").upper(), name.upper()
                 )
+                tables.append(table)
+                if kl in _TARGET_KEYS:
+                    outputs.append(table)
 
         flags = [
             Flag(
@@ -61,4 +62,4 @@ class Scd2Extractor:
                 snippet=code_block[:200],
             )
         ]
-        return tables, [], [], flags
+        return ExtractResult(tables, [], [], flags, outputs=outputs)

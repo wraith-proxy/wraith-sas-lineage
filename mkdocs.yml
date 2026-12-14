@@ -26,9 +26,10 @@ nav:
   - Architecture: architecture.md
   - Technical Reference: reference.md
   - API Reference: api.md
+  - Performance: performance.md
   - Security Statement: security.md
   - Viewer Design: viewer-design.md
-  - Lineage Viewer: viewer/index.md
+  - Lineage Viewer: viewer/
 
 plugins:
   - search

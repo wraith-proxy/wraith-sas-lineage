@@ -1,0 +1,20 @@
+<GetMetadataObjects>
+  <Reposid>A0000001.A5BUSCO1</Reposid>
+  <Type>PhysicalTable</Type>
+  <Objects/>
+  <NS>SAS</NS>
+  <Flags>388</Flags>
+  <Options>
+    <XMLSelect search="PhysicalTable[TablePackage/SASLibrary]"/>
+    <Templates>
+      <PhysicalTable Id="" Name="" SASTableName="" Desc="" MemberType="">
+        <Columns/>
+        <TablePackage/>
+        <Trees/>
+      </PhysicalTable>
+      <Column Id="" Name="" SASColumnName="" SASColumnType="" SASColumnLength="" SASFormat="" Desc=""/>
+      <SASLibrary Id="" Name="" Libref="" Engine=""/>
+      <Tree Id="" Name=""/>
+    </Templates>
+  </Options>
+</GetMetadataObjects>

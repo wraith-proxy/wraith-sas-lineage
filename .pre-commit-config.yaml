@@ -3,12 +3,15 @@ repos:
     rev: v6.0.0
     hooks:
     -   id: trailing-whitespace
+        exclude: docs/viewer/elk\.bundled\.js
     -   id: end-of-file-fixer
+        exclude: docs/viewer/elk\.bundled\.js
     -   id: check-yaml
         exclude: mkdocs.yml
     -   id: check-toml
     -   id: check-json
     -   id: check-added-large-files
+        exclude: docs/viewer/elk\.bundled\.js
     -   id: check-merge-conflict
     -   id: check-case-conflict
     -   id: debug-statements
@@ -27,7 +30,7 @@ repos:
     hooks:
     -   id: codespell
         args: [-L, 'FROMs,unparseable']
-        exclude: uv.lock|\.secrets\.baseline|\.sas$|docs/viewer/dagre
+        exclude: uv.lock|\.secrets\.baseline|\.sas$|docs/viewer/elk\.bundled\.js
 
 -   repo: https://github.com/astral-sh/uv-pre-commit
     rev: 0.11.26
@@ -39,7 +42,7 @@ repos:
     hooks:
     -   id: detect-secrets
         args: ['--baseline', '.secrets.baseline', '--plugin', '.detect-secrets/agent_secrets.py']
-        exclude: uv.lock
+        exclude: uv.lock|docs/viewer/elk\.bundled\.js
 
 -   repo: local
     hooks:

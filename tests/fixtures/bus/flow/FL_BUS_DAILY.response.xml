@@ -1,0 +1,681 @@
+<GetMetadataObjects>
+  <Reposid>A0000001.A5BUSCO1</Reposid>
+  <Type>JFJob</Type>
+  <Objects>
+    <JFJob Id="A5BUSCO1.C6000001" Name="FL_BUS_DAILY" PublicType="DeployedFlow" Desc="Bus warehouse daily load RAW to MART" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+      <JobActivities>
+        <TransformationActivity Id="A5BUSCO1.C7000001" Name="FL_BUS_DAILY">
+          <Steps>
+              <TransformationStep Id="A5BUSCO1.C8000001" Name="RAW_LOAD_VEHICLE_ACTIVITY">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000001" Name="RAW_LOAD_VEHICLE_ACTIVITY" PublicType="DeployedJob" Desc="Land Bus Vehicle Location vehicle_activity into RAW" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000001" Name="RAW_LOAD_VEHICLE_ACTIVITY.sas" FileName="RAW_LOAD_VEHICLE_ACTIVITY.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000001" Name="RAW_LOAD_VEHICLE_ACTIVITY"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000001" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000001" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC000002" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/RAW_LOAD_VEHICLE_ACTIVITY_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/RAW_LOAD_VEHICLE_ACTIVITY.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000002" Name="RAW_LOAD_ROUTES">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000002" Name="RAW_LOAD_ROUTES" PublicType="DeployedJob" Desc="Land Bus Timetable routes into RAW" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000002" Name="RAW_LOAD_ROUTES.sas" FileName="RAW_LOAD_ROUTES.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000002" Name="RAW_LOAD_ROUTES"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000002" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000003" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC000004" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/RAW_LOAD_ROUTES_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/RAW_LOAD_ROUTES.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000003" Name="RAW_LOAD_TRIPS">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000003" Name="RAW_LOAD_TRIPS" PublicType="DeployedJob" Desc="Land Bus Timetable trips into RAW" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000003" Name="RAW_LOAD_TRIPS.sas" FileName="RAW_LOAD_TRIPS.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000003" Name="RAW_LOAD_TRIPS"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000003" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000005" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC000006" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/RAW_LOAD_TRIPS_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/RAW_LOAD_TRIPS.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000004" Name="RAW_LOAD_STOP_TIMES">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000004" Name="RAW_LOAD_STOP_TIMES" PublicType="DeployedJob" Desc="Land Bus Timetable stop_times into RAW" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000004" Name="RAW_LOAD_STOP_TIMES.sas" FileName="RAW_LOAD_STOP_TIMES.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000004" Name="RAW_LOAD_STOP_TIMES"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000004" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000007" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC000008" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/RAW_LOAD_STOP_TIMES_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/RAW_LOAD_STOP_TIMES.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000005" Name="RAW_LOAD_CALENDAR">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000005" Name="RAW_LOAD_CALENDAR" PublicType="DeployedJob" Desc="Land Bus Timetable calendar into RAW" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000005" Name="RAW_LOAD_CALENDAR.sas" FileName="RAW_LOAD_CALENDAR.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000005" Name="RAW_LOAD_CALENDAR"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000005" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000009" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000A" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/RAW_LOAD_CALENDAR_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/RAW_LOAD_CALENDAR.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000006" Name="RAW_LOAD_STOPS">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000006" Name="RAW_LOAD_STOPS" PublicType="DeployedJob" Desc="Land the daily NaPTAN stops file" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000006" Name="RAW_LOAD_STOPS.sas" FileName="RAW_LOAD_STOPS.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000006" Name="RAW_LOAD_STOPS"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000006" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000B" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000C" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/RAW_LOAD_STOPS_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/RAW_LOAD_STOPS.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000007" Name="RAW_LOAD_OPERATORS">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000007" Name="RAW_LOAD_OPERATORS" PublicType="DeployedJob" Desc="Land the NOC operator list" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000007" Name="RAW_LOAD_OPERATORS.sas" FileName="RAW_LOAD_OPERATORS.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000007" Name="RAW_LOAD_OPERATORS"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000007" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000D" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000E" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/RAW_LOAD_OPERATORS_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/RAW_LOAD_OPERATORS.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000008" Name="STG_VEHICLE_PINGS">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000008" Name="STG_VEHICLE_PINGS" PublicType="DeployedJob" Desc="Split usable positions from those outside GB or stale" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000008" Name="STG_VEHICLE_PINGS.sas" FileName="STG_VEHICLE_PINGS.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000008" Name="STG_VEHICLE_PINGS"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000008" Name="Dependencies" Condition="done(RAW_LOAD_VEHICLE_ACTIVITY)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000F" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000001"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000G" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/STG_VEHICLE_PINGS_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/STG_VEHICLE_PINGS.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C8000009" Name="STG_STOPS">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C5000009" Name="STG_STOPS" PublicType="DeployedJob" Desc="Cleanse today's active NaPTAN stops" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA000009" Name="STG_STOPS.sas" FileName="STG_STOPS.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY000009" Name="STG_STOPS"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C9000009" Name="Dependencies" Condition="done(RAW_LOAD_STOPS)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000H" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000006"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000I" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/STG_STOPS_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/STG_STOPS.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000A" Name="STG_OPERATORS">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000A" Name="STG_OPERATORS" PublicType="DeployedJob" Desc="Cleanse bus operators" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000A" Name="STG_OPERATORS.sas" FileName="STG_OPERATORS.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000A" Name="STG_OPERATORS"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000A" Name="Dependencies" Condition="done(RAW_LOAD_OPERATORS)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000J" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000007"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000K" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/STG_OPERATORS_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/STG_OPERATORS.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000B" Name="STG_ROUTES">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000B" Name="STG_ROUTES" PublicType="DeployedJob" Desc="Bus routes with their line number" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000B" Name="STG_ROUTES.sas" FileName="STG_ROUTES.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000B" Name="STG_ROUTES"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000B" Name="Dependencies" Condition="done(RAW_LOAD_ROUTES)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000L" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000002"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000M" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/STG_ROUTES_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/STG_ROUTES.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000C" Name="STG_TRIPS">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000C" Name="STG_TRIPS" PublicType="DeployedJob" Desc="Today's trips with service days and line" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000C" Name="STG_TRIPS.sas" FileName="STG_TRIPS.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000C" Name="STG_TRIPS"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000C" Name="Dependencies" Condition="done(RAW_LOAD_CALENDAR) AND done(RAW_LOAD_TRIPS) AND done(STG_ROUTES)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000N" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000005"/>
+                      <Property Id="A5BUSCO1.CC00000O" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000003"/>
+                      <Property Id="A5BUSCO1.CC00000P" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000B"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000Q" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/STG_TRIPS_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/STG_TRIPS.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000D" Name="STG_STOP_TIMES">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000D" Name="STG_STOP_TIMES" PublicType="DeployedJob" Desc="Cleanse scheduled stop times" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000D" Name="STG_STOP_TIMES.sas" FileName="STG_STOP_TIMES.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000D" Name="STG_STOP_TIMES"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000D" Name="Dependencies" Condition="done(RAW_LOAD_STOP_TIMES)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000R" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000004"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000S" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/STG_STOP_TIMES_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/STG_STOP_TIMES.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000E" Name="ODS_OPERATOR">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000E" Name="ODS_OPERATOR" PublicType="DeployedJob" Desc="Upsert every NOC operator, all modes" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000E" Name="ODS_OPERATOR.sas" FileName="ODS_OPERATOR.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000E" Name="ODS_OPERATOR"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000E" Name="Dependencies" Condition="done(RAW_LOAD_OPERATORS)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000T" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000007"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000U" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/ODS_OPERATOR_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/ODS_OPERATOR.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000F" Name="ODS_STOP">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000F" Name="ODS_STOP" PublicType="DeployedJob" Desc="Stop history (type 2)" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000F" Name="ODS_STOP.sas" FileName="ODS_STOP.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000F" Name="ODS_STOP"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000F" Name="Dependencies" Condition="done(STG_STOPS)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000V" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000009"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000W" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/ODS_STOP_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/ODS_STOP.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000G" Name="ODS_LINE">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000G" Name="ODS_LINE" PublicType="DeployedJob" Desc="Line history with its operator (type 2)" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000G" Name="ODS_LINE.sas" FileName="ODS_LINE.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000G" Name="ODS_LINE"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000G" Name="Dependencies" Condition="done(STG_OPERATORS) AND done(STG_ROUTES)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00000X" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000A"/>
+                      <Property Id="A5BUSCO1.CC00000Y" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000B"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00000Z" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/ODS_LINE_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/ODS_LINE.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000H" Name="ODS_TRIP">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000H" Name="ODS_TRIP" PublicType="DeployedJob" Desc="Upsert scheduled trips with their first and last call" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000H" Name="ODS_TRIP.sas" FileName="ODS_TRIP.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000H" Name="ODS_TRIP"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000H" Name="Dependencies" Condition="done(STG_STOP_TIMES) AND done(STG_TRIPS)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000010" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000D"/>
+                      <Property Id="A5BUSCO1.CC000011" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000C"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC000012" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/ODS_TRIP_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/ODS_TRIP.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000I" Name="ODS_JOURNEY">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000I" Name="ODS_JOURNEY" PublicType="DeployedJob" Desc="Cut pings into observed journeys matched to trips" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000I" Name="ODS_JOURNEY.sas" FileName="ODS_JOURNEY.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000I" Name="ODS_JOURNEY"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000I" Name="Dependencies" Condition="done(ODS_TRIP) AND done(STG_VEHICLE_PINGS)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000013" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000H"/>
+                      <Property Id="A5BUSCO1.CC000014" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000008"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC000015" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/ODS_JOURNEY_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/ODS_JOURNEY.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000J" Name="MART_DIM_DATE">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000J" Name="MART_DIM_DATE" PublicType="DeployedJob" Desc="Calendar dimension with timetable day types" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000J" Name="MART_DIM_DATE.sas" FileName="MART_DIM_DATE.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000J" Name="MART_DIM_DATE"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000J" Name="Daily 02:00" Condition="time(02:00)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000016" Name="StartTime" DefaultValue="02:00"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC000017" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/MART_DIM_DATE_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/MART_DIM_DATE.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000K" Name="MART_DIM_OPERATOR">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000K" Name="MART_DIM_OPERATOR" PublicType="DeployedJob" Desc="Bus operator dimension" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000K" Name="MART_DIM_OPERATOR.sas" FileName="MART_DIM_OPERATOR.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000K" Name="MART_DIM_OPERATOR"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000K" Name="Dependencies" Condition="done(ODS_OPERATOR) AND done(RAW_LOAD_OPERATORS)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC000018" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000E"/>
+                      <Property Id="A5BUSCO1.CC000019" Name="PredecessorStep" DefaultValue="A5BUSCO1.C8000007"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00001A" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/MART_DIM_OPERATOR_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/MART_DIM_OPERATOR.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000L" Name="MART_DIM_LINE">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000L" Name="MART_DIM_LINE" PublicType="DeployedJob" Desc="Line dimension" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000L" Name="MART_DIM_LINE.sas" FileName="MART_DIM_LINE.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000L" Name="MART_DIM_LINE"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000L" Name="Dependencies" Condition="done(ODS_LINE) AND done(ODS_OPERATOR)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00001B" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000G"/>
+                      <Property Id="A5BUSCO1.CC00001C" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000E"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00001D" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/MART_DIM_LINE_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/MART_DIM_LINE.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000M" Name="MART_DIM_STOP">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000M" Name="MART_DIM_STOP" PublicType="DeployedJob" Desc="Stop dimension" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000M" Name="MART_DIM_STOP.sas" FileName="MART_DIM_STOP.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000M" Name="MART_DIM_STOP"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000M" Name="Dependencies" Condition="done(ODS_STOP)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00001E" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000F"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00001F" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/MART_DIM_STOP_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/MART_DIM_STOP.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000N" Name="MART_FACT_JOURNEY">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000N" Name="MART_FACT_JOURNEY" PublicType="DeployedJob" Desc="Observed journey fact, delay at the destination" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000N" Name="MART_FACT_JOURNEY.sas" FileName="MART_FACT_JOURNEY.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000N" Name="MART_FACT_JOURNEY"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000N" Name="Dependencies" Condition="done(MART_DIM_DATE) AND done(MART_DIM_LINE) AND done(MART_DIM_OPERATOR) AND done(MART_DIM_STOP) AND done(ODS_JOURNEY) AND done(ODS_TRIP)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00001G" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000J"/>
+                      <Property Id="A5BUSCO1.CC00001H" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000L"/>
+                      <Property Id="A5BUSCO1.CC00001I" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000K"/>
+                      <Property Id="A5BUSCO1.CC00001J" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000M"/>
+                      <Property Id="A5BUSCO1.CC00001K" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000I"/>
+                      <Property Id="A5BUSCO1.CC00001L" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000H"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00001M" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/MART_FACT_JOURNEY_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/MART_FACT_JOURNEY.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000O" Name="MART_LINE_PUNCTUALITY_DAILY">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000O" Name="MART_LINE_PUNCTUALITY_DAILY" PublicType="DeployedJob" Desc="Line punctuality at the destination by day" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000O" Name="MART_LINE_PUNCTUALITY_DAILY.sas" FileName="MART_LINE_PUNCTUALITY_DAILY.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000O" Name="MART_LINE_PUNCTUALITY_DAILY"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000O" Name="Dependencies" Condition="done(MART_DIM_DATE) AND done(MART_DIM_LINE) AND done(MART_FACT_JOURNEY)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00001N" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000J"/>
+                      <Property Id="A5BUSCO1.CC00001O" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000L"/>
+                      <Property Id="A5BUSCO1.CC00001P" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000N"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00001Q" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/MART_LINE_PUNCTUALITY_DAILY_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/MART_LINE_PUNCTUALITY_DAILY.sas"/>
+                </Properties>
+              </TransformationStep>
+              <TransformationStep Id="A5BUSCO1.C800000P" Name="MART_DIM_DAY_TYPE">
+                <Transformations>
+                  <JFJob Id="A5BUSCO1.C500000P" Name="MART_DIM_DAY_TYPE" PublicType="DeployedJob" Desc="Timetable day types, one row each" MetadataCreated="2026-12-11T14:00:00.000Z" MetadataUpdated="2026-12-11T14:00:00.000Z">
+                    <SourceCode>
+                      <File Id="A5BUSCO1.CA00000P" Name="MART_DIM_DAY_TYPE.sas" FileName="MART_DIM_DAY_TYPE.sas">
+                        <Directories>
+                          <Directory Id="A5BUSCO1.CB000001" Name="Bus Co Deployment" DirectoryName="/sas/bus/jobs"/>
+                        </Directories>
+                      </File>
+                    </SourceCode>
+                    <AssociatedJob>
+                      <Job Id="A5BUSCO1.BY00000P" Name="MART_DIM_DAY_TYPE"/>
+                    </AssociatedJob>
+                  </JFJob>
+                </Transformations>
+                <TriggeringEvents>
+                  <Event Id="A5BUSCO1.C900000P" Name="Dependencies" Condition="done(MART_DIM_DATE)">
+                    <Properties>
+                      <Property Id="A5BUSCO1.CC00001R" Name="PredecessorStep" DefaultValue="A5BUSCO1.C800000J"/>
+                    </Properties>
+                  </Event>
+                </TriggeringEvents>
+                <Properties>
+                  <Property Id="A5BUSCO1.CC00001S" Name="CmdLine" DefaultValue="/sas/config/Lev1/SASApp/BatchServer/sasbatch.sh -log /sas/bus/logs/MART_DIM_DAY_TYPE_#Y.#m.#d_#H.#M.#s.log -batch -noterminal -logparm &quot;rollover=session&quot; -sysin /sas/bus/jobs/MART_DIM_DAY_TYPE.sas"/>
+                </Properties>
+              </TransformationStep>
+          </Steps>
+        </TransformationActivity>
+      </JobActivities>
+    </JFJob>
+  </Objects>
+  <NS>SAS</NS>
+  <Flags>388</Flags>
+  <Options/>
+</GetMetadataObjects>

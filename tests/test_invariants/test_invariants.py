@@ -1,4 +1,4 @@
-"""Provenance invariants over every pizza build and the review scenarios."""
+"""Provenance invariants over every bus build and the review scenarios."""
 
 import json
 from pathlib import Path
@@ -15,8 +15,8 @@ from sas_lineage.openlineage.events import build_job_events
 from sas_lineage.parser.builder import ProvenanceBuilder
 from sas_lineage.parser.cli import main
 
-_PIZZA = Path(__file__).parents[1] / "fixtures" / "pizza"
-_RUN = next((_PIZZA / "metadata_run").iterdir())
+_BUS = Path(__file__).parents[1] / "fixtures" / "bus"
+_RUN = next((_BUS / "metadata_run").iterdir())
 _INVARIANTS = [
     "flag_ids_unique",
     "column_table_exists",
@@ -24,6 +24,7 @@ _INVARIANTS = [
     "table_has_libref_and_name",
     "edge_source_is_known_column",
     "event_has_stitched_tables",
+    "hop_has_statement_or_reason",
 ]
 
 
@@ -34,19 +35,19 @@ def _build(code_dir, log_dir=None, metadata_run=None) -> dict:
     return json.loads(builder.build().to_json())
 
 
-def _pizza_cli(tmp_path) -> dict:
+def _bus_cli(tmp_path) -> dict:
     out = tmp_path / "p.json"
     result = CliRunner().invoke(
         main,
         [
             "--code-dir",
-            str(_PIZZA / "jobs"),
+            str(_BUS / "jobs"),
             "--log-dir",
-            str(_PIZZA / "logs"),
+            str(_BUS / "logs"),
             "--metadata-run",
             str(_RUN),
             "--excel",
-            str(_PIZZA / "pizza_column_lineage.xlsx"),
+            str(_BUS / "bus_column_lineage.xlsx"),
             "--output",
             str(out),
             "--report",
@@ -74,32 +75,31 @@ def _violations(p: dict, invariant: str) -> list:
     return [v for v in found if v.invariant == invariant]
 
 
-def _pizza_cases():
+def _bus_cases():
     return {
-        "code-only": lambda tmp: _build(_PIZZA / "jobs"),
-        "code-and-logs": lambda tmp: _build(_PIZZA / "jobs", _PIZZA / "logs"),
+        "code-only": lambda tmp: _build(_BUS / "jobs"),
+        "code-and-logs": lambda tmp: _build(_BUS / "jobs", _BUS / "logs"),
         "metadata-only": lambda tmp: _build(None, None, _RUN),
-        "full-run": lambda tmp: _build(_PIZZA / "jobs", _PIZZA / "logs", _RUN),
-        "full-run-with-excel": _pizza_cli,
+        "full-run": lambda tmp: _build(_BUS / "jobs", _BUS / "logs", _RUN),
+        "full-run-with-excel": _bus_cli,
     }
 
 
-def _pizza_params():
-    return [
+@pytest.mark.parametrize(
+    ("case", "invariant"),
+    [
         pytest.param(case, invariant, id=f"{case}-{invariant}")
-        for case in _pizza_cases()
+        for case in _bus_cases()
         for invariant in _INVARIANTS
-    ]
-
-
-@pytest.mark.parametrize(("case", "invariant"), _pizza_params())
-def test_pizza_build_satisfies_invariant(case, invariant, tmp_path):
-    p = _pizza_cases()[case](tmp_path)
+    ],
+)
+def test_bus_build_satisfies_invariant(case, invariant, tmp_path):
+    p = _bus_cases()[case](tmp_path)
     assert _violations(p, invariant) == []
 
 
 _DATA_STEP = "data STG.B(keep=id);\n set RAW.A(keep=id);\nrun;\n"
-# name -> (programs, invariant, review finding that breaks it today or None)
+# name -> (programs, invariant)
 _SCENARIOS = {
     "sql-keywords-are-not-columns": (
         [
@@ -109,7 +109,6 @@ _SCENARIOS = {
             "quit;\n"
         ],
         "edge_source_is_known_column",
-        None,
     ),
     "retained-variable-is-not-a-source-column": (
         [
@@ -119,19 +118,16 @@ _SCENARIOS = {
             " retain total 0;\n total = sum(total, amt);\nrun;\n",
         ],
         "edge_source_is_known_column",
-        None,
     ),
     "unresolved-macro-output-is-not-a-table": (
         [
             'data &_OUTPUT;\n infile "/x/y.csv";\n input a b;\nrun;\n',
         ],
         "table_has_libref_and_name",
-        None,
     ),
     "unresolved-macro-source-is-not-a-table": (
         ["data STG.X(keep=id);\n set &IN;\nrun;\n"],
         "table_has_libref_and_name",
-        None,
     ),
     "hash-lookup-builds": (
         [
@@ -141,37 +137,22 @@ _SCENARIOS = {
             " end;\n set RAW.A(keep=id);\n rc=h.find();\nrun;\n"
         ],
         "column_table_exists",
-        None,
     ),
     "hand-written-jobs-reach-their-events": (
         [_DATA_STEP, "data MART.C(keep=id);\n set STG.B;\nrun;\n"],
         "event_has_stitched_tables",
-        None,
     ),
     "clean-data-step-has-sound-columns": (
         [_DATA_STEP],
         "edge_source_is_known_column",
-        None,
     ),
 }
 
 
 def _scenario_params():
     return [
-        pytest.param(
-            name,
-            programs,
-            invariant,
-            id=name,
-            marks=[
-                pytest.mark.xfail(
-                    strict=True, reason=f"review finding {finding}"
-                )
-            ]
-            if finding
-            else [],
-        )
-        for name, (programs, invariant, finding) in _SCENARIOS.items()
+        pytest.param(name, programs, invariant, id=name)
+        for name, (programs, invariant) in _SCENARIOS.items()
     ]
 
 
@@ -184,7 +165,7 @@ def test_review_scenario_satisfies_invariant(
 
 
 def _clean() -> dict:
-    return _build(_PIZZA / "jobs")
+    return _build(_BUS / "jobs")
 
 
 def _first(rows: list[dict], **where) -> dict:
@@ -222,6 +203,39 @@ def test_phantom_source_column_is_caught():
     source = _first(p["columns"], id=hop["source_column_id"])
     source["name"] = "NULL"
     assert _violations(p, "edge_source_is_known_column")
+
+
+@pytest.mark.parametrize(
+    ("statement_id", "reason"),
+    [
+        (None, None),
+        ("", None),
+        (None, ""),
+        ("stmt_000000000000", "no_code"),
+    ],
+)
+def test_a_hop_with_neither_both_or_an_empty_value_is_caught(
+    statement_id, reason
+):
+    p = _clean()
+    p["lineage_chain"][0].update(
+        statement_id=statement_id, no_statement_reason=reason
+    )
+    assert _violations(p, "hop_has_statement_or_reason")
+
+
+def test_every_bus_hop_has_exactly_one_of_statement_or_reason(tmp_path):
+    chain = _bus_cli(tmp_path)["lineage_chain"]
+    assert chain
+    for hop in chain:
+        assert [
+            bool(hop["statement_id"]),
+            bool(hop["no_statement_reason"]),
+        ] in (
+            [True, False],
+            [False, True],
+        ), hop["hop_id"]
+        assert "" not in (hop["statement_id"], hop["no_statement_reason"])
 
 
 def test_event_that_drops_a_stitched_table_is_caught():

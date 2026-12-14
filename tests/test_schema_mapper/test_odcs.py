@@ -127,8 +127,8 @@ def test_flags_route_by_exact_typed_ref(tmp_path: Path):
     flags = [
         _flag("column:col_aabbccddeeff", "macro_unresolved"),
         _flag("column:col_aabbccddeeff00", "multi_source"),
-        _flag("table:tbl_aabbccddeeff", "table_alias"),
-        _flag("table:tbl_aabbccddeeff00", "table_alias"),
+        _flag("table:tbl_aabbccddeeff", "libref_alias"),
+        _flag("table:tbl_aabbccddeeff00", "libref_alias"),
         _flag("job:col_aabbccddeeff", "job_name_mismatch"),
     ]
     out = generate_contract(_TABLE, _COLUMNS, _JOB, [], flags, tmp_path)

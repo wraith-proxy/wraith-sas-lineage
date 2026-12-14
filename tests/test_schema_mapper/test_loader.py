@@ -267,7 +267,7 @@ def test_failed_load_keeps_the_previous_database(tmp_path: Path):
     assert _count(db, "jobs") == 1
 
 
-def test_loader_persists_table_aliases_and_path_resolved(tmp_path: Path):
+def test_loader_persists_libref_aliases_and_path_resolved(tmp_path: Path):
     import sqlite3
 
     t = _MINIMAL_PROVENANCE["tables"][0]
@@ -278,7 +278,7 @@ def test_loader_persists_table_aliases_and_path_resolved(tmp_path: Path):
             t, id="tbl_112233445566", libref="ALT", path_resolved="/data/ods"
         ),
     ]
-    data["table_aliases"] = [
+    data["libref_aliases"] = [
         {
             "table_id_a": "tbl_aabbccddeeff",
             "table_id_b": "tbl_112233445566",
@@ -292,7 +292,7 @@ def test_loader_persists_table_aliases_and_path_resolved(tmp_path: Path):
     loader.load(p)
     loader.close()
     conn = sqlite3.connect(tmp_path / "t.db")
-    alias = conn.execute("SELECT * FROM table_aliases").fetchone()
+    alias = conn.execute("SELECT * FROM libref_aliases").fetchone()
     resolved = conn.execute(
         "SELECT path_resolved FROM tables WHERE id = 'tbl_aabbccddeeff'"
     ).fetchone()

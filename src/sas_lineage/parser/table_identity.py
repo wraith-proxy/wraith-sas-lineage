@@ -23,8 +23,8 @@ from sas_lineage.models import (
     Flag,
     FlagReason,
     Layer,
+    LibrefAlias,
     Table,
-    TableAlias,
 )
 
 _WORK = "WORK"
@@ -101,24 +101,24 @@ class MetaIdLedger:
         )
 
 
-def find_aliases(
+def find_libref_aliases(
     tables: Iterable[Table],
-) -> tuple[list[TableAlias], list[Flag]]:
+) -> tuple[list[LibrefAlias], list[Flag]]:
     """Same dataset name on one local path under different librefs."""
     groups: dict[tuple[str, str], list[str]] = {}
     for t in tables:
         if t.path_resolved and not t.is_remote and t.engine == "BASE":
             groups.setdefault((t.name, t.path_resolved), []).append(t.id)
-    aliases: list[TableAlias] = []
+    aliases: list[LibrefAlias] = []
     flags: list[Flag] = []
     for (_, path), ids in sorted(groups.items()):
         for a, b in combinations(sorted(ids), 2):
-            aliases.append(TableAlias(a, b, path))
+            aliases.append(LibrefAlias(a, b, path))
             for side, other in ((a, b), (b, a)):
                 flags.append(
                     Flag(
                         ref_id=table_ref(side),
-                        reason=FlagReason.TABLE_ALIAS,
+                        reason=FlagReason.LIBREF_ALIAS,
                         context=f"same path as {other}; not merged",
                         snippet="",
                     )
@@ -195,7 +195,7 @@ class TableMint:
     def _mint(self, libref: str, name: str) -> Table:
         lib = self._scope.lookup(libref, self._job_id) if self._scope else None
         if lib is None:
-            tid = table_id(libref, name)
+            tid = table_id(libref, name, self._job_id)
             if self._scope and libref.upper() != _WORK:
                 self._scope.unresolved.setdefault(tid, libref.upper())
             return Table(
@@ -209,7 +209,7 @@ class TableMint:
             )
         physical = lib.physical_libref
         return Table(
-            id=table_id(physical, name),
+            id=table_id(physical, name, self._job_id),
             name=name,
             libref=physical,
             engine=lib.engine,

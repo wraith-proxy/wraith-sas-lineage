@@ -56,13 +56,6 @@ DATA_INPUT = re.compile(r"\binput\s+([^;]+);", re.IGNORECASE)
 
 DATA_NULL = re.compile(r"\A\s*data\s+_null_\s*;", re.IGNORECASE)
 
-# DATA-step assignment statement: lhs = rhs  (group1 lhs, group2 rhs).
-# Anchored on statement start (^ or the preceding ;), so mid-expression "="
-# (comparisons in IF/WHERE) is not mistaken for an assignment.
-DATA_ASSIGN = re.compile(
-    r"(?:^|;)\s*([A-Za-z_]\w*)\s*=\s*([^;]+)", re.MULTILINE
-)
-
 # Bare identifier not immediately followed by "(" (i.e. not a function call).
 BARE_IDENT = re.compile(r"\b([A-Za-z_]\w*)\b(?!\s*\()")
 
@@ -127,8 +120,9 @@ PROC_APPEND = re.compile(
 # Trailing "AS alias" on a single SELECT-list item.
 SQL_ITEM_ALIAS = re.compile(r"\bas\s+(\w+)\s*$", re.IGNORECASE)
 
-# A qualified column reference alias.col within an expression.
-SQL_QUALIFIED_COL = re.compile(r"\b([A-Za-z]\w*)\.(\w+)\b")
+# A qualified column reference alias.col within an expression; a leading
+# libref (LIB.TBL.col) is skipped, the table name stands in for the alias.
+SQL_QUALIFIED_COL = re.compile(r"\b(?:[A-Za-z]\w*\.)?([A-Za-z]\w*)\.(\w+)\b")
 
 # ---------------------------------------------------------------------------
 # RSUBMIT / SIGNON / SIGNOFF
@@ -172,6 +166,8 @@ C_COMMENT_OPEN = re.compile(r"/\*")
 C_COMMENT_CLOSE = re.compile(r"\*/")
 MACRO_COMMENT = re.compile(r"\A\s*%\*[^;]*;", re.IGNORECASE)
 STMT_COMMENT = re.compile(r"\A\s*\*[^;]*;", re.IGNORECASE)
+# A line that ends a statement: a `;`, or a macro call, which needs none.
+STATEMENT_END = re.compile(r"(?:;|%\w+\s*(?:\((?:[^()]|\([^()]*\))*\))?)\s*$")
 
 # ---------------------------------------------------------------------------
 # Log anchors for macro resolution

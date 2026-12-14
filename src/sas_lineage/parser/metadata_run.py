@@ -39,15 +39,33 @@ class MetaJob:
 
 
 @dataclass
-class ExistingJob:
-    """What the copy of the existing output says about one job."""
+class JobTables:
+    """The (libref, name) tables one source says a job reads and writes."""
 
-    flow_names: list[str] = field(default_factory=list)
-    triggers: list[Trigger] = field(default_factory=list)
     inputs: set[tuple[str, str]] = field(default_factory=set)
     outputs: set[tuple[str, str]] = field(default_factory=set)
     input_librefs: dict[str, str] = field(default_factory=dict)
     output_librefs: dict[str, str] = field(default_factory=dict)
+
+    def add(self, direction: str, libref: str, name: str) -> bool:
+        """Union one row in; False when the direction is unknown."""
+        sides = {
+            "input": (self.inputs, self.input_librefs),
+            "output": (self.outputs, self.output_librefs),
+        }.get(direction)
+        if sides is None:
+            return False
+        sides[0].add((libref, name))
+        sides[1][name.upper()] = libref
+        return True
+
+
+@dataclass
+class ExistingJob(JobTables):
+    """What the copy of the existing output says about one job."""
+
+    flow_names: list[str] = field(default_factory=list)
+    triggers: list[Trigger] = field(default_factory=list)
 
 
 @dataclass
@@ -99,6 +117,16 @@ def _folder_path(job: ET.Element) -> str:
     return "/".join(t.get("Name", "") for t in trees)
 
 
+def join_flow(
+    job_flows: list[str], all_flows: list[str], flow_name: str
+) -> None:
+    """Put a job in a flow: each list keeps first-seen order, no repeats."""
+    if flow_name not in job_flows:
+        job_flows.append(flow_name)
+    if flow_name not in all_flows:
+        all_flows.append(flow_name)
+
+
 def _read_existing(run: MetadataRun, rows: list[dict[str, str]]) -> None:
     if rows:
         run.extracted_at = rows[0]["extracted_at"]
@@ -106,10 +134,7 @@ def _read_existing(run: MetadataRun, rows: list[dict[str, str]]) -> None:
     for r in rows:
         ident = job_id(r["job_name"])
         job = run.existing.setdefault(ident, ExistingJob())
-        if r["flow_name"] not in job.flow_names:
-            job.flow_names.append(r["flow_name"])
-        if r["flow_name"] not in run.flow_names:
-            run.flow_names.append(r["flow_name"])
+        join_flow(job.flow_names, run.flow_names, r["flow_name"])
         if r["trigger_text"]:
             if r["trigger_type"] not in _TRIGGER_TYPES:
                 raise MetadataRunError(
@@ -118,14 +143,8 @@ def _read_existing(run: MetadataRun, rows: list[dict[str, str]]) -> None:
             trigger = Trigger(r["trigger_type"], r["trigger_text"])
             if trigger not in job.triggers:
                 job.triggers.append(trigger)
-        sides = {
-            "input": (job.inputs, job.input_librefs),
-            "output": (job.outputs, job.output_librefs),
-        }.get(r["direction"])
-        if sides is None:
+        if not job.add(r["direction"], r["table_libref"], r["table_name"]):
             raise MetadataRunError(f"unknown direction {r['direction']!r}")
-        sides[0].add((r["table_libref"], r["table_name"]))
-        sides[1][r["table_name"].upper()] = r["table_libref"]
 
 
 def _stale_flags(run: MetadataRun) -> list[Flag]:
@@ -150,16 +169,16 @@ def _stale_flags(run: MetadataRun) -> list[Flag]:
     ]
 
 
-def _two_flow_flags(run: MetadataRun) -> list[Flag]:
+def two_flow_flags(flows_by_job: dict[str, list[str]]) -> list[Flag]:
     return [
         Flag(
             ref_id=job_ref(ident),
             reason=FlagReason.JOB_IN_TWO_FLOWS,
-            context=f"flows: {', '.join(job.flow_names)}",
+            context=f"flows: {', '.join(flows)}",
             snippet="",
         )
-        for ident, job in run.existing.items()
-        if len(job.flow_names) > 1
+        for ident, flows in flows_by_job.items()
+        if len(flows) > 1
     ]
 
 
@@ -178,7 +197,9 @@ def load_run(run_dir: Path) -> MetadataRun:
     run = MetadataRun(_check_run_ids(run_dir, responses, existing, requested))
     _read_existing(run, existing)
     run.flags.extend(_stale_flags(run))
-    run.flags.extend(_two_flow_flags(run))
+    run.flags.extend(
+        two_flow_flags({i: j.flow_names for i, j in run.existing.items()})
+    )
 
     stems = {r["job_meta_id"]: r["job_name"] for r in existing}
     returned: set[str] = set()

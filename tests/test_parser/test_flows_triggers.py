@@ -13,9 +13,9 @@ from sas_lineage.ids import job_id, table_id
 from sas_lineage.parser.cli import main
 
 _ROOT = Path(__file__).parents[2]
-_PIZZA = _ROOT / "tests" / "fixtures" / "pizza"
-_RUN = next((_PIZZA / "metadata_run").iterdir())
-_KEY = json.loads((_PIZZA / "expected_lineage.json").read_text())
+_BUS = _ROOT / "tests" / "fixtures" / "bus"
+_RUN = next((_BUS / "metadata_run").iterdir())
+_KEY = json.loads((_BUS / "expected_lineage.json").read_text())
 _SCHEMA = json.loads((_ROOT / "schema" / "provenance.schema.json").read_text())
 
 
@@ -27,7 +27,7 @@ def _parse(tmp_path: Path, run: Path = _RUN) -> dict:
             "--metadata-run",
             str(run),
             "--estate",
-            "pizza",
+            "bus",
             "--output",
             str(out),
             "--report",
@@ -57,7 +57,7 @@ def _flags(data: dict, reason: str) -> list[dict]:
     return [f for f in data["flags"] if f["reason"] == reason]
 
 
-def test_pizza_run_yields_the_keys_one_flow(tmp_path):
+def test_bus_run_yields_the_keys_one_flow(tmp_path):
     data = _parse(tmp_path)
     assert [f["name"] for f in data["flows"]] == [_KEY["flow"]["name"]]
     flow_id = data["flows"][0]["id"]
@@ -167,22 +167,24 @@ def test_copy_exactly_30_days_old_is_not_stale(tmp_path):
 
 def test_job_in_two_flows_is_flagged(tmp_path):
     def edit(rows):
-        first = next(r for r in rows if r["job_name"] == "STG_ORDERS")
+        first = next(r for r in rows if r["job_name"] == "STG_VEHICLE_PINGS")
         first["flow_name"] = "FL_OTHER"
 
     data = _parse(tmp_path, _edit_csv(tmp_path, edit))
     assert len(data["flows"]) == 2
     flags = _flags(data, "job_in_two_flows")
-    assert [f["ref_id"] for f in flags] == [f"job:{job_id('STG_ORDERS')}"]
+    assert [f["ref_id"] for f in flags] == [
+        f"job:{job_id('STG_VEHICLE_PINGS')}"
+    ]
     assert "FL_OTHER" in flags[0]["context"]
 
 
 def test_job_in_the_copy_but_not_requested_is_a_membership_mismatch(tmp_path):
     def edit(rows):
         for r in rows:
-            if r["job_name"] == "STG_ORDERS":
-                r["job_meta_id"] = "A5PIZZA1.BY0000ZZ"
+            if r["job_name"] == "STG_VEHICLE_PINGS":
+                r["job_meta_id"] = "A5BUSCO1.BY0000ZZ"
 
     data = _parse(tmp_path, _edit_csv(tmp_path, edit))
     refs = {f["ref_id"] for f in _flags(data, "membership_mismatch")}
-    assert refs == {f"job:{job_id('STG_ORDERS')}"}
+    assert refs == {f"job:{job_id('STG_VEHICLE_PINGS')}"}

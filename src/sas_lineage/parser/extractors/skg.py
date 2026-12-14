@@ -17,12 +17,11 @@ from sas_lineage.ids import hop_id as make_hop_id
 from sas_lineage.models import (
     Column,
     Evidence,
-    Flag,
     LineageChain,
     StepType,
-    Table,
 )
-from sas_lineage.parser.extractors._factory import new_column
+from sas_lineage.parser.extractor import ExtractResult
+from sas_lineage.parser.extractors._factory import new_column, whole_block
 from sas_lineage.parser.log_resolver import LogResolver
 
 _SKG_DATA = re.compile(
@@ -52,10 +51,10 @@ class SurrogateKeyExtractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         found = keyed_pass(code_block, resolver)
         if found is None:
-            return [], [], [], []
+            return ExtractResult()
         out, keyed = found
         source, keys = resolver.keyed(keyed)
         out_table = resolver.mint.table(*out)
@@ -83,4 +82,6 @@ class SurrogateKeyExtractor:
                     evidence=Evidence.PARSED_SQL,
                 )
             )
-        return tables, columns, lineage, []
+        return whole_block(
+            code_block, tables, columns, lineage, [], [out_table]
+        )

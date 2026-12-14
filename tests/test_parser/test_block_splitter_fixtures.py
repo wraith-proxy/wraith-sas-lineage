@@ -12,6 +12,11 @@ import pytest
 
 from sas_lineage.parser.builder import _split_into_blocks
 
+
+def _pairs(code: str) -> list[tuple[str, str]]:
+    return [(b.name, b.text) for b in _split_into_blocks(code)]
+
+
 _DEFECTS = Path(__file__).parent / "fixtures" / "defects"
 _DI = Path(__file__).parent / "fixtures" / "di"
 
@@ -32,22 +37,18 @@ _EXPECTED = {
 
 @pytest.mark.parametrize("name", sorted(_EXPECTED))
 def test_defect_fixture_block_structure(name: str):
-    blocks = _split_into_blocks((_DEFECTS / name).read_text())
+    blocks = _pairs((_DEFECTS / name).read_text())
     assert [n for n, _ in blocks] == _EXPECTED[name]
 
 
 def test_quoted_run_does_not_terminate_block():
-    blocks = dict(
-        _split_into_blocks((_DEFECTS / "d02_quoted_semicolon.sas").read_text())
-    )
+    blocks = dict(_pairs((_DEFECTS / "d02_quoted_semicolon.sas").read_text()))
     assert "run; is not a terminator" in blocks["data_0"]
 
 
 def test_datalines_keywords_do_not_start_blocks():
     blocks = dict(
-        _split_into_blocks(
-            (_DEFECTS / "d06_datalines_keywords.sas").read_text()
-        )
+        _pairs((_DEFECTS / "d06_datalines_keywords.sas").read_text())
     )
     assert "work.bogus" in blocks["data_1"]
     assert not any(n.startswith("FREQ") for n in blocks)
@@ -60,7 +61,7 @@ def test_di_job_splits_but_headers_are_stripped():
     extractor lands, it must hook before comment stripping.
     """
     text = (_DI / "di_generated_job.sas").read_text()
-    blocks = _split_into_blocks(text)
+    blocks = _pairs(text)
     names = [n for n, _ in blocks]
     assert "SQL_4" in names
     joined = "".join(b for _, b in blocks)
@@ -70,7 +71,5 @@ def test_di_job_splits_but_headers_are_stripped():
 
 
 def test_di_multi_input_fixture_splits():
-    blocks = _split_into_blocks(
-        (_DI / "di_multi_input_ambiguity.sas").read_text()
-    )
+    blocks = _pairs((_DI / "di_multi_input_ambiguity.sas").read_text())
     assert [n for n, _ in blocks] == ["globals_0", "SQL_1", "globals_2"]

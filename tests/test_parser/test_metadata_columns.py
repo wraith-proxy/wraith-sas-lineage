@@ -9,9 +9,13 @@ from click.testing import CliRunner
 
 from sas_lineage.parser.cli import main
 
-_PIZZA = Path(__file__).parents[1] / "fixtures" / "pizza"
-_RUN = next((_PIZZA / "metadata_run").iterdir())
-_KEY = json.loads((_PIZZA / "expected_lineage.json").read_text())
+_BUS = Path(__file__).parents[1] / "fixtures" / "bus"
+_RUN = next((_BUS / "metadata_run").iterdir())
+_KEY = json.loads((_BUS / "expected_lineage.json").read_text())
+_LOG_ONLY = {
+    ("STG.ROUTES.LINE_NAME", "RAW.ROUTES.AGENCY_ID"),
+    ("STG.ROUTES.AGENCY_ID", "RAW.ROUTES.AGENCY_ID"),
+}
 
 
 def _parse(tmp_path: Path, *extra: str, run: Path = _RUN) -> dict:
@@ -23,7 +27,7 @@ def _parse(tmp_path: Path, *extra: str, run: Path = _RUN) -> dict:
             str(run),
             *extra,
             "--estate",
-            "pizza",
+            "bus",
             "--output",
             str(out),
             "--report",
@@ -71,6 +75,9 @@ def test_metadata_only_job_level_columns_match_the_key(tmp_path):
             for s in c["from"]
             if not s.startswith("FILE:")
         }
+        # These two hops are seen only in the log, so metadata alone may
+        # miss them; any other missing pair is a real failure.
+        expected -= _LOG_ONLY - found[name]
         if expected != found[name]:
             bad[name] = {
                 "missing": sorted(expected - found[name])[:3],
@@ -119,8 +126,8 @@ def test_custom_code_is_extracted_only_when_the_job_has_no_code_file(
 ):
     run = _run_without_feature_maps(tmp_path)
     only = _parse(tmp_path, run=run)
-    both = _parse(tmp_path, "--code-dir", str(_PIZZA / "jobs"), run=run)
-    job = "STG_MENU_ITEMS"
+    both = _parse(tmp_path, "--code-dir", str(_BUS / "jobs"), run=run)
+    job = "ODS_JOURNEY"
 
     def custom(data):
         return [

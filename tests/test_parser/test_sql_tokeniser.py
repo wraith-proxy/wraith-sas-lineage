@@ -8,6 +8,8 @@ Covers:
   extract_sql_tables — TableRef tuples for all Batch-B F2/F3/F5/F6 cases
 """
 
+import pytest
+
 from sas_lineage.parser.sql_tokeniser import (
     extract_sql_tables,
     scan_tokens,
@@ -451,3 +453,105 @@ class TestParsesliceThreePartIdent:
 
         result = _parse_slice("MYTBL")
         assert result == (None, "MYTBL", None)
+
+
+@pytest.mark.parametrize(
+    ("sql", "want"),
+    [
+        ("from (SRC.A) as x where 1=1", [("SRC", "A", None)]),
+        (
+            "from (SRC.A inner join SRC.B on 1=1) where 1=1",
+            [("SRC", "A", None), ("SRC", "B", None)],
+        ),
+        (
+            "from (SELECTS.A as j inner join SRC.B as k on 1=1)",
+            [("SELECTS", "A", "j"), ("SRC", "B", "k")],
+        ),
+        (
+            "from (SRC.A j, SRC.B k) where 1=1",
+            [("SRC", "A", "j"), ("SRC", "B", "k")],
+        ),
+        (
+            "from ((SRC.A as j inner join SRC.B as k on 1=1)"
+            " inner join SRC.C as m on 1=1)",
+            [("SRC", "A", "j"), ("SRC", "B", "k"), ("SRC", "C", "m")],
+        ),
+        (
+            "from (SRC.A as j inner join (select 1 from SRC.D as d) as s"
+            " on 1=1)",
+            [("SRC", "A", "j"), ("SRC", "D", "d")],
+        ),
+    ],
+)
+def test_a_parenthesised_group_is_parsed_as_its_own_table_list(sql, want):
+    from sas_lineage.parser.sql_tokeniser import extract_sql_tables
+
+    assert sorted(extract_sql_tables(sql)) == sorted(want)
+
+
+@pytest.mark.parametrize(
+    ("sql", "want"),
+    [
+        (
+            "from (A a inner join B b on a.x = ')' inner join C c"
+            " on c.k = a.k) where 1=1",
+            [(None, "A", "a"), (None, "B", "b"), (None, "C", "c")],
+        ),
+        (
+            "/* step (1 of 3 */ select * from LIB.A a inner join LIB.B b"
+            " on a.k = b.k",
+            [("LIB", "A", "a"), ("LIB", "B", "b")],
+        ),
+        (
+            "select 1 from SRC.A a where a.x in (/* why */ select x"
+            " from SRC.B b)",
+            [("SRC", "A", "a"), ("SRC", "B", "b")],
+        ),
+    ],
+)
+def test_group_parens_follow_tokens_and_comments_are_ignored(sql, want):
+    assert sorted(extract_sql_tables(sql)) == sorted(want)
+
+
+def test_a_comment_between_paren_and_select_still_opens_a_subquery():
+    from sas_lineage.parser.sql_tokeniser import extract_scoped_tables
+
+    refs = dict(
+        (ref[1], outer)
+        for ref, outer in extract_scoped_tables(
+            "select 1 from SRC.A a where a.x in (/* why */ select x"
+            " from SRC.B b)"
+        )
+    )
+    assert refs == {"A": True, "B": False}
+
+
+@pytest.mark.parametrize(
+    ("sql", "want"),
+    [
+        (
+            " *, catx(';', a.x, a.y) as k from SRC.A a",
+            [("SRC", "A", "a")],
+        ),
+        (
+            "from SRC.A a where a.path like '/*%' union select * from SRC.B b",
+            [("SRC", "A", "a"), ("SRC", "B", "b")],
+        ),
+    ],
+)
+def test_the_scanner_reads_what_a_text_pre_pass_would_blank(sql, want):
+    assert sorted(extract_sql_tables(sql)) == sorted(want)
+
+
+def test_inline_views_finds_only_from_list_views():
+    from sas_lineage.parser.sql_tokeniser import inline_views
+
+    text = (
+        "from (select a from X) v, (select b from Y) as w "
+        "where k in (select c from Z)"
+    )
+    found = inline_views(text)
+    assert [(text[s:e], a) for s, e, a in found] == [
+        ("select a from X", "v"),
+        ("select b from Y", "w"),
+    ]

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.thomaspeoples.com/gitea-repos/wraith-sas-lineage/schemas/wraith_statements.json",
+  "title": "wraith_statements",
+  "description": "OpenLineage custom job facet: the Statements a SAS job's column lineage came from, each stored once. Column-lineage transformations point at one by statementId (the terminal hop) and, per hop in order, by hopStatements, whose entries also carry the hop's step and logic. A hop with no Statement says why instead: its hopStatements entry (and, for the terminal hop, the transformation) carries noStatementReason, one of log_origin, macro_unresolved, no_code.",
+  "type": "object",
+  "required": ["_producer", "_schemaURL", "statements"],
+  "additionalProperties": false,
+  "properties": {
+    "_producer": {"type": "string", "format": "uri"},
+    "_schemaURL": {"type": "string", "format": "uri"},
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "location", "query_aliases"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "description": "Content-hashed from the job and the text; stable across runs."},
+          "text": {"type": "string", "description": "The whole DATA step or SQL statement, verbatim as written, comments kept and macro references unexpanded."},
+          "location": {
+            "type": "object",
+            "required": ["kind", "start_line", "end_line"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"enum": ["file", "metadata"]},
+              "path": {"type": "string", "description": "kind file: the job's .sas file, relative to the code directory."},
+              "metadata_object_id": {"type": "string", "description": "kind metadata: the object holding the stored code; the lines count within that text."},
+              "start_line": {"type": "integer", "minimum": 1},
+              "end_line": {"type": "integer", "minimum": 1}
+            },
+            "oneOf": [
+              {"properties": {"kind": {"const": "file"}}, "required": ["path"], "not": {"required": ["metadata_object_id"]}},
+              {"properties": {"kind": {"const": "metadata"}}, "required": ["metadata_object_id"], "not": {"required": ["path"]}}
+            ]
+          },
+          "query_aliases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["alias", "table_id", "table", "resolves_to"],
+              "additionalProperties": false,
+              "properties": {
+                "alias": {"type": "string", "description": "As written in the Statement; meaningless outside it."},
+                "table_id": {"type": "string"},
+                "table": {"type": "string", "description": "The table the alias names, as LIBREF.NAME."},
+                "resolves_to": {"type": "array", "items": {"type": "string"}, "description": "Real tables behind a temporary one, as LIBREF.NAME."}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

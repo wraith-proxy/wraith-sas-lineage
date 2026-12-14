@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 from sas_lineage.parser.cli import main
 
 _ROOT = Path(__file__).parents[1]
-_PIZZA = _ROOT / "tests" / "fixtures" / "pizza"
+_BUS = _ROOT / "tests" / "fixtures" / "bus"
 _SCHEMA = json.loads((_ROOT / "schema" / "provenance.schema.json").read_text())
 
 
@@ -18,11 +18,11 @@ def _parse(out: Path) -> dict:
         main,
         [
             "--code-dir",
-            str(_PIZZA / "jobs"),
+            str(_BUS / "jobs"),
             "--log-dir",
-            str(_PIZZA / "logs"),
+            str(_BUS / "logs"),
             "--estate",
-            "pizza",
+            "bus",
             "--output",
             str(out / "p.json"),
             "--report",
@@ -33,7 +33,7 @@ def _parse(out: Path) -> dict:
     return json.loads((out / "p.json").read_text())
 
 
-def test_pizza_provenance_validates_against_schema(tmp_path: Path):
+def test_bus_provenance_validates_against_schema(tmp_path: Path):
     data = _parse(tmp_path)
     errors = [
         f"{'/'.join(map(str, e.absolute_path))}: {e.message}"
@@ -46,3 +46,34 @@ def test_schema_rejects_an_unknown_enum_value(tmp_path: Path):
     data = _parse(tmp_path)
     data["tables"][0]["layer"] = "BRONZE"
     assert not Draft202012Validator(_SCHEMA).is_valid(data)
+
+
+def _valid(data: dict) -> bool:
+    return Draft202012Validator(_SCHEMA).is_valid(data)
+
+
+def test_statements_and_the_hop_link_are_required(tmp_path: Path):
+    data = _parse(tmp_path)
+    without_list = {k: v for k, v in data.items() if k != "statements"}
+    assert not _valid(without_list)
+    data["lineage_chain"][0].pop("statement_id")
+    assert not _valid(data)
+
+
+def test_every_linked_statement_is_in_the_statements_table(tmp_path: Path):
+    data = _parse(tmp_path)
+    known = {s["id"] for s in data["statements"]}
+    linked = {r["statement_id"] for r in data["lineage_chain"]} - {None}
+    assert linked and linked <= known
+
+
+def test_schema_rejects_a_statement_without_its_line_span(tmp_path: Path):
+    data = _parse(tmp_path)
+    del data["statements"][0]["location"]["end_line"]
+    assert not _valid(data)
+
+
+def test_schema_rejects_a_location_naming_no_place(tmp_path: Path):
+    data = _parse(tmp_path)
+    del data["statements"][0]["location"]["path"]
+    assert not _valid(data)

@@ -60,6 +60,7 @@ def check_provenance(p: dict) -> list[Violation]:
         *_edges_have_columns(p["lineage_chain"], columns),
         *_tables_are_named(p["tables"]),
         *_sources_are_known(p["lineage_chain"], columns, tables),
+        *_hops_explain_a_missing_statement(p["lineage_chain"]),
     ]
 
 
@@ -239,3 +240,19 @@ def _sources_are_known(
                 )
             )
     return found
+
+
+def _hops_explain_a_missing_statement(chain: list[dict]) -> list[Violation]:
+    """Each hop has a Statement or a reason for none: exactly one, never
+    an empty string."""
+    return [
+        Violation(
+            "hop_has_statement_or_reason",
+            edge_ref(hop["hop_id"] or hop["id"]),
+            f"statement_id {hop['statement_id']!r} with "
+            f"no_statement_reason {hop['no_statement_reason']!r}",
+        )
+        for hop in chain
+        if bool(hop["statement_id"]) == bool(hop["no_statement_reason"])
+        or "" in (hop["statement_id"], hop["no_statement_reason"])
+    ]

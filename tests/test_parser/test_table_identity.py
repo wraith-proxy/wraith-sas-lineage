@@ -173,3 +173,23 @@ def test_code_definition_beats_metadata_library(tmp_path):
         scope=scope,
     )
     assert any(t.id == table_id("TEST.SALESODS", "CUST") for t in p.tables)
+
+
+def test_work_table_is_one_table_per_job(tmp_path):
+    p = _build(
+        tmp_path,
+        {
+            "A": "data WORK.X; set RLIB.CUST; run;\n",
+            "B": "data WORK.X; set RLIB.OTHER; run;\n",
+        },
+    )
+    work = [t for t in p.tables if t.name.upper() == "X"]
+    assert len(work) == 2
+    assert len({t.id for t in work}) == 2
+
+
+def test_work_table_id_is_stable_and_other_ids_unchanged(tmp_path):
+    jobs = {"A": "data WORK.X; set RLIB.CUST; run;\n"}
+    first = {t.id for t in _build(tmp_path, jobs).tables}
+    assert table_id("RLIB", "CUST") in first
+    assert table_id("WORK", "X") not in first

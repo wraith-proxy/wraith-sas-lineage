@@ -96,6 +96,8 @@ Full JSON Schema at `schema/provenance.schema.json` (draft/2020-12).
 - `hand_written_code`: DATA step with no SET/MERGE, implying bespoke logic with no clear upstream
 - `remote_execution`: block executes on a remote server via RSUBMIT, so tracing is incomplete
 - `step_count_mismatch`: log shows a different number of step completions than code contains blocks
+- `duplicate_job_stem`: two code files give one job id (same file stem); the last in sorted path order is parsed
+- `inventory_row_skipped`: a flow inventory row was not used as a table; the context names the row and why (no libref, not a SAS name, unknown usage)
 - `multi_source`: (a) unqualified column in a multi-table join (source ambiguous), or (b) DATA step MERGEs >1 source (per-column upstream unresolved), or (c) PROC SQL statement with an unresolved macro source alongside real sources (attribution partial)
 
 ### `reconciliation`
@@ -104,11 +106,17 @@ Populated by `reconcile()` if an Excel mapping file is supplied.
 
 | Field | Type | Description |
 |---|---|---|
-| `excel_supplied` | bool | Whether an Excel file was provided |
-| `matches` | integer | Pairs present in both parser output and Excel |
-| `mismatches` | string[] | Pairs whose source matches but target differs |
-| `parser_only` | string[] | Pairs found by parser but not in Excel |
-| `excel_only` | string[] | Pairs in Excel but not found by parser |
+| `excel_supplied` | bool | Whether any workbook was read |
+| `matches` | integer | Column pairs present in both parser output and a workbook, summed over workbooks |
+| `mismatches` | object[] | One per (job, target) both sides know but disagree on: `job`, `target`, `parser` sources, and `workbooks` (each `workbook`, `sheet`, `kind`, `sources`) |
+| `parser_only` | object[] | One per (job, target) the parser builds that a covering workbook has no row for: `job`, `target`, `parser`, `workbooks` (`workbook`, `sheet`) |
+| `excel_only` | object[] | One per (job, target) a workbook lists that the parser did not build: `job`, `target`, `workbooks` (`workbook`, `sheet`, `sources`) |
+| `workbooks` | object[] | Each reconciled workbook: `workbook`, `sheet` (the first sheet with source, target and job headers), `sheets` (every such sheet), `jobs`, `unknown_jobs`, `matches` |
+| `unmatched_workbooks` | object[] | Workbooks left out: `reason` is `no_matching_sheet`, `no_known_job` or `unreadable` |
+| `workbook_conflicts` | object[] | (job, target) pairs two workbooks give different sources: `job`, `target`, `workbooks` (`workbook`, `sheet`, `sources`) |
+| `inventory_tables` | object | Only with `--flow-inventory`: `matches`, `inventory_only` and `parser_only` job tables (WORK and FILE left out on both sides) |
+
+A workbook belongs to the jobs named in its job column that the parser or the flow inventory knows, not to its file name. No workbook outranks another.
 
 ---
 

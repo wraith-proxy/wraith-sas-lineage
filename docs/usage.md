@@ -37,7 +37,8 @@ sas-parse \
 | `--estate` | `sas-estate` | Estate identifier embedded in `provenance.json` meta |
 | `--output` | `provenance.json` | Output path for the provenance artefact |
 | `--report` | `parse_report.json` | Summary: job/table/flag counts by reason |
-| `--excel` | _(none)_ | Optional manual mapping `.xlsx` (source, target, job) to reconcile against parser output |
+| `--flow-inventory` | _(none)_ | Flow inventory `.xlsx` or `.csv` (FlowName, JobName, TableName, Usage). Fills each job's flows, gives jobs with no code their `LIB.TABLE` inputs and outputs, checks them against parsed tables, and adds a `flow_inventory` section to the report. A `.sas7bdat` is refused: export it first |
+| `--excel` | _(none)_ | Manual mapping `.xlsx` (source, target, job), or a folder of them; repeat the option for more. Each is reconciled against parser output on its own |
 
 Logs must be verbose (`OPTIONS MLOGIC SYMBOLGEN;` at the top of each job or via scheduler job options). Without logs, macro variable references remain unresolved and surface as `macro_unresolved` flags.
 

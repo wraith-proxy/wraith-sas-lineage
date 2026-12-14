@@ -9,6 +9,7 @@ PRODUCER = "https://git.thomaspeoples.com/thomaspeoples/wraith-sas-lineage"
 _SITE = "https://www.thomaspeoples.com/gitea-repos/wraith-sas-lineage/"
 JOB_SCHEMA_URL = _SITE + "schemas/wraith_job.json"
 DATASET_SCHEMA_URL = _SITE + "schemas/wraith_dataset.json"
+STATEMENTS_SCHEMA_URL = _SITE + "schemas/wraith_statements.json"
 
 
 class FlagRouter:
@@ -63,6 +64,7 @@ def job_facet(provenance: dict, job: dict, router: FlagRouter) -> dict:
         "estate": meta["estate"],
         "kind": "extraction",
         "triggers": job.get("triggers", []),
+        "flow_names": job.get("flow_names", []),
         "flags": router.by_job.get(job["id"], []),
     }
     optional = {
@@ -71,6 +73,44 @@ def job_facet(provenance: dict, job: dict, router: FlagRouter) -> dict:
         "meta_id": job.get("meta_id"),
     }
     return facet | {k: v for k, v in optional.items() if v}
+
+
+def statements_facet(provenance: dict, job: dict) -> dict | None:
+    """The job's Statements, each stored once; None when it has none.
+
+    Transformations point at them by `statementId`, so the long text stays
+    out of the column lineage. Each Query alias also names its table as
+    SAS does, since a table id means nothing outside the provenance.
+    """
+    name = {
+        t["id"]: f"{t['libref']}.{t['name']}" for t in provenance["tables"]
+    }
+    mine = [
+        {k: v for k, v in s.items() if k != "job_id"}
+        | {
+            "query_aliases": [
+                a
+                | {
+                    "table": name[a["table_id"]],
+                    "resolves_to": [name[t] for t in a["resolves_to"]],
+                }
+                for a in s["query_aliases"]
+            ]
+        }
+        for s in provenance["statements"]
+        if s["job_id"] == job["id"]
+    ]
+    if not mine:
+        return None
+    return {
+        "_producer": PRODUCER,
+        "_schemaURL": STATEMENTS_SCHEMA_URL,
+        "statements": mine,
+    }
+
+
+def _known_type(data_type: str | None) -> str | None:
+    return None if data_type == "UNKNOWN" else data_type
 
 
 class DatasetFacets:
@@ -96,11 +136,16 @@ class DatasetFacets:
         for col in self._cols.get(table_id, []):
             evidence = sorted(self._evidence.get(col["id"], ()))
             flag_ids = self._router.by_column.get(col["id"], [])
-            if written or evidence or flag_ids:
+            known = {
+                "ordinal": col.get("ordinal"),
+                "type": _known_type(col.get("data_type")),
+            }
+            known = {k: v for k, v in known.items() if v is not None}
+            if written or evidence or flag_ids or known:
                 fields[col["name"]] = {
                     "evidence": evidence,
                     "flag_ids": flag_ids,
-                }
+                } | known
         table_flags = self._router.by_table.get(table_id, [])
         used = list(
             dict.fromkeys(

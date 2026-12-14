@@ -47,3 +47,24 @@ A DI macro variable the generated code reassigns at each step boundary
 (SYSLAST, `_INPUT`, `_OUTPUT`). Its value at a step is the code's, not
 the log's flat value.
 _Avoid_: step variable, reassigned macro
+
+**Query alias**:
+A short name a single statement gives a table it reads, such as `j` for
+a journey table; it means nothing outside that statement.
+_Avoid_: alias, table alias (ambiguous with Libref alias)
+
+**Libref alias**:
+Two librefs that reach the same physical dataset on one path, so one
+table appears under two names.
+_Avoid_: alias, table alias (ambiguous with Query alias)
+
+**Statement**:
+The complete step of code that produced a column hop: one SQL statement
+or one DATA step, verbatim as written, macro references unexpanded.
+_Avoid_: snippet, transformation logic (that is only the expression)
+
+**Provenance**:
+For every column hop, its Statement, its Query aliases resolved to the
+tables they name (temporary tables followed back to real ones) and,
+where known, where the Statement sits in the source.
+_Avoid_: lineage (that is only which column feeds which)

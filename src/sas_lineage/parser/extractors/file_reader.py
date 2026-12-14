@@ -17,10 +17,14 @@ from sas_lineage.models import (
     Flag,
     LineageChain,
     StepType,
-    Table,
 )
 from sas_lineage.parser import patterns
-from sas_lineage.parser.extractors._factory import flag_macro, new_column
+from sas_lineage.parser.extractor import ExtractResult
+from sas_lineage.parser.extractors._factory import (
+    flag_macro,
+    new_column,
+    whole_block,
+)
 from sas_lineage.parser.extractors.data_step import _parse_data_target
 from sas_lineage.parser.log_resolver import LogResolver
 
@@ -40,17 +44,17 @@ class FileReaderExtractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         infile = patterns.DATA_INFILE.search(code_block)
         flags: list[Flag] = []
         lib, name = _parse_data_target(code_block, resolver, flags, step)
         if infile is None or not name or "&" in name:
-            return [], [], [], flags
+            return ExtractResult(flags=flags)
         out = resolver.mint.table((lib or "WORK").upper(), name.upper())
         path, resolved = resolver.resolve(infile.group(1))
         if not resolved:
             flag_macro(infile.group(1), resolver, step_ref(step), flags)
-            return [out], [], [], flags
+            return ExtractResult([out], [], [], flags, outputs=[out])
 
         source = resolver.mint.file(path)
         columns: list[Column] = []
@@ -76,4 +80,6 @@ class FileReaderExtractor:
         resolver.note_columns(
             (out.libref, out.name), [c.name for c in columns[::2]]
         )
-        return [out, source], columns, lineage, flags
+        return whole_block(
+            code_block, [out, source], columns, lineage, flags, [out]
+        )

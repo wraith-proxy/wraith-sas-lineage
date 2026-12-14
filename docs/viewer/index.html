@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-md-color-scheme="default">
+<head>
+<meta charset="utf-8">
+<title>Lineage viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../stylesheets/lineage-viewer.css">
+</head>
+<body class="lin-page">
+<div id="lin-app" class="lin-app">
+  <header class="lin-top">
+    <h1>Lineage viewer</h1>
+    <nav class="lin-nav"><a href="../">Docs</a> <a href="/">Site home</a></nav>
+    <div class="lin-seg" id="lin-dir" role="radiogroup" aria-label="Direction">
+      <label><input type="radio" name="lin-dir" value="up">Upstream</label>
+      <label><input type="radio" name="lin-dir" value="both">Both</label>
+      <label><input type="radio" name="lin-dir" value="down">Downstream</label>
+    </div>
+    <div class="lin-search" id="lin-search">
+      <span id="lin-tokens" class="lin-tokens"></span>
+      <input id="lin-q" role="combobox" aria-expanded="false" aria-controls="lin-sugg"
+             aria-autocomplete="list" aria-label="Search lineage" autocomplete="off"
+             placeholder="flow, job, table or column">
+      <div id="lin-sugg" class="lin-sugg" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+    <div class="lin-tools">
+      <label>Depth
+        <select id="lin-depth">
+          <option>1</option><option>2</option><option>3</option>
+          <option>4</option><option>5</option><option value="all">All</option>
+        </select>
+      </label>
+      <button id="lin-fit" type="button">Fit</button>
+      <button id="lin-zout" type="button" aria-label="Zoom out">&minus;</button>
+      <button id="lin-zin" type="button" aria-label="Zoom in">+</button>
+      <button id="lin-pin" type="button" aria-pressed="false">Pin path</button>
+      <button id="lin-table-btn" class="lin-only-fs" type="button" aria-pressed="false">Table</button>
+      <button id="lin-fs" type="button" aria-pressed="false" aria-label="Full screen">
+        <svg class="lin-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg>
+        <span>Full screen</span>
+      </button>
+    </div>
+  </header>
+  <p id="lin-status" class="lin-status" role="status" aria-live="polite"></p>
+  <div class="lin-main">
+    <div id="lin-stage" class="lin-stage">
+      <svg id="lin-svg" class="lin-svg" role="group"
+           aria-label="Lineage graph. The table view lists the same links."><g id="lin-vp"></g></svg>
+      <div id="lin-empty" class="lin-empty" hidden></div>
+      <div id="lin-minimap" class="lin-minimap" hidden>
+        <svg id="lin-mm" aria-label="Minimap" role="img"></svg>
+        <button id="lin-mm-x" type="button" aria-label="Dismiss minimap">&times;</button>
+      </div>
+    </div>
+    <aside id="lin-drawer" class="lin-drawer" aria-label="Details" hidden></aside>
+  </div>
+  <section id="lin-tablev" class="lin-tablev" aria-label="Table view">
+    <h2>Table view</h2>
+    <p><button id="lin-csv" type="button">Download CSV</button></p>
+    <div class="lin-scroll"><table id="lin-table"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+<script src="elk.bundled.js"></script>
+<script src="viewer-core.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

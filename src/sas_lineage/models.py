@@ -39,6 +39,15 @@ class UnmappableReason(StrEnum):
     MULTI_SOURCE = "multi_source"
 
 
+class NoStatementReason(StrEnum):
+    """Why a hop has no Statement; not an UnmappableReason, which drops it
+    from OpenLineage. These hops are still emitted."""
+
+    LOG_ORIGIN = "log_origin"
+    MACRO_UNRESOLVED = "macro_unresolved"
+    NO_CODE = "no_code"
+
+
 class FlagReason(StrEnum):
     """Every reason a Flag can carry: UnmappableReason plus metadata ones."""
 
@@ -54,13 +63,21 @@ class FlagReason(StrEnum):
     JOB_IN_TWO_FLOWS = "job_in_two_flows"
     JOB_NOT_RETURNED = "job_not_returned"
     STEP_DISAGREEMENT = "step_disagreement"
-    TABLE_ALIAS = "table_alias"
+    LIBREF_ALIAS = "libref_alias"
     META_ID_CONFLICT = "meta_id_conflict"
     UNRESOLVED_LIBREF = "unresolved_libref"
     JOB_NAME_MISMATCH = "job_name_mismatch"
     LIBREF_CONFLICT = "libref_conflict"
     UNSTITCHED_HOP = "unstitched_hop"
     INVARIANT_VIOLATED = "invariant_violated"
+    QUERY_ALIAS_REBOUND = "query_alias_rebound"
+    MULTI_WRITER_TEMP_COLUMN = "multi_writer_temp_column"
+    LITERAL_ONLY_TEMP_TABLE = "literal_only_temp_table"
+    UNREACHED_TEMP_TABLE = "unreached_temp_table"
+    CODE_SOURCE_MISMATCH = "code_source_mismatch"
+    LOG_ONLY_PROVENANCE = "log_only_provenance"
+    DUPLICATE_JOB_STEM = "duplicate_job_stem"
+    INVENTORY_ROW_SKIPPED = "inventory_row_skipped"
 
 
 class Evidence(StrEnum):
@@ -99,7 +116,7 @@ class Table:
 
 
 @dataclass
-class TableAlias:
+class LibrefAlias:
     """Two local tables behind different librefs on one resolved path."""
 
     table_id_a: str
@@ -117,6 +134,8 @@ class Column:
     layer: Layer
     data_type: str
     nullable: bool
+    ordinal: int | None = None
+    """1-based metadata column order; None when unknown."""
 
 
 @dataclass
@@ -149,9 +168,43 @@ class Job:
     domain: str | None = None
     meta_id: str | None = None
     folder_path: str | None = None
+    flow_names: list[str] = field(default_factory=list)
     triggers: list[Trigger] = field(default_factory=list)
     inputs: set[str] = field(default_factory=set)
     outputs: set[str] = field(default_factory=set)
+
+
+@dataclass
+class Span:
+    """A character range of a step's code block: where a Statement sits.
+
+    Offsets are relative to the block the extractor was given.
+    """
+
+    start: int
+    end: int
+
+
+@dataclass
+class StatementLocation:
+    """Where a Statement sits: a file, with its line span."""
+
+    kind: str
+    start_line: int
+    end_line: int
+    path: str | None = None
+    metadata_object_id: str | None = None
+
+
+@dataclass
+class Statement:
+    """The whole DATA step or SQL statement that produced a hop, verbatim."""
+
+    id: str
+    job_id: str
+    text: str
+    location: StatementLocation
+    query_aliases: list = field(default_factory=list)
 
 
 @dataclass
@@ -173,6 +226,21 @@ class LineageChain:
     hop_id: str = ""
     transform_type: str | None = None
     confirmed_by: set[Evidence] = field(default_factory=set)
+    statement_id: str | None = None
+    no_statement_reason: NoStatementReason | None = None
+
+
+@dataclass
+class StatementDraft:
+    """A Statement an extractor found, before the builder gives it an id.
+
+    It owns the edges it produced: the builder mints the Statement from
+    `span` and stamps its id on each of them.
+    """
+
+    span: Span
+    edges: list[LineageChain]
+    query_aliases: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -219,9 +287,13 @@ class ReconciliationResult:
 
     excel_supplied: bool = False
     matches: int = 0
-    mismatches: list[str] = field(default_factory=list)
-    parser_only: list[str] = field(default_factory=list)
-    excel_only: list[str] = field(default_factory=list)
+    mismatches: list[dict] = field(default_factory=list)
+    parser_only: list[dict] = field(default_factory=list)
+    excel_only: list[dict] = field(default_factory=list)
+    workbooks: list[dict] = field(default_factory=list)
+    unmatched_workbooks: list[dict] = field(default_factory=list)
+    workbook_conflicts: list[dict] = field(default_factory=list)
+    inventory_tables: dict | None = None
 
 
 @dataclass
@@ -254,7 +326,8 @@ class Provenance:
     columns: list[Column] = field(default_factory=list)
     jobs: list[Job] = field(default_factory=list)
     flows: list[Flow] = field(default_factory=list)
-    table_aliases: list[TableAlias] = field(default_factory=list)
+    libref_aliases: list[LibrefAlias] = field(default_factory=list)
+    statements: list[Statement] = field(default_factory=list)
     lineage_chain: list[LineageChain] = field(default_factory=list)
     table_lineage: list[TableLineage] = field(default_factory=list)
     quality_rules: list[QualityRule] = field(default_factory=list)
@@ -264,7 +337,15 @@ class Provenance:
     )
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        doc = asdict(self)
+        if doc["reconciliation"]["inventory_tables"] is None:
+            del doc["reconciliation"]["inventory_tables"]
+        for statement in doc["statements"]:
+            location = statement["location"]
+            statement["location"] = {
+                k: v for k, v in location.items() if v is not None
+            }
+        return doc
 
     def to_json(self, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), indent=indent, default=sorted)

@@ -98,3 +98,55 @@ def test_cli_flag_count_in_report(tmp_path: Path):
     data = json.loads(report.read_text())
     assert data["flag_count"] >= 1
     assert "remote_execution" in data["flags_by_reason"]
+
+
+_STEPS = (
+    "data MART.OUT;\n    set SALESODS.SRC;\n    AMOUNT = QTY * PRICE;\nrun;\n"
+)
+_COMMENTED = (
+    "/* header\n   spanning lines */\n"
+    "* statement comment;\n"
+    "data MART.OUT;\n"
+    "    /* inside the step */\n"
+    "    set SALESODS.SRC;\n"
+    "    * another one;\n"
+    "    AMOUNT = QTY * PRICE; /* trailing */\n"
+    "run;\n"
+)
+
+
+def _parse_chain(tmp_path: Path, name: str, code: str) -> list:
+    code_dir = tmp_path / name / "code"
+    log_dir = tmp_path / name / "log"
+    code_dir.mkdir(parents=True)
+    log_dir.mkdir()
+    (code_dir / "j.sas").write_text(code)
+    out = tmp_path / name / "p.json"
+    result = CliRunner().invoke(
+        main,
+        [
+            "--code-dir",
+            str(code_dir),
+            "--log-dir",
+            str(log_dir),
+            "--estate",
+            "test",
+            "--output",
+            str(out),
+            "--report",
+            str(tmp_path / name / "r.json"),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    chain = json.loads(out.read_text())["lineage_chain"]
+    assert chain
+    # A Statement keeps its comments, so its id is not the lineage.
+    return [{**hop, "statement_id": None} for hop in chain]
+
+
+def test_comments_before_and_inside_a_step_leave_lineage_unchanged(
+    tmp_path: Path,
+):
+    assert _parse_chain(tmp_path, "a", _COMMENTED) == _parse_chain(
+        tmp_path, "b", _STEPS
+    )

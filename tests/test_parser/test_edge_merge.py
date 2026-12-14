@@ -16,6 +16,7 @@ from sas_lineage.models import (
 )
 from sas_lineage.parser.edge_merge import (
     CustomUse,
+    fold_flags,
     merge_log_edges,
     merge_metadata_edges,
     reconcile_declared_edges,
@@ -57,7 +58,10 @@ def test_log_only_edge_is_added_and_flagged():
         ("s", Evidence.PARSED_SQL),
         ("t", Evidence.LOG_CONFIRMED),
     }
-    assert [f.reason for f in flags] == [UnmappableReason.HAND_WRITTEN_CODE]
+    assert [f.reason for f in flags] == [
+        UnmappableReason.HAND_WRITTEN_CODE,
+        FlagReason.LOG_ONLY_PROVENANCE,
+    ]
 
 
 def _hop(job: str, mart: str, src: str) -> LineageChain:
@@ -368,3 +372,66 @@ def test_two_declared_edges_for_one_hop_without_code_are_both_kept():
         "lowcase(X)",
     }
     assert flags == []
+
+
+def _macro_vs_code_flags():
+    return reconcile_declared_edges(
+        [_declared("upcase(X)"), _coded("lowcase(X)")]
+    )[1]
+
+
+def _metadata_vs_code_flags():
+    code = _coded("lowcase(X)")
+    code.transform_type = "Extract"
+    return merge_metadata_edges([code], [_meta(logic="trim(X)")])[1]
+
+
+def test_two_disagreements_on_one_hop_fold_into_one_flag():
+    flags = fold_flags(_metadata_vs_code_flags() + _macro_vs_code_flags())
+
+    assert [(f.reason, f.ref_id) for f in flags] == [
+        (FlagReason.STEP_DISAGREEMENT, edge_ref(hop_id("A", "m", "s")))
+    ]
+    assert "metadata and code disagree" in flags[0].context
+    assert "mapping macros and step code disagree" in flags[0].context
+
+
+def test_three_disagreements_on_one_hop_name_every_comparison_once():
+    log = _coded("substr(X, 1)")
+    log_flags = merge_log_edges([_coded("lowcase(X)")], [log])[1]
+
+    flags = fold_flags(
+        log_flags + _metadata_vs_code_flags() + _macro_vs_code_flags()
+    )
+
+    assert len(flags) == 1
+    context = flags[0].context
+    for wording in (
+        "executed code differs from static parse",
+        "metadata and code disagree",
+        "mapping macros and step code disagree",
+    ):
+        assert context.count(wording) == 1
+    assert "substr(X, 1)" in flags[0].snippet
+    assert len(flags[0].snippet) <= 200
+
+
+def test_a_lone_flag_and_flags_on_other_refs_pass_through_unchanged():
+    on_hop = _macro_vs_code_flags()
+    elsewhere = reconcile_declared_edges(
+        [_declared("upcase(X)"), _coded("lowcase(X)")]
+    )[1]
+    elsewhere[0].ref_id = edge_ref(hop_id("B", "m", "s"))
+
+    assert fold_flags(on_hop + elsewhere) == on_hop + elsewhere
+
+
+def test_declared_hop_keeps_the_statement_of_its_dropped_code_twin():
+    declared = _edge("A")
+    declared.evidence = Evidence.METADATA_MACRO
+    code = _edge("A")
+    code.statement_id = "stmt_1"
+
+    kept, _ = reconcile_declared_edges([declared, code])
+
+    assert [e.statement_id for e in kept] == ["stmt_1"]

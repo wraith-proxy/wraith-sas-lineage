@@ -14,13 +14,12 @@ from sas_lineage.flag_refs import (
     step_ref,
 )
 from sas_lineage.models import (
-    Column,
     Flag,
     FlagReason,
-    LineageChain,
     Table,
 )
 from sas_lineage.parser import patterns
+from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.log_resolver import LogResolver
 
 
@@ -41,21 +40,23 @@ class GenericProcExtractor:
         resolver: LogResolver,
         step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
+    ) -> ExtractResult:
         m = patterns.PROC_STMT.search(code_block)
         if m is None:
-            return [], [], [], []
+            return ExtractResult()
         ptype = m.group(1).upper()
 
         tables: list[Table] = []
+        outputs: list[Table] = []
         for pat in (patterns.PROC_DATA_ARG, patterns.PROC_OUT_ARG):
             m = pat.search(code_block)
             if m:
-                tables.append(
-                    resolver.mint.table(
-                        (m.group(1) or "WORK").upper(), m.group(2).upper()
-                    )
+                table = resolver.mint.table(
+                    (m.group(1) or "WORK").upper(), m.group(2).upper()
                 )
+                tables.append(table)
+                if pat is patterns.PROC_OUT_ARG:
+                    outputs.append(table)
 
         flags: list[Flag] = []
         out = patterns.PROC_OUT_ARG.search(code_block)
@@ -70,4 +71,4 @@ class GenericProcExtractor:
                 )
             )
 
-        return tables, [], [], flags
+        return ExtractResult(tables, [], [], flags, outputs=outputs)

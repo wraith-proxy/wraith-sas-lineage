@@ -30,6 +30,8 @@ from sas_lineage.models import (
     Flag,
     FlagReason,
     LineageChain,
+    Span,
+    StatementDraft,
     StepType,
     Table,
     TableLineage,
@@ -45,7 +47,7 @@ from sas_lineage.parser.table_identity import TableMint
 _COMMENT_BLOCK = re.compile(r"/\*.*?\*/", re.DOTALL)
 # The step's metadata ID sits right-aligned on the banner line: not name.
 _STEP_LINE = re.compile(
-    r"^\s*\*?\s*Step:\s*(.+?)(?:\s+[A-Z0-9]{8}\.[A-Z0-9]{8})?\s*\**\s*$",
+    r"^\s*\*?\s*Step:\s*(.+?)(?:\s+([A-Z0-9]{8}\.[A-Z0-9]{8}))?\s*\**\s*$",
     re.MULTILINE,
 )
 _TRANSFORM_LINE = re.compile(
@@ -71,6 +73,12 @@ _LET_SYSLAST = re.compile(
     re.IGNORECASE,
 )
 
+_USER_REGION = re.compile(
+    r"/\*-+\s*Start of User Written Code\s*-+\*/(.*?)"
+    r"/\*-+\s*End of User Written Code\s*-+\*/",
+    re.DOTALL,
+)
+
 _SAS_TYPE = {"N": "NUM", "C": "CHAR"}
 
 # 4.905 banner: `Source Table:    LABEL - LIB.NAME      A5XXXXXX.BG000001 *`,
@@ -82,20 +90,57 @@ _TRAILING_ID = re.compile(r"(\S.*?)\s+([A-Z0-9]{8}\.[A-Z0-9]{8})$")
 _LABELLED_REF = re.compile(r"\s-\s+([A-Za-z_]\w{0,7})\.(\w+)")
 
 
+class UserRegion(NamedTuple):
+    """A user-written step's code between DI's markers, as a Statement
+    owning the hops its header assignments declare. Offsets are the raw
+    code's."""
+
+    step_name: str
+    meta_id: str | None
+    draft: StatementDraft
+
+
 class DiHarvest(NamedTuple):
     tables: list[Table]
     table_edges: list[TableLineage]
     columns: list[Column]
     column_edges: list[LineageChain]
     flags: list[Flag]
+    regions: list[UserRegion]
 
 
 class _Step(NamedTuple):
     name: str
+    meta_id: str | None
     transform_type: str
     sources: list[Table]
     targets: list[Table]
     span: str
+    span_start: int
+
+
+def io_query_aliases(
+    sources: list[Table], targets: list[Table]
+) -> dict[str, str]:
+    """DI's generated `_INPUT`/`_OUTPUT` macro variables as Query aliases
+    naming the step's tables (`_INPUTn` too, when there are several)."""
+    aliases: dict[str, str] = {}
+    for prefix, tables in (("_INPUT", sources), ("_OUTPUT", targets)):
+        if tables:
+            aliases[prefix] = tables[0].id
+        if len(tables) > 1:
+            for n, table in enumerate(tables, 1):
+                aliases[f"{prefix}{n}"] = table.id
+    return aliases
+
+
+def _user_region(step: _Step) -> Span | None:
+    found = _USER_REGION.search(step.span)
+    if found is None or not found.group(1).strip():
+        return None
+    body = found.group(1)
+    start = step.span_start + found.start(1) + len(body) - len(body.lstrip())
+    return Span(start, start + len(body.strip()))
 
 
 def harvest_di_headers(
@@ -114,6 +159,7 @@ def harvest_di_headers(
     columns: dict[str, Column] = {}
     column_edges: list[LineageChain] = []
     flags: list[Flag] = []
+    regions: list[UserRegion] = []
 
     steps = _parse_steps(code, tables, mint)
 
@@ -138,9 +184,22 @@ def harvest_di_headers(
                         evidence=Evidence.METADATA_MACRO,
                     )
                 )
+        first = len(column_edges)
         _harvest_mapping(
             step, job_id, tables, mint, columns, column_edges, flags
         )
+        if (span := _user_region(step)) is not None:
+            regions.append(
+                UserRegion(
+                    step.name,
+                    step.meta_id,
+                    StatementDraft(
+                        span,
+                        column_edges[first:],
+                        io_query_aliases(step.sources, step.targets),
+                    ),
+                )
+            )
 
     _harvest_syslast(code, job_id, steps, tables, mint, _add_edge)
 
@@ -150,6 +209,7 @@ def harvest_di_headers(
         list(columns.values()),
         column_edges,
         flags,
+        regions,
     )
 
 
@@ -234,10 +294,12 @@ def _parse_steps(
         steps.append(
             _Step(
                 name=step_m.group(1),
+                meta_id=step_m.group(2),
                 transform_type=(transform_m.group(1) if transform_m else ""),
                 sources=sources,
                 targets=targets,
                 span=code[end:span_end],
+                span_start=end,
             )
         )
     return steps

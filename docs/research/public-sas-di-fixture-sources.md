@@ -1,5 +1,5 @@
 <!-- Desk research for the home pilot (issue #14), 2026-12-12. Public sources only.
-     It shaped the synthetic estate in tests/fixtures/pizza/. -->
+     It shaped the synthetic estate in tests/fixtures/bus/. -->
 
 # Public sources map requests, not job responses
 
