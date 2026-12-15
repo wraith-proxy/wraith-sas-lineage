@@ -2,6 +2,26 @@
 
 All notable changes to `wraith-sas-lineage` are documented here.
 
+## v1.3.0 (2026-12-15)
+
+### Features
+
+- document the local viewer commands and the modelgen contract gap' (#130) from feature/TJP-14123 into main
+- document the local viewer commands and the modelgen contract gap
+- build a local viewer page from inputs/ beside the bus one
+
+## v1.2.0 (2026-12-14)
+
+### Bug Fixes
+
+- run sas-ui without the Flask debugger
+
+### Features
+
+- build the docs with Zensical instead of MkDocs' (#128) from feature/TJP-14122 into main
+- build the docs with Zensical instead of MkDocs
+- add one-flow inputs folders and bring README and docs up to date
+
 ## v1.1.0 (2026-12-14)
 
 ### Features

@@ -12,7 +12,7 @@ node) and `viewer.js` (DOM, ELK, events).
 
 ```bash
 scripts/viewer_data.sh   # writes docs/viewer/data/viewer-data.json
-uv run mkdocs serve      # the page is at /viewer/
+uv run zensical serve    # the page is at /viewer/
 ```
 
 The script runs the same steps as `.gitea/workflows/pages.yml` on the bus
@@ -129,7 +129,7 @@ the hash. Old links keep working: `focus=X` becomes token `X`, and
 
 - `tests/test_viewer/test_core_js.py` runs the core under node; under `CI` a
   missing node is a failure, not a skip.
-- `tests/test_viewer/test_built_page.py` checks the mkdocs build: same-site
+- `tests/test_viewer/test_built_page.py` checks the Zensical build: same-site
   resources only, vendored ELK opening no connection, data fetched as
   `data/viewer-data.json`, the nav entry, and the copy byte-identical.
 - `tests/test_viewer/test_browser.py` (`@pytest.mark.browser`) is one
@@ -137,7 +137,7 @@ the hash. Old links keep working: `focus=X` becomes token `X`, and
   render, the table view toggles, a hash survives a reload. It runs locally
   only: it skips without chromium and always skips under `CI`. Run `uv run playwright install
   chromium` once, then `uv run pytest -m browser`. It takes about 6 s (this
-  includes the mkdocs build and the bus data) plus a one-off browser download
+  includes the Zensical build and the bus data) plus a one-off browser download
   of roughly half a minute where the cache is cold.
 - `scripts/shoot_viewer.py OUT_DIR` takes the acceptance screenshots by hand;
   it is not part of CI.

@@ -21,6 +21,8 @@ ENV/
 /site
 # CI generates the bus viewer data before mkdocs build
 docs/viewer/data/
+# Your own data's viewer page (scripts/viewer_data_local.sh)
+docs/viewer-local/
 .mypy_cache/
 *.db
 *.sqlite3
@@ -37,3 +39,8 @@ lineage_diff.json
 *.sas
 !tests/**/fixtures/**/*.sas
 HANDOFF.md
+
+# Real inputs never leave this machine: only the empty folders are tracked
+inputs/**
+!inputs/*/
+!inputs/*/.gitkeep

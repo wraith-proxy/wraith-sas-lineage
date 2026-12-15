@@ -1,6 +1,6 @@
 #!/bin/sh
 # Write docs/viewer/data/viewer-data.json from the bus fixture, the way
-# .gitea/workflows/pages.yml does, so `mkdocs serve` finds the viewer data.
+# .gitea/workflows/pages.yml does, so `zensical serve` finds the viewer data.
 # The directory is gitignored.
 set -e
 cd "$(dirname "$0")/.."

@@ -101,7 +101,7 @@ def test_nav_links_the_viewer_page():
     assert {"Lineage Viewer": "viewer/"} in nav
 
 
-def test_mkdocs_copies_the_page_byte_for_byte(built_site):
+def test_build_copies_the_page_byte_for_byte(built_site):
     for name in ("index.html", "viewer.js", "viewer-core.js"):
         assert (built_site / "viewer" / name).read_bytes() == (
             SRC / name

@@ -58,7 +58,7 @@ Do not bypass pre-commit hooks with `--no-verify`.
 ## Adding a new extractor
 
 1. Create `src/sas_lineage/parser/extractors/<name>.py` implementing the `StepExtractor` protocol.
-2. Register it in `parser/cli.py` via `builder.register(MyExtractor())`.
+2. Register it in `ProvenanceBuilder.with_default_extractors` (`parser/builder.py`).
 3. Add tests in `tests/test_parser/test_extractors.py`.
 4. Add fixture SAS snippets to `tests/test_parser/fixtures/` if needed.
 

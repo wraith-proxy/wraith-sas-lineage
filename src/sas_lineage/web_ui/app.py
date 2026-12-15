@@ -75,4 +75,4 @@ def create_app(db_path: Path | None = None) -> Flask:
 def main(db: Path | None, port: int | None) -> None:
     """Serve the lineage explorer web UI."""
     port = port or int(os.environ.get("FLASK_PORT", 5000))
-    create_app(db).run(port=port, debug=True)
+    create_app(db).run(port=port)

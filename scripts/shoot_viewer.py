@@ -1,6 +1,6 @@
 """Manual screenshots of the built viewer page (not run in CI).
 
-    uv run mkdocs build            # after scripts/viewer_data.sh
+    uv run zensical build          # after scripts/viewer_data.sh
     uv run python scripts/shoot_viewer.py OUT_DIR [--site site] [--only r7-5]
 
 Serves a temporary copy of the built site and shoots the acceptance set

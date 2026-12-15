@@ -12,7 +12,11 @@ Full JSON Schema at `schema/provenance.schema.json` (draft/2020-12).
   "tables": [ ... ],
   "columns": [ ... ],
   "jobs": [ ... ],
+  "flows": [ ... ],
+  "libref_aliases": [ ... ],
+  "statements": [ ... ],
   "lineage_chain": [ ... ],
+  "table_lineage": [ ... ],
   "quality_rules": [ ... ],
   "flags": [ ... ],
   "reconciliation": { ... }
@@ -27,7 +31,8 @@ Full JSON Schema at `schema/provenance.schema.json` (draft/2020-12).
 | `parser_version` | string | `wraith-sas-lineage` version |
 | `estate` | string | Estate identifier (e.g. `acme-sales`) |
 | `job_count` | integer | Number of jobs parsed |
-| `flow_count` | integer | Number of distinct flow IDs found |
+| `flow_count` | integer | Number of flows |
+| `metadata_run` | object or null | `run_id`, `extracted_at`, `existing_output_modified_at` |
 
 ### `tables[]`
 
@@ -40,6 +45,9 @@ Full JSON Schema at `schema/provenance.schema.json` (draft/2020-12).
 | `path` | string | Filesystem path (if LIBNAME BASE) |
 | `layer` | enum | `RAW`, `ODS`, `STG`, `MART` |
 | `is_remote` | bool | `true` for SLIBREF / RSUBMIT tables |
+| `meta_id` | string or null | SAS metadata object id |
+| `is_intermediate` | bool | Temporary table |
+| `path_resolved` | string | `path` with macros resolved |
 
 ### `columns[]`
 
@@ -51,6 +59,7 @@ Full JSON Schema at `schema/provenance.schema.json` (draft/2020-12).
 | `data_type` | string | `NUM`, `CHAR`, or BigQuery type |
 | `nullable` | bool | |
 | `layer` | enum | Inherited from parent table |
+| `ordinal` | integer or null | Column order from metadata, from 1 |
 
 ### `jobs[]`
 
@@ -63,6 +72,29 @@ Full JSON Schema at `schema/provenance.schema.json` (draft/2020-12).
 | `frequency_evidence` | string[] | Evidence tokens (e.g. `name_token:daily`) |
 | `owner` | string or null | Job owner (to be populated post-parse) |
 | `domain` | string or null | Business domain |
+| `meta_id`, `folder_path` | string or null | From metadata |
+| `flow_names` | string[] | Every flow the job belongs to |
+| `triggers` | object[] | `type` (`time`, `file`, `dependency`) and `raw_text` |
+| `inputs`, `outputs` | string[] | Table ids named by metadata or the flow inventory |
+
+### `flows[]`, `libref_aliases[]`, `table_lineage[]`
+
+| Entry | Fields |
+|---|---|
+| `flows[]` | `id`, `name`, `meta_id` |
+| `libref_aliases[]` | `table_id_a`, `table_id_b`, `path`: two tables on one path |
+| `table_lineage[]` | `id`, `source_table_id`, `target_table_id`, `job_id`, `step_name`, `transform_type`, `evidence` |
+
+### `statements[]`
+
+The whole DATA step or SQL statement behind a hop, verbatim.
+
+| Field | Type | Description |
+|---|---|---|
+| `id`, `job_id` | string | Identity |
+| `text` | string | The code, macro references unexpanded |
+| `location` | object | `kind`, `start_line`, `end_line`, and `path` or `metadata_object_id` |
+| `query_aliases` | object[] | Each alias and the tables it resolves to |
 
 ### `lineage_chain[]`
 
@@ -79,26 +111,21 @@ Full JSON Schema at `schema/provenance.schema.json` (draft/2020-12).
 | `data_type_at_step` | string or null | Column data type as inferred at this step (from PROC CONTENTS logs) |
 | `nullable_at_step` | boolean or null | Whether column is nullable at this step |
 | `unmappable_reason` | enum or null | If non-null, reason the chain hop could not be fully resolved |
+| `evidence` | enum or null | `metadata_macro`, `metadata_query`, `parsed_sql`, `log_confirmed` |
+| `confirmed_by` | string[] | Other evidence agreeing on the hop |
+| `hop_id` | string | Id of the single step hop |
+| `transform_type` | string or null | Transform that made the hop |
+| `statement_id` | string or null | Entry in `statements[]` |
+| `no_statement_reason` | enum or null | `log_origin`, `macro_unresolved`, `no_code` |
 
 ### `flags[]`
 
 | Field | Type | Description |
 |---|---|---|
 | `ref_id` | string | ID of the referencing entity |
-| `reason` | enum | `macro_unresolved`, `dynamic_column_name`, `hand_written_code`, `remote_execution`, `step_count_mismatch`, `multi_source` |
+| `reason` | enum | See [Flags](usage.md#flags) |
 | `context` | string | Human-readable explanation |
 | `snippet` | string | Relevant code or log excerpt |
-
-**Flag reasons:**
-
-- `macro_unresolved`: a `&macro_var` reference in code that could not be resolved via log SYMBOLGEN/MLOGIC or code-level `%LET`/`%SYSLPUT`
-- `dynamic_column_name`: output column name is a macro reference (e.g. `&var`), so the name is unknown
-- `hand_written_code`: DATA step with no SET/MERGE, implying bespoke logic with no clear upstream
-- `remote_execution`: block executes on a remote server via RSUBMIT, so tracing is incomplete
-- `step_count_mismatch`: log shows a different number of step completions than code contains blocks
-- `duplicate_job_stem`: two code files give one job id (same file stem); the last in sorted path order is parsed
-- `inventory_row_skipped`: a flow inventory row was not used as a table; the context names the row and why (no libref, not a SAS name, unknown usage)
-- `multi_source`: (a) unqualified column in a multi-table join (source ambiguous), or (b) DATA step MERGEs >1 source (per-column upstream unresolved), or (c) PROC SQL statement with an unresolved macro source alongside real sources (attribution partial)
 
 ### `reconciliation`
 
@@ -120,90 +147,35 @@ A workbook belongs to the jobs named in its job column that the parser or the fl
 
 ---
 
-## Turso / SQLite schema
+## SQLite schema
 
-Full DDL at `schema/turso.sql`. Key design choices:
-
-- `PRAGMA foreign_keys = ON`
-- `PRAGMA journal_mode = WAL` (concurrent reads during writes)
-- All tables use `CREATE TABLE IF NOT EXISTS`: re-runnable
-- `INSERT OR REPLACE` in `loader.py`: idempotent multi-run
-
-### Tables
+`sas-map` applies `schema/turso.sql`. Loads are `INSERT OR REPLACE`, so a
+rerun updates in place.
 
 ```mermaid
 erDiagram
-    jobs {
-        TEXT id PK
-        TEXT name
-        TEXT flow_id
-        TEXT frequency
-        TEXT owner
-        TEXT domain
-    }
-    tables {
-        TEXT id PK
-        TEXT name
-        TEXT libref
-        TEXT engine
-        TEXT path
-        TEXT layer
-        INTEGER is_remote
-    }
-    columns {
-        TEXT id PK
-        TEXT table_id FK
-        TEXT name
-        TEXT data_type
-        INTEGER nullable
-        TEXT layer
-    }
-    lineage_chain {
-        TEXT id PK
-        TEXT mart_column_id FK
-        TEXT source_column_id FK
-        INTEGER chain_order
-        TEXT job_id FK
-        TEXT step_name
-        TEXT step_type
-        TEXT transformation_logic
-        TEXT data_type_at_step
-        INTEGER nullable_at_step
-        TEXT unmappable_reason
-    }
-    quality_rules {
-        TEXT id PK
-        TEXT job_id FK
-        TEXT rule_name
-        TEXT rule_definition
-        TEXT applies_to_column_id FK
-    }
+    tables ||--o{ columns : has
+    tables ||--o{ libref_aliases : "same path"
+    tables ||--o{ table_lineage : "source and target"
+    jobs ||--o{ lineage_chain : performs
+    jobs ||--o{ table_lineage : performs
+    jobs ||--o{ quality_rules : has
+    columns ||--o{ lineage_chain : "source and mart"
+    columns ||--o{ quality_rules : "applies to"
     flags {
+        TEXT id PK
         TEXT ref_id
         TEXT reason
-        TEXT context
-        TEXT snippet
     }
-
-    columns }o--|| tables : "table_id"
-    lineage_chain }o--|| columns : "mart_column_id"
-    lineage_chain }o--|| columns : "source_column_id"
-    lineage_chain }o--|| jobs : "job_id"
-    quality_rules }o--|| jobs : "job_id"
-    quality_rules }o--o| columns : "applies_to_column_id"
 ```
 
-### Key indexes
-
-| Index | Columns | Purpose |
-|---|---|---|
-| `idx_lc_mart` | `lineage_chain(mart_column_id, chain_order)` | `/provenance` upstream chain lookup |
-| `idx_lc_source` | `lineage_chain(source_column_id)` | `/lineage` downstream lookup |
-| `idx_col_table` | `columns(table_id)` | Column listing per table |
+The columns of each table mirror the `provenance.json` fields above.
 
 ---
 
-## StepExtractor Protocol
+## Adding an extractor
+
+Implement `StepExtractor` from `parser/extractor.py`:
 
 ```python
 class StepExtractor(Protocol):
@@ -213,36 +185,12 @@ class StepExtractor(Protocol):
         self,
         code_block: str,
         resolver: LogResolver,
-        job_id: str,
+        step: StepRef,
         step_name: str,
-    ) -> tuple[list[Table], list[Column], list[LineageChain], list[Flag]]:
-        ...
+    ) -> ExtractResult: ...
 ```
 
-All extractors that `can_extract()` a block run on it. There is no early exit. Return empty lists for categories the extractor does not produce; never raise.
+Register it in `ProvenanceBuilder.with_default_extractors`. Every extractor
+that accepts a block runs on it. Return a `Flag` rather than raising.
 
----
-
-## SAS regex patterns
-
-All patterns in `parser/patterns.py`.
-
-| Constant | Pattern | Matches |
-|---|---|---|
-| `LIBNAME_STMT` | `libname\s+(\w+)` | Any LIBNAME statement |
-| `LIBNAME_PATH` | `libname\s+\w+[^;]+['"]([^'"]+)['"]` | Quoted filesystem path |
-| `LIBNAME_SLIBREF` | `libname\s+(\w+)\s+slibref\s*=\s*(\w+)\s+server\s*=\s*(&?\w+)` | Remote library alias |
-| `DATA_TARGET` | `\A\s*data\s+([A-Za-z]\w{0,7})\.(\w+)` | `data LIBREF.DSN` |
-| `SET_STMT` | `\b(SET\|MERGE\|MODIFY\|UPDATE)\b\s+([A-Za-z]\w{0,7})\.(\w+)` | Source datasets |
-| `SQL_CREATE_TABLE` | `\bcreate\s+table\s+(?:([A-Za-z]\w{0,7})\.)?(\w+)\s+as\b` | PROC SQL output |
-| `SQL_FROM` | `\bfrom\b\s+(?:([A-Za-z]\w{0,7})\.)?(\w+)` | FROM clause source |
-| `SQL_JOIN` | `\bjoin\b\s+(?:([A-Za-z]\w{0,7})\.)?(\w+)` | JOIN source |
-| `SQL_CASE_EXPR` | `(CASE\s+WHEN\b[^;]+?END)\s+AS\s+(\w+)` | CASE/WHEN transformation |
-| `RSUBMIT_START` | `\brsubmit\b` | RSUBMIT block start |
-| `RSUBMIT_END` | `\bendrsubmit\b` | RSUBMIT block end |
-| `SCD2_MACRO` | `%(?:\w+_)?scd2?\w*\b` | `%di_scd2_load`, `%scd2`, etc. |
-| `LOG_SYMBOLGEN` | `SYMBOLGEN:\s+Macro variable (\w+) resolves to (.+)$` | Resolved macro value |
-| `LOG_MLOGIC_VAR` | `MLOGIC\((\w+)\):\s+%LET\s+(\w+)\s*=\s*(.+)$` | %LET inside macro |
-| `DI_AUTOGEN_COL` | `&(input_\d+_col_name\|output_\d+_col_name)\b` | DI Studio autogen column refs |
-
-The `|soix` SAS PERL modifiers translate to Python `re.IGNORECASE | re.DOTALL` as appropriate.
+The regexes are in `parser/patterns.py`.

@@ -12,15 +12,22 @@ ROOT = Path(__file__).parents[2]
 
 @pytest.fixture(scope="session")
 def built_site(tmp_path_factory) -> Path:
-    """mkdocs build plus the bus viewer data, as pages.yml publishes it."""
+    """Zensical build plus the bus viewer data, as pages.yml publishes it."""
     work = tmp_path_factory.mktemp("pages")
     data = build_published_viewer_data(work / "data")
-    site = work / "site"
+    # Zensical has no --site-dir and builds only inside its project root,
+    # so build a copy of the project rather than write into the checkout.
+    project = work / "project"
+    shutil.copytree(ROOT / "docs", project / "docs")
+    for name in ("mkdocs.yml", "README.md"):
+        shutil.copy(ROOT / name, project / name)
     subprocess.run(
-        [sys.executable, "-m", "mkdocs", "build", "-q", "-d", str(site)],
-        cwd=ROOT,
+        [Path(sys.executable).parent / "zensical", "build"],
+        cwd=project,
         check=True,
+        capture_output=True,
     )
+    site = project / "site"
     (site / "viewer" / "data").mkdir(exist_ok=True)
     shutil.copy(data, site / "viewer" / "data" / "viewer-data.json")
     return site
