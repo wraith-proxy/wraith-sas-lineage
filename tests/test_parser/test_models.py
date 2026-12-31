@@ -60,8 +60,6 @@ def _sample_provenance() -> Provenance:
         step_name="Extract",
         step_type=StepType.PROC_SQL,
         transformation_logic="CASE WHEN bal < 0 THEN 0 ELSE bal END",
-        data_type_at_step="NUM",
-        nullable_at_step=False,
         unmappable_reason=None,
     )
     qr = QualityRule(

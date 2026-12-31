@@ -8,7 +8,13 @@ import pytest
 CSS = Path(__file__).parents[1] / "docs/stylesheets/lineage-viewer.css"
 SURFACES = ("canvas", "node-fill")
 NON_COLOUR = {"hairline", "canvas", "node-fill"}
-EVIDENCE = ("metadata-query", "metadata-macro", "parsed-sql", "log-confirmed")
+EVIDENCE = (
+    "metadata-query",
+    "metadata-macro",
+    "parsed-sql",
+    "log-confirmed",
+    "person-confirmed",
+)
 
 
 def _luminance(hex_colour: str) -> float:

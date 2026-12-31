@@ -1,0 +1,16 @@
+vehicle_id,reading_date,odometer_km,litres,depot
+V2,2026-11-20,50900,45.5,Abbey Road
+V1,2026-11-01,10000,40,Abbey Road
+V1,2026-11-15,10650,,Abbey Road
+V1,2026-11-08,10300,38.5,Abbey Road
+V2,2026-11-05,50000,50,Abbey Road
+V2,2026-11-12,50400,0,Abbey Road
+V3,2026-11-09,7200,,Canal Street
+V4,2026-11-10,30500,60,Canal Street
+V4,,30000,20,Canal Street
+V4,2026-11-03,30200,55,Canal Street
+V5,2026-11-02,900,12,Hill Top
+V5,2026-11-03,,10,Hill Top
+V5,2026-11-04,1100,8,Hill Top
+V6,2026-11-02,400,,Hill Top
+V6,2026-11-09,460,,Hill Top

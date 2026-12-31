@@ -6,6 +6,8 @@ from sas_lineage.parser.extractors.data_step import DataStepExtractor
 from sas_lineage.parser.extractors.data_step_statements import Kind, split
 from sas_lineage.parser.log_resolver import LogResolver
 
+from .conftest import data_step_sources as _sources
+
 _STEP = StepRef("j1", position=1)
 
 
@@ -48,19 +50,6 @@ def test_automatic_variable_assignment_is_not_a_column():
     )
     names, _ = _run(code)
     assert not {"_IORC_", "_ERROR_"} & {n.upper() for n in names}
-
-
-def _sources(code: str) -> dict[str, set[str]]:
-    _, cols, lineage, _ = DataStepExtractor().extract(
-        code, LogResolver(None), _STEP, "d1"
-    )
-    names = {c.id: c.name for c in cols}
-    found: dict[str, set[str]] = {}
-    for e in lineage:
-        found.setdefault(names[e.mart_column_id], set()).add(
-            names[e.source_column_id]
-        )
-    return found
 
 
 def test_apostrophe_in_star_comment_opens_no_string():

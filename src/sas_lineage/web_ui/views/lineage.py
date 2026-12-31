@@ -56,6 +56,18 @@ _PICKER = """
 
 @lineage_bp.route("/lineage")
 def lineage() -> str:
+    """Renders the mart columns a chosen source column feeds.
+
+    Takes the source column by id, or by name when that name is unambiguous,
+    and lists the non-intermediate mart columns it reaches, with the job and
+    step that carry each hop. When the name matches several columns or none has
+    been chosen, it shows the column picker instead.
+
+    Returns:
+        HTML page with the lineage rows for the chosen column, or the column
+        picker when no column is chosen yet or the name matches more than one
+        column.
+    """
     col_id = request.args.get("col_id", "").strip()
     name = request.args.get("col", "").strip()
     if not col_id and name:
@@ -74,7 +86,8 @@ def lineage() -> str:
                c.name AS col_name
         FROM lineage_chain lc
         JOIN columns c ON c.id = lc.mart_column_id
-        WHERE lc.source_column_id = ?
+        JOIN tables mt ON mt.id = c.table_id
+        WHERE lc.source_column_id = ? AND mt.is_intermediate = 0
         ORDER BY c.layer, lc.mart_column_id
         """,
         (col_id,),

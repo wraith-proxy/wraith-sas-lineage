@@ -1,0 +1,8 @@
+route_id,depot_code,route_type
+R1,D1,LOCAL
+R2,D1,LOCAL
+R3,D2,EXPRESS
+R4,D2,LOCAL
+R5,D2,NIGHT
+R6,D9,LOCAL
+S1,D1,SCHOOL

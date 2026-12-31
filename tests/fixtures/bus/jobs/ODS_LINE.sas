@@ -125,7 +125,7 @@ proc sql;
             format = $120.
             label = 'LINE_NAME',
          ROUTE_TYPE length = 8
-            format = 3.
+            format = ROUTETYPE.
             label = 'ROUTE_TYPE'
    from &SYSLAST
    ;
@@ -294,7 +294,7 @@ LIBNAME ODS BASE "/sasdata/bus/ods";
       attrib NOC_CODE length = $10 format = $10. label = 'NOC_CODE';
       attrib LINE_NUMBER length = $30 format = $30. label = 'LINE_NUMBER';
       attrib LINE_NAME length = $120 format = $120. label = 'LINE_NAME';
-      attrib ROUTE_TYPE length = 8 format = 3. label = 'ROUTE_TYPE';
+      attrib ROUTE_TYPE length = 8 format = ROUTETYPE. label = 'ROUTE_TYPE';
       attrib RECORD_DIGEST length = $32 format = $32. label = 'RECORD_DIGEST';
       attrib VALID_FROM_DTTM length = 8 format = DATETIME20. label = 'VALID_FROM_DTTM';
       attrib VALID_TO_DTTM length = 8 format = DATETIME20. label = 'VALID_TO_DTTM';

@@ -1,0 +1,4 @@
+sas_check/
+target/
+logs/
+dev.duckdb*

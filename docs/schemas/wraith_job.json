@@ -38,7 +38,7 @@
         "properties": {
           "id": {"type": "string"},
           "ref": {"type": "string", "description": "The flag's typed ref, e.g. job:<id>, step:<job>#<n>, flow:<id>."},
-          "reason": {"enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "libref_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated", "query_alias_rebound", "multi_writer_temp_column", "literal_only_temp_table", "unreached_temp_table", "code_source_mismatch", "log_only_provenance", "duplicate_job_stem", "inventory_row_skipped"]}
+          "reason": {"enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "include_by_name", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "libref_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated", "query_alias_rebound", "multi_writer_temp_column", "write_order_unknown", "literal_only_temp_table", "unreached_temp_table", "code_source_mismatch", "log_only_provenance", "duplicate_job_stem", "inventory_row_skipped", "kind_conflict", "code_log_disagreement", "columns_export_disagreement"]}
         }
       }
     }

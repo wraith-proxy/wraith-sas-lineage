@@ -1,6 +1,7 @@
 """Provenance invariants over every bus build and the review scenarios."""
 
 import json
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -85,17 +86,11 @@ def _bus_cases():
     }
 
 
-@pytest.mark.parametrize(
-    ("case", "invariant"),
-    [
-        pytest.param(case, invariant, id=f"{case}-{invariant}")
-        for case in _bus_cases()
-        for invariant in _INVARIANTS
-    ],
-)
-def test_bus_build_satisfies_invariant(case, invariant, tmp_path):
+@pytest.mark.parametrize("case", _bus_cases())
+def test_bus_build_satisfies_every_invariant(case, tmp_path):
     p = _bus_cases()[case](tmp_path)
-    assert _violations(p, invariant) == []
+    found = {name: _violations(p, name) for name in _INVARIANTS}
+    assert found == {name: [] for name in _INVARIANTS}
 
 
 _DATA_STEP = "data STG.B(keep=id);\n set RAW.A(keep=id);\nrun;\n"
@@ -164,8 +159,14 @@ def test_review_scenario_satisfies_invariant(
     assert _violations(p, invariant) == []
 
 
+@cache
+def _bus() -> str:
+    return json.dumps(_build(_BUS / "jobs"))
+
+
 def _clean() -> dict:
-    return _build(_BUS / "jobs")
+    """The bus estate, a copy of its own for each test to spoil."""
+    return json.loads(_bus())
 
 
 def _first(rows: list[dict], **where) -> dict:
@@ -199,7 +200,12 @@ def test_unnamed_table_is_caught(bad):
 
 def test_phantom_source_column_is_caught():
     p = _clean()
-    hop = p["lineage_chain"][0]
+    # A hop of a column into itself would rename the written column too.
+    hop = next(
+        h
+        for h in p["lineage_chain"]
+        if h["source_column_id"] != h["mart_column_id"]
+    )
     source = _first(p["columns"], id=hop["source_column_id"])
     source["name"] = "NULL"
     assert _violations(p, "edge_source_is_known_column")
@@ -259,6 +265,9 @@ def test_sas_parse_flags_a_violated_invariant_instead_of_crashing(tmp_path):
     (jobs / "j.sas").write_text(
         "data STG.B(keep=id);\n set RAW.A(keep=id);\nrun;\n"
         "data MART.C(keep=z);\n set STG.B;\n z = nope + 1;\nrun;\n"
+        "/*****************************************\n"
+        " * Step:   Test step    A5BUSCO1.BZ000001 *\n"
+        " *****************************************/\n"
     )
     out = tmp_path / "p.json"
     result = CliRunner().invoke(
@@ -277,3 +286,15 @@ def test_sas_parse_flags_a_violated_invariant_instead_of_crashing(tmp_path):
     assert "invariant_violated" in [
         f["reason"] for f in flags if f["ref_id"].startswith("edge:")
     ]
+
+
+@pytest.mark.parametrize("name", ["ALL", "CASE", "END", "IN", "FROM"])
+def test_a_written_column_named_like_a_sql_word_is_not_flagged(tmp_path, name):
+    p = _job(
+        tmp_path,
+        f"data STG.A; set RAW.X(keep=id rename=(id={name})); run;\n"
+        f"data STG.B; set STG.A(keep={name}); run;\n",
+    )
+    columns = {c["id"]: c["name"].upper() for c in p["columns"]}
+    assert name in {columns[h["source_column_id"]] for h in p["lineage_chain"]}
+    assert not _violations(p, "edge_source_is_known_column")

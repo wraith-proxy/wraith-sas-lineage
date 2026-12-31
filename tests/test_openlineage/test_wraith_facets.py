@@ -8,6 +8,7 @@ import yaml
 from click.testing import CliRunner
 from jsonschema import Draft202012Validator
 
+from sas_lineage.flag_refs import parse_ref
 from sas_lineage.ids import flag_id
 from sas_lineage.openlineage.cli import main as sas_openlineage
 from sas_lineage.parser.cli import main as sas_parse
@@ -145,10 +146,21 @@ def test_every_bus_flag_reaches_a_facet(prov, events):
             reached |= set(ds["flag_ids"])
             for f in ds["fields"].values():
                 reached |= set(f["flag_ids"])
+    work = {t["id"] for t in prov["tables"] if t["is_intermediate"]}
+    on_work = {c["id"] for c in prov["columns"] if c["table_id"] in work}
+    on_work |= {
+        hop["hop_id"]
+        for hop in prov["lineage_chain"]
+        if hop["mart_column_id"] in on_work
+    }
     expected = {
         flag_id(f["ref_id"], f["reason"])
         for f in prov["flags"]
         if f["reason"] not in _WORK_ONLY_REASONS
+        and not (
+            f["reason"] == "hand_written_code"
+            and parse_ref(f["ref_id"]).id in on_work
+        )
     }
     assert expected
     assert expected - reached == set()
@@ -166,8 +178,9 @@ def test_column_lineage_walk_follows_multi_writer_hop_ids():
             "is_intermediate": work,
         }
 
-    def row(order, src, hop):
+    def row(order, src, hop, *fed_by):
         return {
+            "fed_by": list(fed_by),
             "id": f"lc{order}",
             "mart_column_id": "out",
             "source_column_id": src,
@@ -193,7 +206,12 @@ def test_column_lineage_walk_follows_multi_writer_hop_ids():
             {"id": "out", "table_id": "t_out", "name": "A"},
         ],
         "lineage_chain": [
-            row(1, "mid", hop_id("J", "out", "mid", 1)),
+            row(
+                1,
+                "mid",
+                hop_id("J", "out", "mid", 1),
+                hop_id("J", "mid", "src", 0),
+            ),
             row(2, "src", hop_id("J", "mid", "src", 0)),
         ],
     }
@@ -248,6 +266,7 @@ def _transformations(events):
 
 
 def test_statements_facet_holds_the_jobs_statements(prov, events):
+    name = {t["id"]: f"{t['libref']}.{t['name']}" for t in prov["tables"]}
     for job in prov["jobs"]:
         facet = _statements_facet(events[job["name"]])
         want = [
@@ -256,6 +275,7 @@ def test_statements_facet_holds_the_jobs_statements(prov, events):
                 for k, v in s.items()
                 if k not in ("job_id", "query_aliases")
             }
+            | {"writes": [name[t] for t in s["writes"]]}
             for s in prov["statements"]
             if s["job_id"] == job["id"]
         ]
@@ -336,28 +356,31 @@ def test_a_transformation_without_a_statement_says_why_and_is_emitted(events):
         "macro_unresolved",
         "no_code",
     }
-    assert any(t["noStatementReason"] == "log_origin" for t in bare)
+    assert any(t["noStatementReason"] == "no_code" for t in bare)
 
 
 def test_a_log_only_hop_still_reaches_openlineage(prov, events):
     (job,) = [j for j in prov["jobs"] if j["name"] == "STG_ROUTES"]
+    logged = {
+        s["id"]
+        for s in prov["statements"]
+        if s["job_id"] == job["id"] and s["location"]["kind"] == "log"
+    }
     log_only = [
-        h
-        for h in prov["lineage_chain"]
-        if h["job_id"] == job["id"]
-        and h["no_statement_reason"] == "log_origin"
+        h for h in prov["lineage_chain"] if h["statement_id"] in logged
     ]
     assert log_only and all(h["unmappable_reason"] is None for h in log_only)
     emitted = _transformations({"STG_ROUTES": events["STG_ROUTES"]})
-    assert [t for t in emitted if t.get("noStatementReason") == "log_origin"]
+    assert [t for t in emitted if t.get("statementId") in logged]
 
 
 def test_a_hop_with_a_reason_and_one_with_a_statement_share_a_path():
     from sas_lineage.ids import hop_id
     from sas_lineage.openlineage.column_lineage import build_facets
 
-    def row(order, src, target, hop, **link):
+    def row(order, src, target, hop, fed_by=(), **link):
         return {
+            "fed_by": list(fed_by),
             "id": f"lc{order}",
             "mart_column_id": "out",
             "source_column_id": src,
@@ -387,6 +410,7 @@ def test_a_hop_with_a_reason_and_one_with_a_statement_share_a_path():
                 "mid",
                 "out",
                 hop_id("J", "out", "mid"),
+                fed_by=[hop_id("J", "mid", "src")],
                 statement_id=None,
                 no_statement_reason="macro_unresolved",
             ),
@@ -428,7 +452,9 @@ def test_hop_statements_align_with_steps_and_terminal_id(events):
         last = hops[-1]
         assert t.get("statementId") == last.get("statementId")
         assert t.get("noStatementReason") == last.get("noStatementReason")
-        assert all(len(h) <= 3 for h in hops)
+        said = {"step", "logic", "statementId", "noStatementReason"}
+        said |= {"confirmedByPerson", "statementChain"}
+        assert all(set(h) <= said for h in hops)
         assert all("step" in h and "logic" in h for h in hops)
         assert ("statementId" in t) != ("noStatementReason" in t)
 
@@ -446,3 +472,21 @@ def test_job_facet_lists_flow_names_and_fields_carry_ordinals(prov, events):
         if "ordinal" in f
     ]
     assert ordinals and min(ordinals) == 1
+
+
+def test_fields_carry_the_format_and_length_of_provenance(prov, events):
+    facts = ("format", "format_evidence", "length", "length_evidence")
+    tables = {t["id"]: f"{t['libref']}.{t['name']}" for t in prov["tables"]}
+    stated = {
+        (tables[c["table_id"]], c["name"]): {k: c[k] for k in facts if k in c}
+        for c in prov["columns"]
+    }
+    seen = {
+        (d["name"], name): {k: f[k] for k in facts if k in f}
+        for d in _datasets(events)
+        for name, f in d["facets"]["wraith_dataset"]["fields"].items()
+    }
+    assert seen == {key: stated[key] for key in seen}
+    assert any("format" in f for f in seen.values())
+    # no stated format: no format keys, the length stays
+    assert any("length" in f and "format" not in f for f in seen.values())

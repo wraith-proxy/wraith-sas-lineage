@@ -17,9 +17,30 @@ workbook per flow (`--excel <folder>`).
 | Peak RSS | 1,127 MB |
 | Machine | 6 CPUs, 31 GB RAM, single process |
 
-A 100-job, 8-flow run takes about 4 s and 55 MB, so the large run costs
-about 0.1 s per job against 0.04 s per job at small size: mildly
-super-linear. Parsing is single-threaded.
+The large run was measured before the work on column lineage and has not been
+repeated. A 100-job, 8-flow run then took about 4 s and 55 MB, so the large
+run cost about 0.1 s per job against 0.04 s per job at small size: mildly
+super-linear. The same small run now takes 12 s and 107 MB (load average about
+6). Parsing is single-threaded.
+
+## The bus estate
+
+The bus fixture estate (`tests/fixtures/bus/jobs`, `--estate bus`, code
+only) was timed in CPU seconds (`user`) on a shared 6-CPU machine with a
+load average of 7 to 10.
+
+| Code | CPU time |
+|---|---|
+| Before the work on column lineage (244ca1b, fewer jobs) | 1.9 s |
+| Each place read from the top of the program (90b3f52) | 32 s |
+| Now | 5.3 s |
+
+The macro values at a place are read on from the last statement end already
+read, so that reading grows with the length of a program and not with its
+square. The blanking of comments, the SQL tokens and the cut into steps of a
+text already seen are not worked out again.
+
+One program of 100 short steps took 1.3 s, and one of 400 steps 4.4 s.
 
 ## Run it
 

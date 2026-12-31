@@ -1,0 +1,11 @@
+version: 2
+models:
+- name: fuel
+  description: Settled from a Stub by the settle-stub skill; see its case file.
+  data_tests:
+  - matches_sas:
+      name: matches_sas_fuel
+      arguments:
+        sas_name: fuel
+      config:
+        enabled: "{{ target.type == 'duckdb' }}"

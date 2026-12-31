@@ -191,6 +191,59 @@ def test_loader_table_lineage_round_trip(tmp_path: Path):
     assert meta == ("A5CGXK2Q.BE0001XY", 1)
 
 
+def test_gaps_round_trip(tmp_path: Path):
+    import sqlite3
+
+    gap = {
+        "id": "gap_aabbccddeeff",
+        "job_id": "job_aabbccddeeff",
+        "step_name": "macro_mystery",
+        "table_id": "tbl_aabbccddeeff",
+        "column_id": "col_aabbccddeeff",
+        "reason": "macro_not_supplied",
+        "context": "the code of %mystery was not supplied",
+        "macro": "mystery",
+        "location": {
+            "kind": "file",
+            "path": "J.sas",
+            "start_line": 4,
+            "end_line": 4,
+        },
+        "source_table_ids": ["tbl_aabbccddeeff"],
+    }
+    of_table = gap | {
+        "id": "gap_112233445566",
+        "column_id": None,
+        "macro": None,
+        "reason": "job_not_supplied",
+        "location": None,
+        "source_table_ids": [],
+    }
+    made = _MINIMAL_PROVENANCE["columns"][0] | {
+        "generated_in": ["job_aabbccddeeff"]
+    }
+    db = tmp_path / "test.db"
+    _load(
+        db,
+        _MINIMAL_PROVENANCE | {"gaps": [gap, of_table], "columns": [made]},
+    )
+
+    conn = sqlite3.connect(db)
+    conn.row_factory = sqlite3.Row
+    rows = {r["id"]: dict(r) for r in conn.execute("SELECT * FROM gaps")}
+    generated = conn.execute("SELECT generated_in FROM columns").fetchone()[0]
+    conn.close()
+    whole, bare = rows["gap_aabbccddeeff"], rows["gap_112233445566"]
+    assert whole["macro"] == "mystery"
+    assert json.loads(whole["location"]) == gap["location"]
+    assert json.loads(whole["source_table_ids"]) == ["tbl_aabbccddeeff"]
+    assert (bare["column_id"], bare["macro"], bare["location"]) == (
+        *(None, None, None),
+    )
+    assert json.loads(bare["source_table_ids"]) == []
+    assert json.loads(generated) == ["job_aabbccddeeff"]
+
+
 def test_loader_job_frequency(tmp_path: Path, provenance_file: Path):
     import sqlite3
 

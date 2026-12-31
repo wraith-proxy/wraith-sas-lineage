@@ -170,7 +170,7 @@ NOTE: Mapping columns ...
 141                    format = $120.
 142                    label = 'ROUTE_LONG_NAME',
 143                 ROUTE_TYPE length = 8
-144                    format = 3.
+144                    format = ROUTETYPE.
 145                    label = 'ROUTE_TYPE',
 146                 (datetime()) as LOAD_DTTM length = 8
 147                    format = DATETIME20.
@@ -285,7 +285,7 @@ NOTE: PROCEDURE SQL used (Total process time):
 251              attrib AGENCY_ID length = $10 format = $10. label = 'AGENCY_ID';
 252              attrib ROUTE_SHORT_NAME length = $30 format = $30. label = 'ROUTE_SHORT_NAME';
 253              attrib ROUTE_LONG_NAME length = $120 format = $120. label = 'ROUTE_LONG_NAME';
-254              attrib ROUTE_TYPE length = 8 format = 3. label = 'ROUTE_TYPE';
+254              attrib ROUTE_TYPE length = 8 format = ROUTETYPE. label = 'ROUTE_TYPE';
 255              attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
 256                 call missing(of _all_);
 257                 stop;

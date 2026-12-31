@@ -1,5 +1,7 @@
 """Edge merge: pure reconciliation of code edges against log edges."""
 
+import pytest
+
 from sas_lineage.flag_refs import (
     StepRef,
     column_ref,
@@ -322,18 +324,34 @@ def test_custom_transform_with_a_code_edge_on_its_target_is_mapped():
     assert flags == []
 
 
-def test_hop_that_reaches_no_terminal_is_flagged_on_the_hop():
-    # W.a -> W.b, and nothing persists W.b: no stitched row for either hop
-    edges = [_hop("A", "W.b", "W.a"), _hop("A", "P.out", "P.src")]
+def test_a_trail_ends_at_the_last_temporary_column_nothing_persists():
+    # W.a -> W.b, and nothing persists W.b
+    edges = [
+        _hop("A", "W.a", "P.src"),
+        _hop("A", "W.b", "W.a"),
+        _hop("A", "P.out", "P.src"),
+    ]
     merge_log_edges(edges, [])
 
     rows, flags = stitch_chains(edges, intermediate={"W.a", "W.b"})
 
-    assert [r.mart_column_id for r in rows] == ["P.out"]
-    assert [(f.reason, f.ref_id) for f in flags] == [
-        (FlagReason.UNSTITCHED_HOP, edge_ref(edges[0].hop_id))
+    assert sorted(
+        (r.mart_column_id, r.chain_order, r.source_column_id) for r in rows
+    ) == [
+        ("P.out", 1, "P.src"),
+        ("W.b", 1, "W.a"),
+        ("W.b", 2, "P.src"),
     ]
-    assert edges[0].hop_id in flags[0].context
+    assert flags == []
+
+
+def test_temporary_columns_that_feed_each_other_still_give_their_hops():
+    edges = [_hop("A", "W.a", "W.b"), _hop("A", "W.b", "W.a")]
+    merge_log_edges(edges, [])
+
+    rows, _ = stitch_chains(edges, intermediate={"W.a", "W.b"})
+
+    assert {r.hop_id for r in rows} == {e.hop_id for e in edges}
 
 
 def test_untyped_code_edge_that_differs_from_metadata_is_flagged():
@@ -435,3 +453,41 @@ def test_declared_hop_keeps_the_statement_of_its_dropped_code_twin():
     kept, _ = reconcile_declared_edges([declared, code])
 
     assert [e.statement_id for e in kept] == ["stmt_1"]
+
+
+def test_hops_of_a_column_with_a_writer_count_difference_say_so():
+    c1 = _edge("A")
+    m1 = _meta(step="First")
+    m2 = _meta(step="Second", src="t")
+    m3 = _meta(step="Second")
+    other = _edge("A", mart="other")
+
+    merged, _ = merge_metadata_edges([c1, other], [m1, m2, m3])
+
+    reasons = {(e.mart_column_id, e.unmappable_reason) for e in merged}
+    assert reasons == {("m", "step_count_mismatch"), ("other", None)}
+
+
+def test_two_writing_steps_do_not_double_a_metadata_hop():
+    first, second = _edge("A"), _edge("A", src="t")
+    second.step_name = "APPEND_2"
+    declared = [_meta(), _meta(src="t")]
+
+    merged, _ = merge_metadata_edges([first, second], declared)
+
+    assert [e.source_column_id for e in merged] == ["s", "t"]
+    assert len({e.hop_id for e in merged}) == 2
+
+
+@pytest.mark.parametrize(
+    "written, flagged", [("x = a + b;", 0), ("x = a - b;", 1)]
+)
+def test_statement_text_is_compared_as_its_expression(written, flagged):
+    declared, coded = _edge("A"), _edge("A")
+    declared.evidence = Evidence.METADATA_MACRO
+    declared.transformation_logic = "a + b"
+    coded.transformation_logic = written
+
+    _, flags = reconcile_declared_edges([declared, coded])
+
+    assert len(flags) == flagged

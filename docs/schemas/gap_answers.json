@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.thomaspeoples.com/gitea-repos/wraith-sas-lineage/schemas/gap_answers.json",
+  "title": "gap_answers",
+  "description": "The answers a person gave to Gaps, read by `sas-parse --gap-answers`. The file is local: it quotes the SAS of the estate.",
+  "type": "object",
+  "required": ["answers"],
+  "additionalProperties": false,
+  "properties": {
+    "answers": {
+      "type": "array",
+      "items": {
+        "oneOf": [{"$ref": "#/$defs/hops"}, {"$ref": "#/$defs/macro_value"}, {"$ref": "#/$defs/columns"}]
+      }
+    }
+  },
+  "$defs": {
+    "hops": {
+      "type": "object",
+      "required": ["job", "table", "column", "reason", "macro", "verdict", "fingerprint", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "job": {"type": "string"},
+        "table": {"type": "string", "description": "The Gap's table, as LIBREF.NAME."},
+        "column": {"type": ["string", "null"], "description": "The Gap's column; null when no column of its table is known, and each hop then has `to`."},
+        "reason": {"type": "string", "description": "The Gap's reason."},
+        "macro": {"type": ["string", "null"]},
+        "verdict": {"enum": ["accepted", "rejected"]},
+        "hops": {
+          "type": "array",
+          "minItems": 1,
+          "description": "For an accepted answer: where the column comes from.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["table", "column", "line"],
+                "additionalProperties": false,
+                "properties": {
+                  "to": {"type": "string", "description": "Only when the answer's column is null: the column of the Gap's table this hop fills. The line, or a later step that reads the table, names it."},
+                  "table": {"type": "string", "description": "Source table, as LIBREF.NAME."},
+                  "column": {"type": "string"},
+                  "line": {"type": "string", "description": "One whole line of SAS, from the code the fingerprint covers, that shows the hop."}
+                }
+              },
+              {
+                "type": "object",
+                "required": ["made_in_step", "line"],
+                "additionalProperties": false,
+                "properties": {
+                  "to": {"type": "string"},
+                  "made_in_step": {"const": true, "description": "No source: the step makes the value."},
+                  "line": {"type": "string"}
+                }
+              }
+            ]
+          }
+        },
+        "fingerprint": {"type": "string", "description": "Copied from `sas-parse --show-gap`."},
+        "date": {"type": "string", "description": "When the person answered."}
+      },
+      "if": {"properties": {"verdict": {"const": "accepted"}}},
+      "then": {"required": ["hops"]}
+    },
+    "macro_value": {
+      "type": "object",
+      "description": "A macro value the code does not say, such as the count of a `%do`.",
+      "required": ["job", "macro_variable", "value", "source", "verdict", "fingerprint", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "job": {"type": "string"},
+        "macro_variable": {"type": "string"},
+        "value": {"type": "string"},
+        "source": {"type": "string", "description": "What shows the value, as the person was told."},
+        "verdict": {"enum": ["accepted", "rejected"]},
+        "fingerprint": {"type": "string", "description": "Copied from the macro value line of `sas-parse --show-gap`; for the count of a `%do`, from the Gap of the loop."},
+        "date": {"type": "string", "description": "When the person answered."}
+      }
+    },
+    "columns": {
+      "type": "object",
+      "description": "Every column of a table PROC IMPORT makes from a file that is not read.",
+      "required": ["job", "table", "columns", "source", "verdict", "fingerprint", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "job": {"type": "string"},
+        "table": {"type": "string", "description": "The imported table, as LIBREF.NAME."},
+        "columns": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "All its columns, as the import leaves them."},
+        "source": {"type": "string", "description": "What shows the columns, as the person was told."},
+        "verdict": {"enum": ["accepted", "rejected"]},
+        "fingerprint": {"type": "string", "description": "Copied from `sas-parse --show-gap`."},
+        "date": {"type": "string", "description": "When the person answered."}
+      }
+    }
+  }
+}

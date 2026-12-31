@@ -128,7 +128,7 @@ proc sql;
             format = $120.
             label = 'LINE_NAME',
          ROUTE_TYPE length = 8
-            format = 3.
+            format = ROUTETYPE.
             label = 'ROUTE_TYPE'
    from &SYSLAST
       where ROUTE_TYPE = 3
@@ -231,7 +231,7 @@ LIBNAME STG BASE "/saswork/bus/stg";
       attrib AGENCY_ID length = $10 format = $10. label = 'AGENCY_ID';
       attrib LINE_NUMBER length = $30 format = $30. label = 'LINE_NUMBER';
       attrib LINE_NAME length = $120 format = $120. label = 'LINE_NAME';
-      attrib ROUTE_TYPE length = 8 format = 3. label = 'ROUTE_TYPE';
+      attrib ROUTE_TYPE length = 8 format = ROUTETYPE. label = 'ROUTE_TYPE';
          call missing(of _all_);
          stop;
       run;

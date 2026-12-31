@@ -1,5 +1,9 @@
 """Query aliases naming a temporary table list the real tables behind it."""
 
+import pytest
+
+from .conftest import table_id as _table_id
+
 _TWO_HOPS = (
     "proc sql;\n"
     "   create table WORK.FIRST as\n"
@@ -10,15 +14,6 @@ _TWO_HOPS = (
     "   select w.X as X from WORK.SECOND as w;\n"
     "quit;\n"
 )
-
-
-def _table_id(parsed: dict, libref: str, name: str) -> str:
-    (found,) = [
-        t["id"]
-        for t in parsed["tables"]
-        if (t["libref"], t["name"]) == (libref, name)
-    ]
-    return found
 
 
 def _alias(parsed: dict, alias: str) -> dict:
@@ -213,10 +208,94 @@ _SORT_ONLY = (
 
 
 def test_work_table_written_by_proc_sort_is_literal_only(parse_jobs):
+    # PROC SORT copies every variable of its input unchanged, so the
+    # column a later query reads from the sorted table is SRC.ONE's:
+    # the table is not literal-only.
     parsed = parse_jobs({"JOB_A": _SORT_ONLY})
     found = _alias(parsed, "s")
-    assert found["resolves_to"] == []
-    assert _flagged_tables(parsed, "literal_only_temp_table") == {
-        f"table:{found['table_id']}"
-    }
+    assert found["resolves_to"] == [_table_id(parsed, "SRC", "ONE")]
+    assert _flagged_tables(parsed, "literal_only_temp_table") == set()
     assert "unreached_temp_table" not in _reasons(parsed)
+
+
+def _file_hops(parsed: dict) -> dict[str, set[str]]:
+    """What feeds each column of WORK.T, as `table.column`."""
+    tables = {t["id"]: t["name"] for t in parsed["tables"]}
+    columns = {c["id"]: c for c in parsed["columns"]}
+    out = _work_id(parsed, "T")
+    found: dict[str, set[str]] = {}
+    for hop in parsed["lineage_chain"]:
+        to = columns[hop["mart_column_id"]]
+        source = columns[hop["source_column_id"]]
+        if to["table_id"] == out:
+            found.setdefault(to["name"].lower(), set()).add(
+                f"{tables[source['table_id']]}.{source['name'].lower()}"
+            )
+    return found
+
+
+def _data_t(body: str) -> str:
+    return f"data t;\n{body}run;\n"
+
+
+def test_each_input_reads_the_infile_that_ran_before_it(parse_jobs):
+    code = _data_t(
+        "infile 'a.txt';\ninput x y;\ninfile 'b.txt';\ninput z;\nw = x + z;\n"
+    )
+    assert _file_hops(parse_jobs({"JOB_A": code})) == {
+        "x": {"a.txt.x"},
+        "y": {"a.txt.y"},
+        "z": {"b.txt.z"},
+        "w": {"a.txt.x", "b.txt.z"},
+    }
+
+
+def test_each_fileref_is_settled_and_a_branch_leaves_both(parse_jobs):
+    code = "filename a '/d/a.txt';\nfilename b '/d/b.txt';\n" + _data_t(
+        "if 1 < _n_ then infile a;\nelse infile b;\ninput z;\n"
+    )
+    found = _file_hops(parse_jobs({"JOB_A": code}))
+    assert found == {"z": {"/d/a.txt.z", "/d/b.txt.z"}}
+
+
+def test_a_conditional_second_infile_keeps_the_first_possible(parse_jobs):
+    code = _data_t(
+        "infile 'a.txt';\ninput x;\nif x then infile 'b.txt';\ninput z;\n"
+    )
+    found = _file_hops(parse_jobs({"JOB_A": code}))
+    assert found["x"] == {"a.txt.x"}
+    assert found["z"] == {"a.txt.z", "b.txt.z", "a.txt.x"}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "input q;\ninfile 'a.txt';\ninput x;\ninfile 'b.txt';\ninput z;\n",
+        "if _n_ > 1 then infile 'a.txt';\nelse put;\ninput x;\n"
+        "infile 'b.txt';\ninput z;\n",
+        "infile 'a.txt';\ninput x;\ninfile 'b.txt';\ninput z;\n"
+        "y = _infile_;\n",
+        "infile 'a.txt';\ninput x;\ninfile datalines;\ninput z;\n"
+        "datalines;\n1\n2\n;\n",
+        "infile cards;\ninput x;\ninfile 'b.txt';\ninput z;\ncards;\n1\n;\n",
+    ],
+)
+def test_a_file_that_cannot_be_told_is_a_gap_and_no_hop(parse_jobs, body):
+    parsed = parse_jobs({"JOB_A": _data_t(body)})
+    assert _file_hops(parsed) == {}
+    assert "step_not_read" in [g["reason"] for g in parsed["gaps"]]
+
+
+def test_one_infile_is_read_as_before(parse_jobs):
+    code = _data_t("infile 'a.txt';\ninput x;\ny = x;\n")
+    found = _file_hops(parse_jobs({"JOB_A": code}))
+    assert found == {"x": {"T_FILE.x"}, "y": {"T_FILE.x"}}
+
+
+def test_the_word_infile_in_a_text_names_no_file(parse_jobs):
+    code = _data_t(
+        "infile 'a.txt';\nif _n_ = 1 then input h;\ninput x;\n"
+        "put \"check the infile statement\";\nput 'bad infile row';\n"
+    )
+    found = _file_hops(parse_jobs({"JOB_A": code}))
+    assert found == {"h": {"a.txt.h"}, "x": {"a.txt.x"}}

@@ -73,7 +73,8 @@ def test_metadata_only_job_level_columns_match_the_key(tmp_path):
             (c["to"], s)
             for c in job["columns"]
             for s in c["from"]
-            if not s.startswith("FILE:")
+            # A hand-written program is in no metadata run.
+            if not s.startswith("FILE:") and "trigger" in job
         }
         # These two hops are seen only in the log, so metadata alone may
         # miss them; any other missing pair is a real failure.

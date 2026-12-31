@@ -18,10 +18,13 @@ This syncs all dependencies and installs pre-commit hooks.
 ## Running tests
 
 ```bash
-uv run poe test
+uv run poe test        # no coverage, faster
+uv run poe test-ci     # what CI runs: coverage must stay above 80%
 ```
 
-Coverage must stay above 80%. The suite runs without any external services — no SAS licence, no database connections, no network.
+The suite needs no external services: no SAS licence and no database server. The package test downloads the build tool the first time it runs; nothing else uses the network.
+
+The tests also score how much of the bus estate's lineage is found. Every run prints the score at the end. To read it alone, run `uv run pytest tests/test_trace_score.py`. `tests/trace_score.json` records each number as `[found, missed]`, with the invented hops. A test fails when fewer are found, or more are missed or invented. When it warns that the score has risen, record the new numbers there.
 
 ## Code style
 

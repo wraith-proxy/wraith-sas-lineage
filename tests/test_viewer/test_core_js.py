@@ -612,29 +612,66 @@ def test_the_bus_hop_node_headlines_the_first_non_copy_step(js, bus):
     assert hop["statementId"] == own != inp["statement_id"]
 
 
-def test_a_bus_copy_hop_is_a_plain_chip(js, bus):
+def test_a_bus_copy_hop_is_a_row_that_says_copy(js, bus):
     st = _state(["ODS.JOURNEY.JOURNEY_ID"], depth="all", dir="up")
     g = js("C.graph(data, state)", bus, st)
     copies = [h for h in g["hops"] if h["kind"] == "copy"]
     assert copies and all(h["more"] == 0 for h in copies)
-    plain = [e for e in g["edges"] if e["plain"]]
-    assert plain and all(e["chip"] for e in plain)
+    rows = [r for b in g["boxes"] for r in b["rows"]]
+    plain = [r for r in rows if r["kind"] == "copy"]
+    assert plain and all(r["logic"] == "copy" for r in plain)
 
 
-def test_a_hop_without_a_statement_is_a_gap_with_a_reason(js, bus):
-    (one,) = [
-        (ds, f, i)
-        for ds, cols in bus["columns"].items()
-        for f, v in cols.items()
-        for i in v["inputs"]
-        if i["no_statement_reason"] == "log_origin"
-    ][:1]
-    ds, col, inp = one
-    frm = json.dumps({"ds": inp["ds"], "col": inp["field"]})
-    to = json.dumps({"ds": ds, "col": col})
-    cls = js(f"C.classifyInput(data, {frm}, {to}, {json.dumps(inp)})", bus)
+def test_a_hop_without_a_statement_is_a_gap_with_a_reason(js):
+    inp = {
+        "ds": "ds:A.S",
+        "field": "X",
+        "path": [{"step": "S", "logic": "a.Y"}],
+        "hop_statements": [{"no_statement_reason": "log_origin"}],
+        "statement_id": None,
+        "no_statement_reason": "log_origin",
+    }
+    frm = json.dumps({"ds": "ds:A.S", "col": "X"})
+    to = json.dumps({"ds": "ds:B.T", "col": "X"})
+    data = {"nodes": [], "edges": [], "statements": {}}
+    cls = js(f"C.classifyInput(data, {frm}, {to}, {json.dumps(inp)})", data)
     assert cls["gap"]["reason"] == "log_origin"
     assert cls["gap"]["text"].startswith("No Statement")
+
+
+def test_a_hop_shows_the_statement_chain_of_its_step(js):
+    def said(kind, first, last, path, text):
+        at = {"kind": kind, "path": path}
+        return {
+            "location": at | {"start_line": first, "end_line": last},
+            "text": text,
+        }
+
+    chain = [
+        said("file", 3, 3, "jobs/a.sas", "set work.a;"),
+        said("file", 4, 6, None, "x = y\n + 1;"),
+        said("log", 20, 21, "run.log", "z = x;"),
+    ]
+    inp = {
+        "ds": "ds:A.S",
+        "field": "X",
+        "path": [{"step": "S", "logic": "a.Y", "statement_chain": chain}],
+        "hop_statements": [{"no_statement_reason": "no_code"}],
+    }
+    frm = json.dumps({"ds": "ds:A.S", "col": "X"})
+    to = json.dumps({"ds": "ds:B.T", "col": "X"})
+    data = {"nodes": [], "edges": [], "statements": {}, "flags": {}}
+    shown = js(
+        f"C.hopDetail(data, Object.assign({{from: {frm}, to: {to}, "
+        f"job: 'j'}}, C.classifyInput(data, {frm}, {to}, "
+        f"{json.dumps(inp)}))).chain",
+        data,
+    )
+    assert shown == [
+        {"where": "jobs/a.sas, line 3", "text": "set work.a;"},
+        {"where": "lines 4-6", "text": "x = y\n + 1;"},
+        {"where": "run log run.log, lines 20 to 21", "text": "z = x;"},
+    ]
 
 
 # ---------------------------------------------------------- drawer helpers
@@ -671,6 +708,22 @@ def _stmt(aliases, text="select a.X from t as a"):
         "location": {"kind": "file", "path": "J.sas", "start_line": 10},
         "query_aliases": aliases,
     }
+
+
+def test_a_log_statement_is_located_by_its_log_line_range(js):
+    """Other log lines sit between, so no single line can be named."""
+    stmt = {
+        "location": {
+            "kind": "log",
+            "path": "J.log",
+            "start_line": 3,
+            "end_line": 7,
+        }
+    }
+    assert (
+        js("C.locationText(data, {start: 2, end: 2})", stmt)
+        == "run log J.log, lines 3 to 7"
+    )
 
 
 def test_resolves_to_is_used_only_when_it_has_exactly_one_entry(js):
@@ -762,10 +815,10 @@ def test_field_paths_group_per_hop_on_fan_in(js):
     ]
 
 
-# ------------------------------------------------------ parallel job chips
+# ----------------------------------------------------------- parallel jobs
 
 
-def test_parallel_jobs_on_one_column_edge_share_one_chip(js):
+def test_parallel_jobs_share_one_column_edge_and_one_table_link(js):
     specs = [
         ("JOB_A", "B.T", {"X": [_copy("A.S", "X")]}),
         ("JOB_B", "B.T", {"X": [_copy("A.S", "X")]}),
@@ -774,13 +827,11 @@ def test_parallel_jobs_on_one_column_edge_share_one_chip(js):
     data = build_viewer_data(_events(specs))
     g = js("C.graph(data, state)", data, _state(["B.T.X"]))
     (edge,) = g["edges"]
-    assert edge["chip"] == "JOB_A +2"
     assert edge["jobs"] == ["job:JOB_A", "job:JOB_B", "job:JOB_C"]
-    assert edge["plain"] is True and len(edge["hops"]) == 3
-    assert js('C.chipLabel(["job:Z"])') == "Z"
+    assert len(edge["hops"]) == 3
     t = js("C.graph(data, state)", data, _state(["B.T"], depth=1))
     (link,) = t["tableLinks"]
-    assert link["chip"] == "JOB_A +2"
+    assert link["jobs"] == ["job:JOB_A", "job:JOB_B", "job:JOB_C"]
 
 
 def test_the_table_view_lists_every_parallel_job(js):
@@ -985,7 +1036,7 @@ def test_a_copy_hop_takes_its_statement_from_any_step_that_has_one(js, bus):
     assert hop["kind"] == "copy"
     assert hop["gap"] is None
     assert hop["statementId"] in bus["statements"]
-    assert hop["headline"]["step"] == "Keep each day type once"
+    assert hop["headline"]["step"] == "Load MART.DIM_DAY_TYPE"
 
 
 def _classify(js, path, hop_statements, statement_id=None):
@@ -1037,3 +1088,354 @@ def test_logic_hop_is_a_gap_only_when_no_step_has_a_statement(js):
     )
     assert got["statementId"] is None
     assert got["gap"]["reason"] == "log_origin"
+
+
+def test_a_trail_says_what_a_person_confirmed_is_made(js):
+    data = {
+        "columns": {
+            "ds:MART.A": {"c": {"confirmed_by_person": True, "inputs": []}}
+        },
+        "nodes": [],
+        "gaps": {},
+    }
+    key = "{ds: 'ds:MART.A', col: 'c'}"
+    assert js(f"C.stepBack(data, {key}).confirmed", data) is True
+    assert js(f"C.trail(data, {key}).confirmed.length", data) == 1
+
+
+def _merged_data():
+    """L.T.X: many paths from L.S.A, one from L.S.B."""
+    steps = [("one", "a + 1"), ("two", "a + 2")]
+    events = _events(
+        [("J", "L.T", {"X": [("L.S", "A", steps), ("L.S", "B", steps)]})]
+    )
+    fields = events[0]["outputs"][0]["facets"]["columnLineage"]["fields"]
+    a = fields["X"]["inputFields"][0]["transformations"]
+    a[0]["pathsMerged"] = True
+    # One entry for each Statement of the last hop.
+    a.append(dict(a[0]))
+    return build_viewer_data(events)
+
+
+def test_steps_on_many_paths_are_marked_and_not_counted_as_a_path(js):
+    data = _merged_data()
+    key = "{ds:'ds:L.T',col:'X'}"
+
+    hops = js(f"C.stepBack(data,{key}).hops", data)
+    (group,) = js(f"C.fieldPaths(data,{key})", data)
+    counted = js(f"C.pathCount(C.fieldPaths(data,{key}))", data)
+
+    assert {h["from"]["col"]: h["merged"] for h in hops} == {
+        "A": True,
+        "B": False,
+    }
+    assert [(p["from"]["col"], p["merged"]) for p in group["paths"]] == [
+        ("A", True),
+        ("A", True),
+        ("B", False),
+    ]
+    assert group["inputs"] == 2
+    assert counted == "1, and 1 source on many paths"
+
+
+# --------------------------------------------------------------- job boxes
+
+
+def _key_jobs():
+    return json.loads((BUS / "expected_lineage.json").read_text())["jobs"]
+
+
+def _bare(id_):
+    return id_.split(":", 1)[1]
+
+
+def _tables(ids):
+    """Table names, without the raw files the answer key leaves out."""
+    return sorted(_bare(i) for i in ids if not _bare(i).startswith("FILE"))
+
+
+def _column(name):
+    """A file's column by its name alone: the key calls the file by its
+    fileref, the data by its path."""
+    return "FILE." + name.rsplit(".", 1)[1] if name[:4] == "FILE" else name
+
+
+def _name(key):
+    return f"{_bare(key['ds'])}.{key['col']}"
+
+
+def _graph(js, data, tokens, **kw):
+    state = _state(tokens, depth="all", **kw)
+    return js("C.graph(data, state, {cap: 1000})", data, state)
+
+
+def _boxes(g):
+    """Boxes by job name. A job is drawn once."""
+    names = [_bare(b["job"]) for b in g["boxes"]]
+    assert len(names) == len(set(names)), names
+    return dict(zip(names, g["boxes"]))
+
+
+def test_a_job_is_one_box_with_one_line_per_table(js, bus):
+    g = _graph(js, bus, ["FL_BUS_DAILY"])
+    boxes = _boxes(g)
+    shown = {c["name"] for c in g["cards"]}
+    key = _key_jobs()
+    for job, box in boxes.items():
+        reads = {t for t in key[job]["reads"] if t in shown}
+        writes = {t for t in key[job]["writes"] if t in shown}
+        assert _tables(box["reads"]) == sorted(reads), job
+        assert _tables(box["writes"]) == sorted(writes), job
+        assert box["rows"] == []
+    assert sorted(map(_bare, boxes["STG_TRIPS"]["reads"])) == [
+        "RAW.CALENDAR",
+        "RAW.TRIPS",
+        "STG.ROUTES",
+    ]
+    assert sorted(map(_bare, boxes["STG_TRIPS"]["writes"])) == [
+        "STG.TRIPS",
+        "STG.TRIP_REJECTS",
+    ]
+    assert len(boxes["MART_DIM_LINE"]["reads"]) == 2
+    assert len(boxes["MART_DIM_LINE"]["writes"]) == 2
+    stop = boxes["MART_DIM_STOP"]
+    assert "ds:MART.DIM_STOP" in stop["reads"]
+    assert stop["writes"] == ["ds:MART.DIM_STOP"]
+
+
+def test_a_box_has_a_row_for_each_column_with_the_keys_sources(js, bus):
+    key = _key_jobs()
+    want = {}
+    for job, spec in key.items():
+        for col in spec["columns"]:
+            if col["from"]:
+                want.setdefault((job, col["to"]), set()).update(
+                    map(_column, col["from"])
+                )
+    tokens = sorted({to for _, to in want})
+    boxes = _boxes(_graph(js, bus, tokens))
+    got = {}
+    for job, box in boxes.items():
+        assert box["reads"] == [] and box["writes"] == [], job
+        for row in box["rows"]:
+            if not row["sources"]:
+                continue  # see test_a_column_with_no_source_has_a_row
+            assert (job, _name(row["to"])) not in got
+            got[job, _name(row["to"])] = {
+                _column(_name(s["from"])) for s in row["sources"]
+            }
+    assert got == want
+
+
+def test_two_jobs_that_load_the_same_thing_are_two_boxes(js):
+    specs = [
+        ("JOB_A", "B.T", {"X": [_copy("A.S", "X")]}),
+        ("JOB_B", "B.T", {"X": [_copy("A.S", "X")]}),
+    ]
+    data = build_viewer_data(_events(specs))
+    for tokens in (["B.T.X"], ["B.T"]):
+        boxes = _boxes(_graph(js, data, tokens))
+        assert sorted(boxes) == ["JOB_A", "JOB_B"], tokens
+    assert boxes["JOB_A"]["reads"] == ["ds:A.S"]
+    assert boxes["JOB_A"]["writes"] == ["ds:B.T"]
+
+
+def test_a_column_written_by_two_hops_is_one_row_that_keeps_both(js):
+    specs = [
+        (
+            "J",
+            "B.T",
+            {
+                "Y": [
+                    ("A.S", "P", [("First", "P + 1")]),
+                    ("A.S", "Q", [("Second", "Q * 2")]),
+                    ("A.S", "Y", []),
+                ],
+                "Z": [_copy("A.S", "Z")],
+            },
+        )
+    ]
+    data = build_viewer_data(_events(specs))
+    g = _graph(js, data, ["B.T.Y", "B.T.Z"])
+    y, z = _boxes(g)["J"]["rows"]
+    assert (y["name"], z["name"]) == ("Y", "Z")
+    ids = ["B.T.Y<A.S.P@J", "B.T.Y<A.S.Q@J", "B.T.Y<A.S.Y@J"]
+    assert [s["hop"] for s in y["sources"]] == ids
+    assert y["hop"] == ids[0]
+    assert (y["step"], y["logic"], y["more"]) == ("First", "P + 1", 1)
+    assert (z["step"], z["logic"], z["more"]) == ("", "copy", 0)
+
+
+def test_a_table_written_with_no_row_keeps_its_table_lines(js):
+    """A column search of one output must not lose the job's other one."""
+    specs = [
+        ("J", "B.T", {"X": [_copy("A.S", "X")]}),
+        ("J", "B.U", {"X": [_copy("A.S", "X")]}),
+    ]
+    data = build_viewer_data(_events(specs))
+    box = _boxes(_graph(js, data, ["B.T.X", "J"]))["J"]
+    assert [_name(r["to"]) for r in box["rows"]] == ["B.T.X"]
+    assert (box["reads"], box["writes"]) == (["ds:A.S"], ["ds:B.U"])
+
+
+def test_a_gap_sits_on_its_row(js):
+    cols = {c: [_copy("A.S", c)] for c in ("X", "Y")}
+    data = build_viewer_data(_events([("J", "B.T", cols)]))
+    fields = data["columns"]["ds:B.T"]
+    fields["X"]["inputs"][0]["statement_id"] = "st1"
+    fields["Y"]["inputs"][0]["no_statement_reason"] = "log_origin"
+    x, y = _boxes(_graph(js, data, ["B.T.X", "B.T.Y"]))["J"]["rows"]
+    assert x["gap"] is None
+    assert "only in the run log" in y["gap"]["text"]
+
+
+def test_every_job_that_reads_or_writes_a_shown_table_is_drawn(js, bus):
+    """A job that reads no table, or writes none, is a box all the same."""
+    g = _graph(js, bus, ["FL_BUS_DAILY"])
+    boxes = _boxes(g)
+    shown = {c["name"] for c in g["cards"]}
+    want = {
+        job
+        for job, spec in _key_jobs().items()
+        if shown & {*spec["reads"], *spec["writes"]}
+    }
+    assert set(boxes) == want
+    date = boxes["MART_DIM_DATE"]
+    assert (date["reads"], date["writes"]) == ([], ["ds:MART.DIM_DATE"])
+
+
+def test_a_job_that_only_reads_keeps_its_line_in(js):
+    data = build_viewer_data(
+        _events([("J", "B.T", {"X": [_copy("A.S", "X")]})])
+    )
+    data["edges"] = [e for e in data["edges"] if e[0] != "job:J"]
+    box = _boxes(_graph(js, data, ["J"]))["J"]
+    assert (box["reads"], box["writes"]) == (["ds:A.S"], [])
+
+
+def test_a_column_with_no_source_has_a_row(js, bus):
+    """The bus key lists each column that no source column feeds."""
+    key = _key_jobs()
+    want = {
+        (job, col["to"])
+        for job, spec in key.items()
+        for col in spec["columns"]
+        if not col["from"]
+    }
+    # Each of these is a column that no card can show: the viewer data has
+    # no such column, as the step is a Gap on the whole table.
+    not_shown = {
+        ("MART_ADHOC_COUNTS", "MART.DAY_RUNNING.LINE_NUMBER"),
+        ("MART_ADHOC_NAMES", "MART.PICKED_STOPS.ATCO_CODE"),
+        ("MART_LINE_LOAD_PROFILE", "MART.LINE_RUNNING.LINE_NUMBER"),
+    }
+    want -= not_shown
+    boxes = _boxes(_graph(js, bus, sorted({to for _, to in want})))
+    got = {
+        (job, _name(row["to"])): row
+        for job, box in boxes.items()
+        for row in box["rows"]
+        if not row["sources"]
+    }
+    assert set(got) == want
+    for row in got.values():
+        assert (row["hop"], row["logic"], row["gap"]) == (
+            None,
+            "no source column",
+            None,
+        )
+
+
+def _made(*jobs):
+    """Jobs that each write B.T, with X made in the job: no input."""
+    data = build_viewer_data(
+        _events([(job, "B.T", {"X": []}) for job in jobs])
+    )
+    fields = data["columns"].setdefault("ds:B.T", {})
+    fields.setdefault("X", {"inputs": [], "gaps": [], "flags": []})
+    return data
+
+
+def test_a_column_of_two_writers_has_a_row_only_in_the_job_named(js):
+    data = _made("JOB_A", "JOB_B")
+    data["columns"]["ds:B.T"]["X"]["generated"] = True
+    assert _graph(js, data, ["B.T.X"])["boxes"] == []
+    data["columns"]["ds:B.T"]["X"]["made_in"] = ["job:JOB_B"]
+    boxes = _boxes(_graph(js, data, ["B.T.X"]))
+    assert list(boxes) == ["JOB_B"]
+    assert [r["logic"] for r in boxes["JOB_B"]["rows"]] == ["no source column"]
+
+
+@pytest.mark.parametrize(
+    ("field", "reason"),
+    [
+        ({"gaps": ["gap1"], "generated": True}, "step not read"),
+        ({"flags": ["flg1"], "generated": True}, "macro unresolved"),
+        ({}, "Nothing is known behind this column"),
+    ],
+)
+def test_an_unknown_source_never_reads_as_none(js, field, reason):
+    data = _made("J")
+    data["gaps"]["gap1"] = {"job": "job:J", "reason": "step_not_read"}
+    data["flags"]["flg1"] = {
+        "reason": "macro_unresolved",
+        "severity": "error",
+    }
+    data["columns"]["ds:B.T"]["X"].update(field)
+    (row,) = _boxes(_graph(js, data, ["B.T.X"]))["J"]["rows"]
+    assert row["logic"] == "source not known"
+    assert reason in row["gap"]["text"]
+
+
+def test_a_row_shows_each_distinct_reason(js):
+    ins = [("A.S", c, [("Load", c)]) for c in ("P", "Q", "R")]
+    data = build_viewer_data(_events([("J", "B.T", {"Y": ins})]))
+    field = data["columns"]["ds:B.T"]["Y"]
+    for inp, why in zip(
+        field["inputs"], ["log_origin", "no_code", "log_origin"]
+    ):
+        inp["no_statement_reason"] = why
+    data["gaps"]["gap1"] = {"job": "job:J", "reason": "step_not_read"}
+    field["gaps"] = ["gap1"]
+    (row,) = _boxes(_graph(js, data, ["B.T.Y"]))["J"]["rows"]
+    assert row["gap"]["texts"] == [
+        "No Statement: this hop was found only in the run log",
+        "No Statement: this step has no code",
+        "Gap: step not read",
+    ]
+
+
+def test_the_table_view_lists_a_column_with_no_source(js):
+    data = _made("J")
+    data["gaps"]["gap1"] = {"job": "job:J", "reason": "step_not_read"}
+    data["columns"]["ds:B.T"]["X"]["gaps"] = ["gap1"]
+    rows = js(
+        "C.linkRows(data, C.graph(data, state))", data, _state(["B.T.X"])
+    )
+    assert [(r["from"], r["to"], r["job"]) for r in rows] == [
+        ("source not known", "B.T.X", "J")
+    ]
+    assert rows[0]["reason"] == "Gap: step not read"
+
+
+@pytest.mark.parametrize(
+    ("field", "notes"),
+    [
+        (
+            {"gaps": ["gap1"]},
+            ["Gap: step not read, the step could not be read"],
+        ),
+        ({"generated": True}, ["No source column: the job makes the value"]),
+        ({}, []),
+    ],
+)
+def test_the_column_drawer_says_why_there_is_no_source(js, field, notes):
+    data = _made("J")
+    data["gaps"]["gap1"] = {
+        "job": "job:J",
+        "reason": "step_not_read",
+        "context": "the step could not be read",
+    }
+    data["columns"]["ds:B.T"]["X"].update(field)
+    said = js('C.columnNotes(data, {ds: "ds:B.T", col: "X"})', data)
+    assert said == notes

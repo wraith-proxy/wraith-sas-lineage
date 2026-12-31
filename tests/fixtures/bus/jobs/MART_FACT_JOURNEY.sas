@@ -165,16 +165,15 @@ proc sql;
             format = DATETIME20.
             label = 'DEST_AIMED_ARR_TS',
       j.OBSERVED_ARR_TS length = 8
-            format = DATETIME20.
+            format = TOD8.
             label = 'OBSERVED_ARR_TS',
       (round((j.OBSERVED_ARR_TS - j.DEST_AIMED_ARR_TS) / 60, 0.1)) as DELAY_MINS length = 8
             format = 8.1
             label = 'DELAY_MINS',
       j.DISTANCE_KM length = 8
-            format = 8.2
+            format = COMMA12.2
             label = 'DISTANCE_KM',
       j.PING_COUNT length = 8
-            format = 6.
             label = 'PING_COUNT'
    from
       ODS.JOURNEY as j
@@ -297,10 +296,10 @@ LIBNAME MART BASE "/sasdata/bus/mart";
       attrib TRIP_ID length = $40 format = $40. label = 'TRIP_ID';
       attrib VEHICLE_REF length = $20 format = $20. label = 'VEHICLE_REF';
       attrib DEST_AIMED_ARR_TS length = 8 format = DATETIME20. label = 'DEST_AIMED_ARR_TS';
-      attrib OBSERVED_ARR_TS length = 8 format = DATETIME20. label = 'OBSERVED_ARR_TS';
+      attrib OBSERVED_ARR_TS length = 8 format = TOD8. label = 'OBSERVED_ARR_TS';
       attrib DELAY_MINS length = 8 format = 8.1 label = 'DELAY_MINS';
-      attrib DISTANCE_KM length = 8 format = 8.2 label = 'DISTANCE_KM';
-      attrib PING_COUNT length = 8 format = 6. label = 'PING_COUNT';
+      attrib DISTANCE_KM length = 8 format = COMMA12.2 label = 'DISTANCE_KM';
+      attrib PING_COUNT length = 8 label = 'PING_COUNT';
          call missing(of _all_);
          stop;
       run;

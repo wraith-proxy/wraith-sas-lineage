@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from sas_lineage.parser.builder import ProvenanceBuilder, _strip_comments
+from sas_lineage.parser.blocks import _strip_comments
+from sas_lineage.parser.builder import ProvenanceBuilder
 from sas_lineage.parser.sql_tokeniser import (
     blank_comments,
     extract_sql_tables,
@@ -171,7 +172,7 @@ def test_select_star_in_proc_sql_is_not_a_comment(tmp_path: Path):
         "  create table MART.T as select *, a.x as z from SRC.A a;\n"
         "quit;\n",
     )
-    assert edges == {("SRC.A.X", "MART.T.Z")}
+    assert edges == {("SRC.A.X", "MART.T.Z"), ("SRC.A.X", "MART.T.X")}
 
 
 def test_star_after_a_macro_call_line_in_a_select_is_code():

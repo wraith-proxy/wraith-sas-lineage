@@ -27,11 +27,20 @@ _STALE_AFTER = timedelta(days=30)
 
 
 class MetadataRunError(Exception):
-    """The run folder cannot be used; no provenance.json is written."""
+    """The run folder cannot be used; no provenance.json is written.
+
+    Raised for a partial run, a missing file, or files that disagree.
+    """
 
 
 @dataclass
 class MetaJob:
+    """One job of a promoted run, as the run names it.
+
+    The id is the job id of the deployed file stem, the meta_id is the id
+    the metadata gives the job, and folder_path is its Tree path there.
+    """
+
     id: str
     name: str
     meta_id: str
@@ -40,7 +49,11 @@ class MetaJob:
 
 @dataclass
 class JobTables:
-    """The (libref, name) tables one source says a job reads and writes."""
+    """The (libref, name) tables one source says a job reads and writes.
+
+    The librefs are kept by table name, upper-cased, so that a table can be
+    given the libref it was read or written under.
+    """
 
     inputs: set[tuple[str, str]] = field(default_factory=set)
     outputs: set[tuple[str, str]] = field(default_factory=set)
@@ -48,7 +61,16 @@ class JobTables:
     output_librefs: dict[str, str] = field(default_factory=dict)
 
     def add(self, direction: str, libref: str, name: str) -> bool:
-        """Union one row in; False when the direction is unknown."""
+        """Union one row into the job's inputs or outputs.
+
+        Args:
+            direction: Either `input` or `output`.
+            libref: The libref of the table.
+            name: The name of the table.
+
+        Returns:
+            True when the row was added; False when the direction is unknown.
+        """
         sides = {
             "input": (self.inputs, self.input_librefs),
             "output": (self.outputs, self.output_librefs),
@@ -62,7 +84,11 @@ class JobTables:
 
 @dataclass
 class ExistingJob(JobTables):
-    """What the copy of the existing output says about one job."""
+    """What the copy of the existing output says about one job.
+
+    Its flow names and triggers come on top of the tables it reads and
+    writes.
+    """
 
     flow_names: list[str] = field(default_factory=list)
     triggers: list[Trigger] = field(default_factory=list)
@@ -70,6 +96,12 @@ class ExistingJob(JobTables):
 
 @dataclass
 class MetadataRun:
+    """What a promoted run folder holds once it is read.
+
+    It holds the run id, the jobs, the flows, the existing output, the
+    libraries, and the Flags raised while the folder was read.
+    """
+
     run_id: str
     jobs: list[MetaJob] = field(default_factory=list)
     flow_names: list[str] = field(default_factory=list)
@@ -81,13 +113,42 @@ class MetadataRun:
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:
+    """Read a CSV file of the run folder as rows keyed by column name.
+
+    Args:
+        path: The CSV file, which must be in the run folder.
+
+    Returns:
+        One dict per row, keyed by the column names.
+
+    Raises:
+        MetadataRunError: When the file is missing.
+    """
     if not path.is_file():
         raise MetadataRunError(f"run folder lacks {path.name}")
     with path.open(newline="") as f:
         return list(csv.DictReader(f))
 
 
-def _check_run_ids(run_dir: Path, responses: list[Path], *tables) -> str:
+def _check_run_ids(
+    run_dir: Path, responses: list[Path], *tables: list[dict[str, str]]
+) -> str:
+    """Check that every file of the run names the same run, and give it.
+
+    The folder name, the run_id of each table row and the run named in each
+    response file name must all agree.
+
+    Args:
+        run_dir: The promoted run folder.
+        responses: The response XML files of the run.
+        tables: The rows of each CSV table, each with a run_id column.
+
+    Returns:
+        The run id.
+
+    Raises:
+        MetadataRunError: When the files disagree on the run id.
+    """
     found = {run_dir.name}
     for rows in tables:
         found.update(r["run_id"] for r in rows)
@@ -101,6 +162,15 @@ def _check_run_ids(run_dir: Path, responses: list[Path], *tables) -> str:
 
 
 def _libraries(root: ET.Element) -> list[Library]:
+    """The SAS libraries that a response declares.
+
+    Args:
+        root: The root element of a response XML.
+
+    Returns:
+        Each library with a Libref, its Engine, and its layer worked out
+        from the Libref.
+    """
     return [
         Library(
             libref=el.get("Libref", "").upper(),
@@ -113,6 +183,14 @@ def _libraries(root: ET.Element) -> list[Library]:
 
 
 def _folder_path(job: ET.Element) -> str:
+    """The folder path of a job, from its Tree elements.
+
+    Args:
+        job: A Job element of a response XML.
+
+    Returns:
+        The names of the job's Trees, joined with slashes.
+    """
     trees = job.findall("Trees/Tree")
     return "/".join(t.get("Name", "") for t in trees)
 
@@ -120,7 +198,15 @@ def _folder_path(job: ET.Element) -> str:
 def join_flow(
     job_flows: list[str], all_flows: list[str], flow_name: str
 ) -> None:
-    """Put a job in a flow: each list keeps first-seen order, no repeats."""
+    """Put a job in a flow.
+
+    Each list keeps first-seen order, with no repeats.
+
+    Args:
+        job_flows: The flow names of the job; added to.
+        all_flows: The flow names of the run; added to.
+        flow_name: The flow the job is in.
+    """
     if flow_name not in job_flows:
         job_flows.append(flow_name)
     if flow_name not in all_flows:
@@ -128,6 +214,19 @@ def join_flow(
 
 
 def _read_existing(run: MetadataRun, rows: list[dict[str, str]]) -> None:
+    """Read the existing output rows into the run and its jobs.
+
+    The first row gives the extract time and the time the existing output
+    was last modified. Each row adds a flow, a trigger and a table to its
+    job.
+
+    Args:
+        run: The run to fill; its jobs and flows are added to.
+        rows: The rows of the existing output file.
+
+    Raises:
+        MetadataRunError: For an unknown trigger type or direction.
+    """
     if rows:
         run.extracted_at = rows[0]["extracted_at"]
         run.existing_output_modified_at = rows[0]["source_modified_at"]
@@ -148,6 +247,17 @@ def _read_existing(run: MetadataRun, rows: list[dict[str, str]]) -> None:
 
 
 def _stale_flags(run: MetadataRun) -> list[Flag]:
+    """Flag the flows whose existing output was modified too long before.
+
+    The output is stale when the extract is more than thirty days after its
+    last modification. Nothing is flagged when the times are missing.
+
+    Args:
+        run: The run to check.
+
+    Returns:
+        One SOURCE_STALE Flag for each flow of the run, or none.
+    """
     if not (run.extracted_at and run.existing_output_modified_at):
         return []
     extracted = datetime.fromisoformat(run.extracted_at)
@@ -170,6 +280,14 @@ def _stale_flags(run: MetadataRun) -> list[Flag]:
 
 
 def two_flow_flags(flows_by_job: dict[str, list[str]]) -> list[Flag]:
+    """Flag each job that sits in more than one flow.
+
+    Args:
+        flows_by_job: The flow names of each job, by job id.
+
+    Returns:
+        One JOB_IN_TWO_FLOWS Flag for each such job.
+    """
     return [
         Flag(
             ref_id=job_ref(ident),
@@ -183,6 +301,20 @@ def two_flow_flags(flows_by_job: dict[str, list[str]]) -> list[Flag]:
 
 
 def load_run(run_dir: Path) -> MetadataRun:
+    """Read a promoted run folder into a MetadataRun.
+
+    A folder whose name ends in `.partial` did not finish, and is refused.
+
+    Args:
+        run_dir: The promoted run folder.
+
+    Returns:
+        The run, with its jobs, flows, existing output and Flags.
+
+    Raises:
+        MetadataRunError: For a partial run, a missing file, no response
+            XML, or files that disagree on the run id.
+    """
     if run_dir.name.endswith(".partial"):
         raise MetadataRunError(
             f"{run_dir.name} is a .partial run: the extract did not finish"

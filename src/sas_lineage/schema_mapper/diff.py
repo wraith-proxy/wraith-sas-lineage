@@ -1,5 +1,4 @@
-"""
-Intended-vs-executed diff: compare static-parse lineage against the log.
+"""Intended-vs-executed diff: compare static-parse lineage against the log.
 
 Edges parsed from code or DI metadata are the *intended* lineage; edges
 the MPRINT log confirmed (or revealed) are the *executed* lineage. The
@@ -14,12 +13,25 @@ import json
 from pathlib import Path
 
 from sas_lineage.flag_refs import parse_ref
+from sas_lineage.temporary import permanent_only
 
 _EXECUTED = "log_confirmed"
 _LOG_ONLY_MARK = "log-only edge"
 
 
 def _slim(edge: dict) -> dict:
+    """Trims an edge to the fields the diff report shows.
+
+    Keeps each entry in the report small while retaining the identifiers needed
+    to trace it back to its hop and job.
+
+    Args:
+        edge: A lineage edge from the permanent provenance chain.
+
+    Returns:
+        The edge's identifiers, step name, job ID and evidence, with evidence
+        None when absent.
+    """
     return {
         "id": edge["id"],
         "hop_id": edge["hop_id"],
@@ -32,7 +44,23 @@ def _slim(edge: dict) -> dict:
 
 
 def generate_diff_report(provenance: dict, output_path: Path) -> dict:
-    chains = provenance.get("lineage_chain", [])
+    """Writes a diff of intended versus executed lineage edges.
+
+    Only permanent lineage chains are compared. An edge counts as executed when
+    its evidence or confirmations show execution, and as unattributed when it
+    has no evidence. Executed edges whose hop comes from hand-written code seen
+    only in the run log are reported as executed but not intended.
+
+    Args:
+        provenance: The provenance dict holding the lineage chains and their
+            flags.
+        output_path: The file the diff is written to as JSON.
+
+    Returns:
+        The diff dict, with summary counts and the intended-not-executed and
+        executed-not-intended edge lists.
+    """
+    chains = permanent_only(provenance)["lineage_chain"]
     log_only_ids = {
         parsed.id
         for f in provenance.get("flags", [])

@@ -1,0 +1,5 @@
+0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0  LICENSE
+4d66c63f4651e85687505559462cae117518abbf3e83401119340ae621d3c81c  crates/sas-lexer/src/lexer/tests/samples/macro_var.sas
+c3eab65fbc50d1501fb2ec2be9635aa29a2c3570013dc473c3ba31b3f5fc6a11  crates/sas-lexer/src/lexer/tests/samples/macro_window.sas
+d113f0eb3edb4f04b88dd112051bc82ef8bc9c3ca2e4b3540756cd5fcd389988  crates/sas-lexer/src/lexer/tests/samples/random_projections.sas
+4c8b41befe0e3ce946680a210fa3c5395f4502fad0ba3944128c0464b8c19b21  crates/sas-lexer/src/lexer/tests/test_inline_strings.rs

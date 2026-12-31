@@ -1,0 +1,6 @@
+driver_id,allowance_type,amount
+D1,MEAL,5
+D1,NIGHT,12
+D2,MEAL,5
+D2,NIGHT,12
+D2,TRAVEL,7

@@ -3,9 +3,9 @@ repos:
     rev: v6.0.0
     hooks:
     -   id: trailing-whitespace
-        exclude: docs/viewer/elk\.bundled\.js
+        exclude: docs/viewer/elk\.bundled\.js|^tests/fixtures/(borrowed|odcs)/
     -   id: end-of-file-fixer
-        exclude: docs/viewer/elk\.bundled\.js
+        exclude: docs/viewer/elk\.bundled\.js|^tests/fixtures/(borrowed|odcs)/
     -   id: check-yaml
         exclude: mkdocs.yml
     -   id: check-toml
@@ -29,8 +29,8 @@ repos:
     rev: v2.4.1
     hooks:
     -   id: codespell
-        args: [-L, 'FROMs,unparseable']
-        exclude: uv.lock|\.secrets\.baseline|\.sas$|docs/viewer/elk\.bundled\.js
+        args: [-L, 'FROMs,froms,abd,unparseable,recnt,nd,missings,lamdas,comor,acter']
+        exclude: uv.lock|\.secrets\.baseline|\.sas$|docs/viewer/elk\.bundled\.js|^tests/fixtures/borrowed/
 
 -   repo: https://github.com/astral-sh/uv-pre-commit
     rev: 0.11.26
@@ -46,12 +46,23 @@ repos:
 
 -   repo: local
     hooks:
-    -   id: pytest-coverage
-        name: pytest-coverage
-        entry: ./bin/run_tests.sh
+    # Fast gate on every commit. Full suite with the coverage floor runs in
+    # CI (bin/run_tests.sh), not here.
+    -   id: pytest-fast
+        name: pytest (all but sas-dbt builds)
+        entry: uv run pytest --ignore=tests/test_sas_dbt -q
         language: system
         pass_filenames: false
         always_run: true
+
+    # Most of these tests build a dbt project on DuckDB, about 2 min on 6
+    # cores: only when code, those tests or what they run on change.
+    -   id: pytest-sas-dbt
+        name: pytest (sas-dbt builds)
+        entry: uv run pytest tests/test_sas_dbt -q
+        language: system
+        pass_filenames: false
+        files: ^(src/|tests/(test_sas_dbt|fixtures)/|tests/conftest\.py$|pyproject\.toml$)
 
     -   id: commitizen
         name: commitizen check

@@ -3,7 +3,7 @@ TJP-21061 hardening gate: integration and regression tests.
 
 Guards four orthogonal failure modes:
   1. Schema/enum drift — UnmappableReason must be a subset of both
-     CHECK-constraint lists in schema/turso.sql.
+     CHECK-constraint lists in turso.sql.
   2. DB round-trip  — `multi_source` is accepted by the flags CHECK constraint
      in an in-memory SQLite database loaded with the real schema.
   3. End-to-end pipeline — a realistic multi-step SAS job (JOIN, subquery,
@@ -24,12 +24,13 @@ from click.testing import CliRunner
 
 from sas_lineage.models import FlagReason, UnmappableReason
 from sas_lineage.parser.cli import main as parse_main
+from sas_lineage.schema_mapper.loader import _DEFAULT_DDL
 
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
 
-_SCHEMA = Path(__file__).parent.parent / "schema" / "turso.sql"
+_SCHEMA = _DEFAULT_DDL
 
 
 def _check_values(sql_text: str, column_name: str) -> set[str]:
@@ -138,7 +139,7 @@ class TestSchemaEnumConsistency:
 
 
 class TestDbRoundTrip:
-    """Load schema/turso.sql into in-memory SQLite and assert DML succeeds."""
+    """Load turso.sql into in-memory SQLite and assert DML succeeds."""
 
     def _conn(self) -> sqlite3.Connection:
         sql = _SCHEMA.read_text()

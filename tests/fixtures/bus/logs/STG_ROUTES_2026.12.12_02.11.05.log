@@ -159,7 +159,7 @@ NOTE: Mapping columns ...
 128                    format = $120.
 129                    label = 'LINE_NAME',
 130                 ROUTE_TYPE length = 8
-131                    format = 3.
+131                    format = ROUTETYPE.
 132                    label = 'ROUTE_TYPE'
 133           from &SYSLAST
 SYMBOLGEN:  Macro variable SYSLAST resolves to RAW.ROUTES
@@ -271,7 +271,7 @@ SYMBOLGEN:  Macro variable SYSLAST resolves to work.W5QIQWC2
 231              attrib AGENCY_ID length = $10 format = $10. label = 'AGENCY_ID';
 232              attrib LINE_NUMBER length = $30 format = $30. label = 'LINE_NUMBER';
 233              attrib LINE_NAME length = $120 format = $120. label = 'LINE_NAME';
-234              attrib ROUTE_TYPE length = 8 format = 3. label = 'ROUTE_TYPE';
+234              attrib ROUTE_TYPE length = 8 format = ROUTETYPE. label = 'ROUTE_TYPE';
 235                 call missing(of _all_);
 236                 stop;
 237              run;

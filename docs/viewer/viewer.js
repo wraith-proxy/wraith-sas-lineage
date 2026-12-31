@@ -8,7 +8,8 @@
   var NS = document.getElementById("lin-svg").namespaceURI;
   var HEAD_H = 40, ROW_H = 22, DIV_H = 18, FILT_H = 34, FOOT_H = 26;
   var MIN_CARD_W = 270, MAX_CARD_W = 460, CHAR_W = 7.2;
-  var CHIP_H = 22, GAP_H = 20, HOP_W = 310, HOP_H = 76;
+  var JOB_H = 28, JOBROW_H = 36, GAP_H = 20, MIN_JOB_W = 200, MAX_JOB_W = 340;
+  var BACK_DY = 9;
   var READ_ZOOM = 1, MINIMAP_BELOW = 0.77, MIN_K = 0.05, MAX_K = 3;
   var PAN_STEP = 80;
 
@@ -59,7 +60,7 @@
   function hrefFor(patch) { return C.formatHash(C.update(state, patch)) || "#"; }
   function addToken(text) {
     var have = state.tokens.some(function (t) { return t.toUpperCase() === text.toUpperCase(); });
-    go({ tokens: have ? state.tokens : state.tokens.concat([text]) });
+    go({ tokens: have ? state.tokens : state.tokens.concat([text]), trail: [], impact: null });
   }
   function closeDrawer() { go({ sel: null, hop: null, job: null }); }
 
@@ -107,16 +108,35 @@
              layoutOptions: { "elk.port.side": side } };
   }
 
-  function chipWidth(label) { return Math.min(360, Math.ceil(label.length * 6.9 + 34)); }
+  /* One node per job: a pair of ports for the name line, and one per row. */
+  function jobGeom(box) {
+    var rows = [], y = JOB_H, width = Math.max(MIN_JOB_W, short(box.job).length * 8 + 24);
+    box.rows.forEach(function (r) {
+      var marks = r.gap ? r.gap.texts : [];
+      var hgt = JOBROW_H + marks.length * GAP_H;
+      rows.push({ r: r, y: y, h: hgt });
+      y += hgt;
+      width = Math.max(width, (r.name.length + rowNote(r).length) * CHAR_W + 30,
+        rowText(r).length * 6.6 + 20);
+      marks.forEach(function (m) { width = Math.max(width, m.length * 5.8 + 40); });
+    });
+    return { rows: rows, width: Math.ceil(Math.min(MAX_JOB_W, width)), height: y + (rows.length ? 6 : 0) };
+  }
+  function rowText(r) { return r.step ? r.step + ": " + r.logic : r.logic; }
+  function rowNote(r) {
+    return [r.more ? "+" + r.more + " more" : "",
+            r.sources.length > 1 ? r.sources.length + " inputs" : ""].filter(Boolean).join(" · ");
+  }
 
   function buildElk() {
     var children = [], edges = [], metas = {}, cards = {}, nodeMeta = {}, nseq = 0;
     var FIXED = { "elk.portConstraints": "FIXED_POS" };
     g.cards.forEach(function (c) {
       var id = "c" + (nseq++), geom = cardGeom(c), ports = [];
-      var info = { id: id, card: c, geom: geom, ports: {} };
+      var info = { id: id, card: c, geom: geom, ports: {}, elkPorts: ports, portY: {} };
       cards[c.ds] = info; nodeMeta[id] = { type: "card", info: info };
       function addPorts(tag, y) {
+        info.portY[tag] = y;
         ports.push(port(id + "." + tag + ".W", 0, y, "WEST"));
         ports.push(port(id + "." + tag + ".E", geom.width, y, "EAST"));
       }
@@ -127,68 +147,80 @@
       });
       children.push({ id: id, width: geom.width, height: geom.height, layoutOptions: FIXED, ports: ports });
     });
+    function portOf(key) {
+      var info = cards[key.ds];
+      return { ds: key.ds, tag: info.ports[key.col] || info.more || "h" };
+    }
     function endpoint(key, side) {
       var info = cards[key.ds];
-      if (!info) return null;
-      var tag = info.ports[key.col] || info.more || "h";
-      return info.id + "." + tag + "." + side;
+      return info ? info.id + "." + portOf(key).tag + "." + side : null;
     }
-    var eseq = 0;
-    function addEdge(a, b, meta) {
+    var eseq = 0, byEnds = {};
+    /* Hidden columns share a port, so lines with the same ends are one. */
+    function addEdge(a, b, hops, meta) {
       if (!a || !b) return;
-      var id = "e" + (eseq++); edges.push({ id: id, sources: [a], targets: [b] }); metas[id] = meta;
-    }
-    function evOf(key) {
-      var f = ((data.columns || {})[key.ds] || {})[key.col];
-      var p = f && C.primaryEvidence(f.evidence);
-      return p ? p.split("_").join("-") : "";
-    }
-    function mid(kind, w, hgt, extra) {
-      var id = "n" + (nseq++);
-      children.push({ id: id, width: w, height: hgt, layoutOptions: FIXED,
-        ports: [port(id + ".W", 0, CHIP_H / 2, "WEST"), port(id + ".E", w, CHIP_H / 2, "EAST")] });
-      nodeMeta[id] = Object.assign({ type: kind, id: id, w: w, h: hgt }, extra);
-      return id;
-    }
-    var hopById = {};
-    g.hops.forEach(function (hp) { hopById[hp.id] = hp; });
-    var hopNodes = {};
-    g.edges.forEach(function (e) {
-      var hs = e.hops.map(function (i) { return hopById[i]; });
-      var copy = hs.filter(function (x) { return x.kind === "copy"; });
-      var logic = hs.filter(function (x) { return x.kind === "logic"; });
-      var ev = evOf(e.to);
-      if (copy.length) {
-        var jobs = copy.map(function (x) { return x.job; });
-        var label = C.chipLabel(jobs), gap = copy.some(function (x) { return x.gap; });
-        var nid = mid("chip", chipWidth(label), CHIP_H + (gap ? GAP_H : 0), {
-          hops: copy.map(function (x) { return x.id; }), jobs: jobs, label: label,
-          gap: gap ? copy.filter(function (x) { return x.gap; })[0].gap : null, from: e.from, to: e.to });
-        var m = { hops: copy.map(function (x) { return x.id; }), ev: ev };
-        addEdge(endpoint(e.from, "E"), nid + ".W", m);
-        addEdge(nid + ".E", endpoint(e.to, "W"), m);
+      var k = a + " " + b;
+      if (!byEnds[k]) {
+        var id = "e" + (eseq++); edges.push({ id: id, sources: [a], targets: [b] });
+        byEnds[k] = metas[id] = Object.assign({ hops: [] }, meta);
       }
-      logic.forEach(function (hp) {
-        var hn = hopNodes[hp.group];
-        if (!hn) {
-          var nid2 = mid("hop", HOP_W, HOP_H, { hop: hp, hops: [], to: hp.to, ev: ev });
-          hn = hopNodes[hp.group] = nodeMeta[nid2];
-          addEdge(nid2 + ".E", endpoint(hp.to, "W"), { hopNode: hn, ev: ev });
-        }
-        hn.hops.push(hp.id);
-        addEdge(endpoint(hp.from, "E"), hn.id + ".W", { hops: [hp.id], ev: ev });
+      byEnds[k].hops = byEnds[k].hops.concat(hops);
+    }
+    /* A line back into the job that writes the table starts and ends on
+       ports of its own, so that ELK gives it a track of its own. */
+    var backs = {};
+    function backEnd(end) {
+      if (!end) return null;
+      var info = cards[end.ds], id = end.ds + " " + end.tag;
+      if (!backs[id]) {
+        var y = info.portY[end.tag] + BACK_DY;
+        info.elkPorts.push(port(info.id + "." + end.tag + "b.E", info.geom.width, y, "EAST"));
+        backs[id] = info.id + "." + end.tag + "b.E";
+      }
+      return backs[id];
+    }
+    g.boxes.forEach(function (box) {
+      var id = "j" + (nseq++), geom = jobGeom(box), ports = [];
+      var writes = {};
+      box.writes.forEach(function (ds) { writes[ds] = true; });
+      geom.rows.forEach(function (it) { writes[it.r.to.ds] = true; });
+      var name = short(box.job);
+      function addPorts(tag, y) {
+        ports.push(port(id + "." + tag + ".W", 0, y, "WEST"));
+        ports.push(port(id + "." + tag + ".E", geom.width, y, "EAST"));
+      }
+      addPorts("h", JOB_H / 2);
+      children.push({ id: id, width: geom.width, height: geom.height, layoutOptions: FIXED, ports: ports });
+      nodeMeta[id] = { type: "job", box: box, geom: geom };
+      box.reads.forEach(function (ds) {
+        if (!cards[ds]) return;
+        var meta = { table: true, from: short(ds), to: name };
+        if (!writes[ds]) return addEdge(cards[ds].id + ".h.E", id + ".h.W", [], meta);
+        ports.push(port(id + ".hb.W", 0, JOB_H / 2 + BACK_DY, "WEST"));
+        addEdge(backEnd({ ds: ds, tag: "h" }), id + ".hb.W", [], meta);
       });
-    });
-    Object.keys(metas).forEach(function (k) {
-      if (metas[k].hopNode) metas[k].hops = metas[k].hopNode.hops;
-    });
-    g.tableLinks.forEach(function (p) {
-      var label = p.chip;
-      var nid = mid("tchip", chipWidth(label), CHIP_H, { jobs: p.jobs, label: label, from: p.from, to: p.to });
-      var info1 = cards[p.from], info2 = cards[p.to];
-      if (!info1 || !info2) return;
-      addEdge(info1.id + ".h.E", nid + ".W", { hops: [], table: true });
-      addEdge(nid + ".E", info2.id + ".h.W", { hops: [], table: true });
+      box.writes.forEach(function (ds) {
+        if (cards[ds]) addEdge(id + ".h.E", cards[ds].id + ".h.W", [], { table: true, from: name, to: short(ds) });
+      });
+      geom.rows.forEach(function (it, i) {
+        var tag = "r" + i, at = it.y + JOBROW_H / 2, own = false;
+        var key = it.r.sources.length ? null : it.r.to;
+        var ev = it.r.evidence ? it.r.evidence.split("_").join("-") : "";
+        var row = name + ": " + C.colName(it.r.to);
+        addPorts(tag, at);
+        it.r.sources.forEach(function (src) {
+          var meta = { ev: ev, from: C.colName(src.from), to: row };
+          if (!writes[src.from.ds] || !cards[src.from.ds]) {
+            return addEdge(endpoint(src.from, "E"), id + "." + tag + ".W", [src.hop], meta);
+          }
+          if (!own) ports.push(port(id + "." + tag + "b.W", 0, at + BACK_DY, "WEST"));
+          own = true;
+          addEdge(backEnd(portOf(src.from)), id + "." + tag + "b.W", [src.hop], meta);
+        });
+        addEdge(id + "." + tag + ".E", endpoint(it.r.to, "W"),
+                it.r.sources.map(function (src) { return src.hop; }),
+                { ev: ev, from: row, to: C.colName(it.r.to), key: key });
+      });
     });
     return {
       graph: { id: "root", children: children, edges: edges, layoutOptions: {
@@ -242,13 +274,15 @@
     var cls = "lin-card" + (isRoot ? " lin-root" : "");
     var grp = el("g", { class: cls, transform: "translate(" + n.x + "," + n.y + ")",
       role: "group", tabindex: 0,
-      "aria-label": "Table " + c.name + ", " + c.columnCount + " columns" + (isRoot ? ", searched" : "") }, parent);
+      "aria-label": (c.temporary ? "Temporary table " : "Table ") + c.name + ", " + c.columnCount + " columns" + (c.exported ? ", exported" : "") + (isRoot ? ", searched" : "") }, parent);
     el("title", {}, grp, c.name);
     pos["card:" + c.ds] = { x: n.x, y: n.y, w: w, h: geom.height };
     var rowKeys = [];
     el("rect", { class: "lin-body", width: w, height: geom.height, rx: 4 }, grp);
     el("rect", { class: "lin-head", x: 1, y: 1, width: w - 2, height: HEAD_H - 2, rx: 3 }, grp);
-    el("text", { class: "lin-lib", x: 10, y: 15 }, grp, c.schema);
+    el("text", { class: "lin-lib", x: 10, y: 15 }, grp,
+      [c.schema, c.temporary && "temporary", c.exported && "exported"]
+        .filter(Boolean).join(" · "));
     el("text", { class: "lin-title", x: 10, y: 32 }, grp, fitChars(c.table, w - 110));
     el("text", { class: "lin-count", x: w - 10, y: 32, "text-anchor": "end" }, grp, c.columnCount + " cols");
     var used = flagBadges(grp, c, w);
@@ -351,65 +385,59 @@
   }
 
 
-  function drawChip(parent, nm, n) {
-    var isTable = nm.type === "tchip", hopSel = state.hop && nm.hops && nm.hops.indexOf(state.hop) >= 0;
-    var names = nm.jobs.map(short).join(", ");
-    var many = nm.jobs.length > 1;
-    var grp = el("g", { class: "lin-chipn" + (hopSel ? " lin-sel" : ""), transform: "translate(" + n.x + "," + n.y + ")",
-      role: "button", tabindex: 0,
-      "aria-label": (many ? nm.jobs.length + " jobs: " : "Job ") + names + (many ? ". Open the job list in the details" : ". Open details") +
-        (nm.gap ? ". " + nm.gap.text : "") }, parent);
-    el("title", {}, grp, names + (nm.gap ? "\n" + nm.gap.text : ""));
-    el("rect", { x: 0, y: 0, width: nm.w, height: CHIP_H, rx: CHIP_H / 2 }, grp);
-    el("text", { x: 11, y: 15 }, grp, fitChars(nm.label, nm.w - 22));
-    if (nm.gap) drawGap(grp, nm.w / 2, CHIP_H + 10, nm.gap);
-    pos["hop:" + (nm.hops ? nm.hops[0] : nm.id)] = { x: n.x, y: n.y, w: nm.w, h: nm.h };
-    onActivate(grp, function () {
-      if (isTable) go({ job: nm.jobs[0] }, { anchor: "hop:" + nm.id, ax: grp });
-      else go({ hop: nm.hops[0] }, { anchor: "hop:" + nm.hops[0], ax: grp });
-    });
-    reg.hops.push({ el: grp, hops: nm.hops || [] });
-  }
-
-  function drawGap(parent, cx, cy, gap) {
-    var w = 92, grp = el("g", { class: "lin-gap" }, parent);
-    el("rect", { x: cx - w / 2, y: cy - 8, width: w, height: 16, rx: 3 }, grp);
-    el("path", { d: "M" + (cx - w / 2 + 5) + "," + (cy + 3) + "L" + (cx - w / 2 + 11) + "," + (cy - 3) }, grp);
-    el("text", { x: cx - w / 2 + 15, y: cy + 3.5 }, grp, "no Statement");
+  function drawGap(parent, x, y, w, gap) {
+    var grp = el("g", { class: "lin-gap" }, parent);
+    el("rect", { x: x, y: y, width: w, height: 16, rx: 3 }, grp);
+    el("path", { d: "M" + (x + 5) + "," + (y + 11) + "L" + (x + 11) + "," + (y + 5) }, grp);
+    el("text", { x: x + 15, y: y + 11.5 }, grp, fitChars(gap.text, (w - 18) * 1.25));
     el("title", {}, grp, gap.text);
   }
 
-  function drawHop(parent, nm, n) {
-    var hp = nm.hop, hs = hp.headline || { step: "", logic: "" };
-    var sel = state.hop && nm.hops.indexOf(state.hop) >= 0;
-    var label = "Hop " + short(hp.job) + ": " + hs.step + ", " + hs.logic + (hp.more ? ", " + hp.more + " more steps" : "") +
-      (hp.gap ? ". " + hp.gap.text : "") + ". Open details";
-    var grp = el("g", { class: "lin-hopn" + (sel ? " lin-sel" : ""), transform: "translate(" + n.x + "," + n.y + ")" }, parent);
-    el("title", {}, grp, short(hp.job) + "\n" + hs.step + "\n" + hs.logic + (hp.gap ? "\n" + hp.gap.text : ""));
-    el("rect", { class: "lin-box", width: HOP_W, height: HOP_H, rx: 6 }, grp);
-    el("text", { class: "lin-t", x: 8, y: 15 }, grp, fitChars(hs.step, HOP_W - 90));
-    var extra = [hp.more ? "+" + hp.more + " more" : "", hp.fanIn > 1 ? hp.fanIn + " inputs" : ""].filter(Boolean).join(" · ");
-    if (extra) el("text", { class: "lin-n", x: HOP_W - 8, y: 15, "text-anchor": "end" }, grp, extra);
-    el("text", { x: 8, y: 32 }, grp, fitChars(hs.logic, HOP_W - 16));
-    el("text", { class: "lin-s", x: 8, y: 47 }, grp, fitChars("job " + short(hp.job), HOP_W - 16));
-    var stmt = hp.statementId ? data.statements[hp.statementId] : null;
-    if (stmt) {
-      var a = el("a", { href: hrefFor({ hop: hp.id }), "aria-label": "Statement of step " + hs.step + ", opens details" }, grp);
-      el("text", { class: "lin-s", x: 8, y: 66 }, a, fitChars("Statement: " + C.locationText(stmt, C.locate(stmt, hs.logic)), HOP_W - 16));
-      a.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); go({ hop: hp.id }, { anchor: "hop:" + hp.id, ax: grp }); });
-    } else if (hp.gap) {
-      var bw = HOP_W - 16;
-      var gg = el("g", { class: "lin-gap" }, grp);
-      el("rect", { x: 8, y: 54, width: bw, height: 16, rx: 3 }, gg);
-      el("text", { x: 14, y: 65.5 }, gg, fitChars(hp.gap.text, bw - 12));
-      el("title", {}, gg, hp.gap.text);
-    }
-    pos["hop:" + hp.id] = { x: n.x, y: n.y, w: HOP_W, h: HOP_H };
-    var btn = el("rect", { class: "lin-hopbtn", x: 0, y: 0, width: HOP_W, height: 52, rx: 6, role: "button", tabindex: 0, "aria-label": label }, grp);
-    function select() { go({ hop: hp.id }, { anchor: "hop:" + hp.id, ax: grp }); }
-    onActivate(btn, select);
-    grp.addEventListener("click", select);
-    reg.hops.push({ el: grp, hops: nm.hops });
+  function drawJob(parent, nm, n) {
+    var box = nm.box, w = nm.geom.width, name = short(box.job), all = [], bare = [];
+    var head = el("g", { class: "lin-job" + (state.job === box.job ? " lin-sel" : ""),
+      transform: "translate(" + n.x + "," + n.y + ")", role: "button", tabindex: 0,
+      "aria-label": "Job " + name + ". Open details" }, parent);
+    el("title", {}, head, name);
+    el("rect", { class: "lin-jobbox", width: w, height: nm.geom.height, rx: 8 }, head);
+    el("text", { class: "lin-jobname", x: w / 2, y: 18, "text-anchor": "middle" }, head, fitChars(name, w - 16));
+    pos["job:" + box.job] = { x: n.x, y: n.y, w: w, h: nm.geom.height };
+    onActivate(head, function () { go({ job: box.job }, { anchor: "job:" + box.job, ax: head }); });
+    nm.geom.rows.forEach(function (it) {
+      var hops = it.r.sources.map(function (s) { return s.hop; });
+      all = all.concat(hops);
+      if (!hops.length) bare.push(it.r.to);
+      drawRow(parent, box, it, n, w, hops);
+    });
+    reg.hops.push({ el: head, hops: all, keys: bare });
+  }
+
+  function drawRow(parent, box, it, n, w, hops) {
+    var r = it.r, job = short(box.job), note = rowNote(r);
+    var stmt = r.statementId ? data.statements[r.statementId] : null;
+    var sel = !!r.hop && hops.indexOf(state.hop) >= 0;
+    var label = (r.hop ? "Hop " : "Job ") + job + ": " + r.name + ", " + rowText(r) +
+      (r.more ? ", " + r.more + " more step" + (r.more > 1 ? "s" : "") : "") +
+      (r.sources.length > 1 ? ", " + r.sources.length + " inputs" : "") +
+      (r.gap ? ". " + r.gap.text : "") + ". Open details";
+    var grp = el("g", { class: "lin-jobrow lin-" + r.kind + (sel ? " lin-sel" : ""),
+      transform: "translate(" + n.x + "," + (n.y + it.y) + ")",
+      role: "button", tabindex: 0, "aria-label": label }, parent);
+    el("title", {}, grp, "job " + job + "\n" + r.name + "\n" + rowText(r) +
+      (stmt ? "\nStatement: " + C.locationText(stmt, C.locate(stmt, r.logic)) : "") +
+      (r.gap ? "\n" + r.gap.text : ""));
+    el("rect", { x: 1, y: 0, width: w - 2, height: it.h - 1 }, grp);
+    el("text", { class: "lin-t", x: 9, y: 15 }, grp, fitChars(r.name, w - 30 - note.length * 6));
+    if (note) el("text", { class: "lin-n", x: w - 9, y: 15, "text-anchor": "end" }, grp, note);
+    el("text", { class: "lin-s", x: 9, y: 29 }, grp, fitChars(rowText(r), (w - 18) * 1.1));
+    (r.gap ? r.gap.texts : []).forEach(function (text, i) {
+      drawGap(grp, 8, JOBROW_H + i * GAP_H, w - 16, { text: text });
+    });
+    hops.forEach(function (id) { pos["hop:" + id] = { x: n.x, y: n.y + it.y, w: w, h: it.h }; });
+    var patch = r.hop ? { hop: r.hop } : { job: box.job };
+    var anchor = r.hop ? "hop:" + r.hop : "job:" + box.job;
+    onActivate(grp, function () { go(patch, { anchor: anchor, ax: grp }); });
+    reg.hops.push({ el: grp, hops: hops, keys: hops.length ? [] : [r.to] });
   }
 
   /* ---------- dim: one class, derived from hover or the pinned path ---------- */
@@ -428,8 +456,12 @@
     p.hops.forEach(function (i) { hopSet[i] = 1; });
     p.keys.forEach(function (k) { (keySet[k.ds] = keySet[k.ds] || {})[k.col] = 1; });
     function toggle(x, lit) { x.el.classList.toggle("lin-dim", !lit); }
-    reg.edges.forEach(function (x) { toggle(x, x.hops.some(function (i) { return hopSet[i]; })); });
-    reg.hops.forEach(function (x) { toggle(x, x.hops.some(function (i) { return hopSet[i]; })); });
+    /* A line or row with no hop is lit by the column it is for. */
+    function onPath(x) {
+      return x.hops.some(function (i) { return hopSet[i]; }) || (x.keys || []).some(lit);
+    }
+    reg.edges.forEach(function (x) { toggle(x, onPath(x)); });
+    reg.hops.forEach(function (x) { toggle(x, onPath(x)); });
     reg.rows.forEach(function (r) { r.node.classList.toggle("lin-dim", !lit(r.key)); });
     reg.cards.forEach(function (cd) {
       toggle(cd, !cd.keys.length || cd.keys.some(lit));
@@ -468,10 +500,24 @@
     var prev = prevState; state = C.parseHash(location.hash);
     var refit = !prev || prev.dir !== state.dir || prev.depth !== state.depth ||
       JSON.stringify(prev.tokens) !== JSON.stringify(state.tokens) ||
-      (prev.view !== state.view) || opts.fit ||
+      (prev.view !== state.view) || opts.fit || !!prev.trail || !!prev.impact ||
       ($("lin-app").classList.contains("lin-fs") &&
        !!(prev.sel || prev.hop || prev.job) !== !!(state.sel || state.hop || state.job));
     if (!opts.keepHover) hover = null;
+    var app = $("lin-app");
+    app.classList.toggle("lin-trailing", !!(state.trail || state.impact));
+    $("lin-trail").hidden = !state.trail;
+    $("lin-impact").hidden = !state.impact;
+    if (!state.impact) impactShown = null;
+    if (state.trail || state.impact) {
+      syncControls();
+      if (state.trail) renderTrail();
+      else { trailShown = null; renderImpact(); }
+      prevState = state;
+      document.body.setAttribute("data-ready", "1");
+      return;
+    }
+    trailShown = null;
     var anchor = null;
     if (!refit && opts.anchor && opts.ax && opts.anchor !== "none") {
       var r = opts.ax.getBoundingClientRect(), sr = stageRect();
@@ -479,7 +525,6 @@
     }
     g = C.graph(data, state, { hover: hover });
     syncControls();
-    var app = $("lin-app");
     app.classList.toggle("lin-view-table", state.view === "table");
     renderTable();
     renderDrawer();
@@ -498,26 +543,33 @@
     var b = buildElk();
     var out = await elk.layout(b.graph);
     if (seq !== renderSeq) return;
+    /* The redraw removes the focused button; its name finds the new one. */
+    var held = vp.contains(document.activeElement) && document.activeElement.getAttribute("aria-label");
     vp.textContent = ""; pos = {};
     reg = { rows: [], edges: [], hops: [], cards: [] };
     var eg = el("g", {}, vp), ng = el("g", {}, vp);
     out.edges.forEach(function (e) {
       var m = b.metas[e.id], sec = e.sections && e.sections[0];
       if (!sec || !m) return;
-      var p = el("path", { class: "lin-edge" + (m.table ? " lin-table-edge" : "") + (m.ev ? " lin-ev-" + m.ev : ""), d: pathD(sec) }, eg);
-      reg.edges.push({ el: p, hops: m.hops || [] });
+      var p = el("path", { class: "lin-edge" + (m.table ? " lin-table-edge" : "") + (m.ev ? " lin-ev-" + m.ev : ""), d: pathD(sec),
+        "data-from": m.from, "data-to": m.to }, eg);
+      reg.edges.push({ el: p, hops: m.hops || [], keys: m.key ? [m.key] : [] });
     });
     out.children.forEach(function (n) {
       var nm = b.nodeMeta[n.id];
       if (nm.type === "card") drawCard(ng, nm.info, n);
-      else if (nm.type === "hop") drawHop(ng, nm, n);
-      else drawChip(ng, nm, n);
+      else drawJob(ng, nm, n);
     });
     pos["card"] = null;
     bounds = { w: out.width, h: out.height };
     setStatus();
     applyDim();
     placeView(refit, anchor, opts);
+    if (held) {
+      var again = Array.prototype.filter.call(vp.querySelectorAll("[tabindex]"),
+        function (node) { return node.getAttribute("aria-label") === held; })[0];
+      if (again) again.focus({ preventScroll: true });
+    }
     document.body.setAttribute("data-ready", "1");
     if (opts.refocus) {
       var f = document.querySelector('input[data-ds="' + opts.refocus + '"]');
@@ -661,8 +713,10 @@
       view.x = sr.width / 2 - wx * view.k; view.y = sr.height / 2 - wy * view.k; apply();
     });
     addEventListener("keydown", function (e) {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (e.target.closest && e.target.closest("input,textarea,select,button,a,[role=button],[role=combobox],[contenteditable],#lin-drawer,#lin-tablev")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (state.trail || state.impact) { pageKey(e); return; }
+      if (e.shiftKey) return;
+      if (e.target.closest && e.target.closest("input,textarea,select,[role=combobox],[contenteditable],#lin-drawer,#lin-tablev")) return;
       var pan = { ArrowLeft: [PAN_STEP, 0], ArrowRight: [-PAN_STEP, 0], ArrowUp: [0, PAN_STEP], ArrowDown: [0, -PAN_STEP] }[e.key];
       if (pan) { e.preventDefault(); view.x += pan[0]; view.y += pan[1]; apply(); }
       else if (e.key === "Escape") closeDrawer();
@@ -691,6 +745,7 @@
       d.append("  " + words(e.flag.reason) + "  ");
       h("span", { class: "lin-muted" }, d, e.flag.id);
       h("div", { class: "lin-where" }, d, e.where);
+      if (e.flag.context) h("div", {}, d, e.flag.context);
     });
   }
 
@@ -703,12 +758,24 @@
     return out;
   }
 
+  /* `first` is null when the lines cannot be numbered. */
   function codeBlock(parent, lines, first, hl) {
     var pre = h("pre", { class: "lin-code" }, parent);
     lines.forEach(function (ln) {
       var sp = h("span", { class: ln === null ? "" : hl.indexOf(ln[0]) >= 0 ? "lin-hl" : "" }, pre);
       if (ln === null) { h("i", {}, sp, ""); sp.append("…"); return; }
-      h("i", {}, sp, String(first + ln[0])); sp.append(ln[1]);
+      h("i", {}, sp, first === null ? "" : String(first + ln[0])); sp.append(ln[1]);
+    });
+  }
+
+  function chainBlock(dr, d) {
+    if (!d.chain.length) return;
+    h("div", { class: "lin-step" }, dr, "Statement chain");
+    var ol = h("ol", { class: "lin-list" }, dr);
+    d.chain.forEach(function (s) {
+      var li = h("li", {}, ol);
+      h("div", { class: "lin-step" }, li, s.where);
+      h("pre", { class: "lin-code" }, li, s.text);
     });
   }
 
@@ -726,8 +793,8 @@
     d.aliases.forEach(function (a) { h("li", {}, ul, a.text); });
     if (d.multiWriter) h("div", { class: "lin-kv" }, dr, "flag: several jobs write this work table");
     var kv = h("div", { class: "lin-kv" }, dr); h("b", {}, kv, "column source"); kv.append(d.source);
-    var loc = stmt.location, first = loc.start_line || 1;
-    h("div", { class: "lin-step" }, dr, d.location + (d.hit ? " · highlighted line " + (first + d.hit.start) : ""));
+    var loc = stmt.location, first = loc.kind === "log" ? null : loc.start_line || 1;
+    h("div", { class: "lin-step" }, dr, d.location + (d.hit && first !== null ? " · highlighted line " + (first + d.hit.start) : ""));
     var L = stmt.text.split("\n"), keep = [], hl = [];
     if (d.hit) {
       for (var n = d.hit.start; n <= d.hit.end; n++) hl.push(n);
@@ -748,18 +815,24 @@
     h("div", {}, b, C.colName(p.from) + " → " + C.colName(p.to));
     h("div", { class: "lin-via" }, b, "job " + short(job));
     var logic = p.steps.filter(function (s) { return !C.isIdentityStep(s.logic, p.from, p.to); }).map(function (s) { return s.logic; });
-    h("div", { class: "lin-logic" }, b, clip(logic.join(" → ") || "copy", 200));
+    if (!p.merged) {
+      h("div", { class: "lin-logic" }, b, clip(logic.join(" → ") || "copy", 200));
+      return;
+    }
+    h("div", { class: "lin-step" }, b, "Steps on many paths, not one path in order");
+    var ul = h("ul", { class: "lin-list lin-many" }, b);
+    logic.forEach(function (l) { h("li", {}, ul, clip(l, 200)); });
   }
 
   function fieldPaths(dr, key, onlyJob) {
     var groups = C.fieldPaths(data, key).filter(function (gr) { return !onlyJob || gr.job === onlyJob; });
-    h("h3", {}, dr, "Field paths (" + groups.reduce(function (n, gr) { return n + gr.paths.length; }, 0) + ")");
+    h("h3", {}, dr, "Field paths (" + C.pathCount(groups) + ")");
     if (!groups.length) h("p", { class: "lin-muted" }, dr, "No traced inputs.");
     groups.forEach(function (gr) {
       var box = h("div", { class: "lin-path-group" }, dr);
-      if (gr.fanIn) h("div", { class: "lin-step" }, box, "Job " + gr.jobName + ": " + gr.paths.length + " inputs into " + C.colName(key));
+      if (gr.fanIn) h("div", { class: "lin-step" }, box, "Job " + gr.jobName + ": " + gr.inputs + " inputs into " + C.colName(key));
       gr.paths.slice(0, 30).forEach(function (p) {
-        pathBlock(box, { from: p.from, to: key, steps: p.steps }, gr.job);
+        pathBlock(box, { from: p.from, to: key, steps: p.steps, merged: p.merged }, gr.job);
       });
     });
   }
@@ -789,11 +862,15 @@
     if (state.sel) {
       var key = state.sel, f = (data.columns[key.ds] || {})[key.col] || {};
       h("h2", {}, dr, C.colName(key));
-      h("p", { class: "lin-muted" }, dr, (f.type || "type unknown") + (f.ordinal ? " · position " + f.ordinal : " · position unknown") +
-        (f.evidence && f.evidence.length ? " · " + f.evidence.map(words).join(", ") : ""));
+      h("p", { class: "lin-muted" }, dr, (C.stored(data, key).text || "type unknown") + (f.ordinal ? " · position " + f.ordinal : " · position unknown") +
+        (f.evidence && f.evidence.length ? " · " + f.evidence.map(words).join(", ") : "") +
+        (C.stored(data, key).evidence ? " · " + C.stored(data, key).evidence : ""));
       var bar = h("p", {}, dr);
       var add = h("button", { type: "button" }, bar, "Add to search");
       add.addEventListener("click", function () { addToken(C.colName(key)); });
+      traceLink(bar, key);
+      impactLink(bar, key);
+      C.columnNotes(data, key).forEach(function (t) { h("p", {}, dr, t); });
       flagList(dr, columnFlags(key));
       columnPicker(dr, key.ds);
       fieldPaths(dr, key);
@@ -806,6 +883,18 @@
     if (!hop) { h("h2", {}, dr, state.hop); h("p", { class: "lin-muted" }, dr, "This hop is not in the drawn graph."); return; }
     var d = C.hopDetail(data, hop);
     h("h2", {}, dr, short(hop.job) + ": " + d.source + " → " + d.target);
+    var walks = h("p", {}, dr);
+    traceLink(walks, hop.to);
+    impactLink(walks, hop.to);
+    var inputs = g.hops.filter(function (x) { return x.job === hop.job && C.sameKey(x.to, hop.to); });
+    if (inputs.length > 1) {
+      h("h3", {}, dr, "Inputs of this column in this job (" + inputs.length + ")");
+      var il = h("ul", { class: "lin-list" }, dr);
+      inputs.forEach(function (other) {
+        var b = h("button", { type: "button", "aria-pressed": String(other.id === hop.id) }, h("li", {}, il), C.colName(other.from));
+        b.addEventListener("click", function () { go({ hop: other.id }); });
+      });
+    }
     var siblings = g.edges.filter(function (e) { return e.hops.indexOf(hop.id) >= 0; })[0];
     if (siblings && siblings.hops.length > 1) {
       h("h3", {}, dr, "Jobs on this link (" + siblings.hops.length + ")");
@@ -820,8 +909,10 @@
     h("h3", {}, dr, "Statement");
     if (d.gap) h("div", { class: "lin-gapnote" }, dr, d.gap.text);
     if (d.statement) statementBlock(dr, d);
-    h("h3", {}, dr, "Steps, source to target");
-    var ol = h("ol", {}, dr);
+    chainBlock(dr, d);
+    h("h3", {}, dr, hop.merged ? "Steps on many paths" : "Steps, source to target");
+    if (hop.merged) h("p", { class: "lin-muted" }, dr, "A list of steps, not one path in order.");
+    var ol = h(hop.merged ? "ul" : "ol", {}, dr);
     hop.steps.forEach(function (s) {
       var li = h("li", {}, ol);
       h("span", { class: "lin-step" }, li, s.step + "  ");
@@ -838,6 +929,7 @@
       var det = h("details", {}, dr);
       h("summary", {}, det, "Statement of step: " + s.step);
       statementBlock(det, other);
+      chainBlock(det, other);
     });
     fieldPaths(dr, hop.to, hop.job);
   }
@@ -845,19 +937,6 @@
   function renderJobDrawer(dr) {
     var job = state.job, name = short(job);
     h("h2", {}, dr, name);
-    var parallel = {};
-    g.tableLinks.concat(g.edges).forEach(function (l) {
-      if (l.jobs.indexOf(job) >= 0) l.jobs.forEach(function (j) { parallel[j] = 1; });
-    });
-    var pj = Object.keys(parallel);
-    if (pj.length > 1) {
-      h("h3", {}, dr, "Jobs on this link (" + pj.length + ")");
-      var pl = h("ul", { class: "lin-list" }, dr);
-      pj.forEach(function (j) {
-        var b = h("button", { type: "button", "aria-pressed": String(j === job) }, h("li", {}, pl), short(j));
-        b.addEventListener("click", function () { go({ job: j }); });
-      });
-    }
     var node = data.nodes.filter(function (n) { return n.id === job; })[0] || {};
     var flows = Object.keys(data.flows || {}).filter(function (f) { return data.flows[f].indexOf(job) >= 0; });
     h("p", { class: "lin-muted" }, dr, flows.length ? "Flow: " + flows.join(", ") : "No flow named.");
@@ -873,12 +952,303 @@
     var links = C.linkRows(data, g).filter(function (r) { return r.job === name; });
     h("h3", {}, dr, "Links in the drawn graph (" + links.length + ")");
     ul = h("ul", { class: "lin-list" }, dr);
-    links.slice(0, 40).forEach(function (r) { h("li", {}, ul, r.from + " → " + r.to); });
+    links.slice(0, 40).forEach(function (r) { h("li", {}, ul, r.from + " → " + r.to + (r.kind === "none" && r.reason ? " (" + r.reason + ")" : "")); });
+  }
+
+  /* ---------- trail: one step back at a time ---------- */
+
+  var trailSel = 0, trailShown = null;
+
+  function traceLink(parent, key) {
+    h("a", { class: "lin-trace", href: hrefFor({ trail: [C.colName(key)] }) }, parent, "Trace back");
+  }
+
+  function impactLink(parent, key) {
+    h("a", { class: "lin-trace", href: hrefFor({ impact: C.colName(key) }) }, parent, "See impact");
+  }
+
+  /* Keys on the two pages that stand in place of the graph. */
+  function pageKey(e) {
+    if (e.target.closest && e.target.closest("input,textarea,select,[role=combobox],[contenteditable]")) return;
+    if (e.key === "/") { e.preventDefault(); $("lin-q").focus(); }
+    else if (e.key === "Escape") go({ trail: [], impact: null });
+    else if (!state.trail) return;
+    else if (e.key === "Backspace") {
+      e.preventDefault();
+      if (state.trail.length > 1) go({ trail: state.trail.slice(0, -1) });
+    } else if (/^[1-9]$/.test(e.key)) {
+      var b = document.querySelectorAll(".lin-trail-sources button")[e.key - 1];
+      if (b) { b.click(); b.focus(); }
+    }
+  }
+
+  function count(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  function gapNote(parent, gap) {
+    var box = h("div", { class: "lin-gapnote" }, parent);
+    h("b", {}, box, "Gap: " + words(gap.reason));
+    if (gap.context) h("div", {}, box, gap.context);
+    h("div", { class: "lin-where" }, box, gap.place + " · " + gap.id);
+    if (gap.sourceTables.length) {
+      h("div", {}, box, "Reads " + gap.sourceTables.map(short).join(", ") + " (columns not known)");
+    }
+    if (gap.endUnknown) h("div", {}, box, "It may also read tables that are not known.");
+  }
+
+  function renderTrail() {
+    var box = $("lin-trail"), trail = state.trail;
+    var name = trail[trail.length - 1];
+    var moved = trailShown !== trail.join(",");
+    if (moved) { trailShown = trail.join(","); trailSel = 0; }
+    box.textContent = "";
+    var crumbs = trail.map(function (n, i) {
+      return { text: n, href: hrefFor({ trail: trail.slice(0, i + 1) }) };
+    });
+    var page = columnPage(box, {
+      nav: "Trail", id: "lin-trail-h", name: name, title: name, crumbs: crumbs, action: "Trace back",
+      pick: function (full) { return { trail: trail.slice(0, -1).concat(full) }; },
+    });
+    if (page.key) {
+      impactLink(h("p", {}, box), page.key);
+      trailSummary(box, C.trail(data, page.key));
+      trailStepView(box, C.stepBack(data, page.key));
+    }
+    if (moved) showTop(box, page.head);
+  }
+
+  /* The head of a page about one column, named by `o.name` in the hash.
+     `key` is false until the name is that of exactly one column. */
+  function columnPage(box, o) {
+    var nav = h("nav", { class: "lin-crumbs", "aria-label": o.nav }, box);
+    var ol = h("ol", {}, nav);
+    h("a", { href: hrefFor({ trail: [], impact: null }) }, h("li", {}, ol), "Back to graph");
+    o.crumbs.forEach(function (crumb, i) {
+      var li = h("li", {}, ol);
+      if (i === o.crumbs.length - 1) h("span", { "aria-current": "page" }, li, crumb.text);
+      else h("a", { href: crumb.href }, li, crumb.text);
+    });
+    var head = h("h2", { id: o.id, tabindex: "-1" }, box, o.title);
+    var found = C.resolveToken(data, o.name);
+    var cols = found && found.kind === "column" ? found.cols : [];
+    var key = cols.length === 1 && cols[0];
+    if (cols.length > 1) {
+      var several = h("div", { class: "lin-trail-sum" }, box);
+      h("p", {}, several, "Several columns are named " + o.name + ". Choose one:");
+      var list = h("ul", {}, several);
+      cols.forEach(function (c) {
+        var full = C.colName(c);
+        h("a", { href: hrefFor(o.pick(full)) }, h("li", {}, list), full);
+      });
+    } else if (!key) {
+      h("p", { class: "lin-trail-sum" }, box, "No column named " + o.name + " in this lineage. Search for the column, then choose " + o.action + ".");
+    } else {
+      var stored = C.stored(data, key);
+      if (stored.text) h("p", { class: "lin-muted" }, box, stored.text + (stored.evidence ? " · " + stored.evidence : ""));
+    }
+    return { head: head, key: key };
+  }
+
+  function showTop(box, head) {
+    head.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    box.scrollTop = 0;
+  }
+
+  /* ---------- impact: what a change to a column reaches ---------- */
+
+  var impactShown = null;
+
+  function renderImpact() {
+    var box = $("lin-impact"), name = state.impact;
+    var moved = impactShown !== name;
+    impactShown = name;
+    box.textContent = "";
+    var page = columnPage(box, {
+      nav: "Impact", id: "lin-impact-h", name: name, title: "Impact of a change to " + name,
+      crumbs: [{ text: "Impact of " + name }], action: "See impact",
+      pick: function (full) { return { impact: full }; },
+    });
+    if (page.key) impactView(box, C.impactReport(data, page.key));
+    if (moved) showTop(box, page.head);
+  }
+
+  function impactView(box, report) {
+    var bar = h("p", {}, box);
+    var button = h("button", { type: "button" }, bar, "Copy as text");
+    var said = h("span", { class: "lin-muted", role: "status" }, bar);
+    traceLink(bar, report.column);
+    button.addEventListener("click", function () { copyText(C.impactText(report), bar, said); });
+    var sum = h("div", { class: "lin-trail-sum" }, box);
+    h("p", {}, sum, report.summary);
+    report.notes.forEach(function (note) { h("p", {}, sum, note); });
+    report.sections.forEach(function (section) {
+      h("h3", {}, box, section.title);
+      section.groups.forEach(function (group) {
+        h("h4", {}, box, group.title);
+        var list = h("ul", { class: "lin-impact-list" }, box);
+        group.rows.forEach(function (row) {
+          var li = h("li", { class: (row.may ? "lin-may " : "") + (row.flagged ? "lin-flagged" : "") }, list);
+          if (row.key) h("a", { href: hrefFor({ trail: [row.name] }) }, li, row.name);
+          else h("span", {}, li, row.name);
+          h("small", {}, li, row.detail);
+        });
+      });
+    });
+    if (report.gaps.length) {
+      h("h3", {}, box, "Gaps passed: " + report.gaps.length);
+      var gaps = h("ul", { class: "lin-impact-list" }, box);
+      report.gaps.forEach(function (gap) { h("li", {}, gaps, gap); });
+    }
+  }
+
+  /* A page served over plain HTTP has no clipboard: show the text, selected,
+     for the reader to copy. */
+  function copyText(text, bar, said) {
+    function byHand() {
+      var area = bar.parentNode.querySelector("textarea");
+      if (!area) {
+        area = h("textarea", { class: "lin-copy", readonly: "", rows: "12", "aria-label": "The list as text" });
+        bar.parentNode.insertBefore(area, bar.nextSibling);
+      }
+      area.value = text;
+      area.focus();
+      area.select();
+      said.textContent = " Press Ctrl+C to copy.";
+    }
+    if (!navigator.clipboard) return byHand();
+    navigator.clipboard.writeText(text).then(function () { said.textContent = " Copied."; }, byHand);
+  }
+
+  /* A column with nothing stated says nothing. */
+  function storedBeside(parent, key) {
+    var stored = C.stored(data, key);
+    if (stored.text) h("span", { class: "lin-muted", title: stored.evidence }, parent, "  " + stored.text);
+  }
+
+  function trailSummary(box, t) {
+    var sum = h("div", { class: "lin-trail-sum" }, box);
+    var isSource = t.sources.length === 1 && C.sameKey(t.sources[0], t.column);
+    var p = h("p", {}, sum);
+    h("b", {}, p, count(t.steps, "step") + " back");
+    if (t.gaps.length) h("b", { class: "lin-gapcount" }, p, count(t.gaps.length, "Gap"));
+    if (t.endUnknown) h("b", { class: "lin-gapcount" }, p, "the end of this trail is unknown");
+    var dl = h("dl", {}, sum);
+    function row(term, values) {
+      h("dt", {}, dl, term);
+      var dd = h("dd", {}, dl);
+      values.forEach(function (value) { h("div", {}, dd, value); });
+    }
+    function columns(term, keys) {
+      h("dt", {}, dl, term);
+      var dd = h("dd", {}, dl);
+      keys.forEach(function (key) {
+        storedBeside(h("div", {}, dd, C.colName(key)), key);
+      });
+    }
+    if (t.sources.length && !isSource) columns("Ultimate sources", t.sources);
+    if (t.tables.length) row("Source tables past a Gap", t.tables.map(short));
+    if (t.generated.length) columns("Made in the job", t.generated);
+    if (t.confirmed.length) columns("Made in a job, confirmed by a person", t.confirmed);
+    if (t.gaps.length) {
+      row("Gaps", t.gaps.map(function (g) {
+        return words(g.reason) + " at " + C.colName(g.at) + " (" + g.place + ")" + (g.context ? ": " + g.context : "");
+      }));
+    }
+  }
+
+  function trailStepView(box, s) {
+    var cols = h("div", { class: "lin-trail-cols" }, box);
+    var side = h("div", { class: "lin-trail-side" }, cols);
+    var main = h("div", { class: "lin-trail-code" }, cols);
+    h("h3", {}, side, "Comes from");
+    s.gaps.forEach(function (g) { gapNote(side, g); });
+    if (s.family) h("p", {}, side, "This is a column family: other names are not known.");
+    if (s.source) h("p", {}, side, "This column is a source: the trail ends here.");
+    if (s.generated) h("p", {}, side, "This value is made in the job.");
+    if (s.confirmed) h("p", {}, side, "A person confirmed that a value here is made in the job.");
+    var hops = s.source ? [] : s.hops;
+    if (!hops.length) {
+      if (!s.source && !s.generated && !s.gaps.length) h("p", {}, side, "Nothing is known behind this column: the end of this trail is unknown.");
+      cols.classList.add("lin-trail-end");
+      return;
+    }
+    trailSel = Math.min(trailSel, hops.length - 1);
+    var list = h("ol", { class: "lin-trail-sources" }, side);
+    var buttons = hops.map(function (hop, i) {
+      var b = h("button", { type: "button" }, h("li", {}, list));
+      h("span", { class: "lin-num", "aria-hidden": "true" }, b, String(i + 1));
+      var t = h("span", {}, b);
+      h("span", { class: "lin-colname" }, t, C.colName(hop.from));
+      var meta = short(hop.job) + " · " + hop.kind;
+      if (hop.flags.length) meta += " · " + count(hop.flags.length, "flag");
+      h("small", {}, t, meta);
+      var stored = C.stored(data, hop.from);
+      if (stored.text) h("small", { title: stored.evidence }, t, stored.text);
+      b.addEventListener("click", function () { trailSel = i; show(); });
+      return b;
+    });
+    var next = h("p", { class: "lin-trail-next" }, side);
+    function show() {
+      var hop = hops[trailSel];
+      buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === trailSel)); });
+      next.textContent = ""; main.textContent = "";
+      var from = C.colName(hop.from);
+      if (C.sameKey(hop.from, s.column)) h("span", { class: "lin-muted" }, next, "This column also feeds itself.");
+      else h("a", { class: "lin-go", href: hrefFor({ trail: state.trail.concat(from) }) }, next, "Step back to " + from);
+      hopCode(main, hop);
+    }
+    show();
+  }
+
+  /* Latest step first: the reader is walking backwards. A Statement that
+     serves several steps is printed once, with all their lines marked. */
+  function hopCode(main, hop) {
+    var printed = [];
+    hop.paths.forEach(function (path, p) {
+      var of = hop.paths.length > 1 ? (p + 1) + " of " + hop.paths.length : "";
+      if (hop.merged) h("h3", {}, main, "Steps on many paths, not one path in order" + (of && ", set " + of));
+      else if (of) h("h3", {}, main, "Path " + of);
+      var groups = [];
+      path.slice().reverse().forEach(function (step) {
+        var last = groups[groups.length - 1];
+        if (last && step.statement && last[0].statement === step.statement) last.push(step);
+        else groups.push([step]);
+      });
+      groups.forEach(function (steps) { statementView(main, steps, printed); });
+    });
+    // After the code: the code is what the reader came for.
+    if (hop.flags.length) flagList(main, hop.flags);
+  }
+
+  function statementView(main, steps, printed) {
+    var art = h("article", { class: "lin-stmt" }, main), stmt = steps[0].statement, hl = [];
+    steps.forEach(function (st) {
+      h("h3", {}, art, st.step);
+      if (st.confirmed) h("div", { class: "lin-kv" }, art, "Confirmed by a person");
+      var p = h("p", { class: "lin-expr" }, art, "Expression ");
+      h("code", {}, p, st.expression ? st.expression.text : st.logic);
+      if (st.expression) st.expression.notes.forEach(function (n) { h("div", { class: "lin-kv" }, art, "flagged: " + n.text); });
+      if (st.hit) for (var n = st.hit.start; n <= st.hit.end; n++) hl.push(n);
+    });
+    if (!stmt) { h("div", { class: "lin-gapnote" }, art, steps[0].noStatement); return; }
+    var first = stmt.location.kind === "log" ? null : stmt.location.start_line || 1;
+    var place = steps.filter(function (s) { return s.hit; })[0] || steps[0];
+    if (printed.indexOf(stmt) >= 0) {
+      h("p", { class: "lin-muted" }, art, "In the Statement shown above: " + place.place);
+      return;
+    }
+    printed.push(stmt);
+    h("p", { class: "lin-place" }, art, place.place + (hl.length ? "" : " · no single line to mark"));
+    codeBlock(art, stmt.text.split("\n").map(function (l, i) { return [i, l]; }), first, hl);
+    if (steps[0].aliases.length) {
+      var ul = h("ul", { class: "lin-list", "aria-label": "Query aliases" }, art);
+      steps[0].aliases.forEach(function (a) { h("li", {}, ul, (a.macro ? "macro " : "alias ") + a.text); });
+    }
   }
 
   /* ---------- table view ---------- */
 
-  var TABLE_COLS = [["from", "From"], ["to", "To"], ["job", "Job"], ["kind", "Kind"], ["step", "Step"], ["statement", "Statement"], ["reason", "No-Statement reason"]];
+  var TABLE_COLS = [["from", "From"], ["to", "To"], ["job", "Job"], ["kind", "Kind"], ["step", "Step"], ["statement", "Statement"], ["reason", "Gap or no-Statement reason"]];
   var tableRows = [];
   function renderTable() {
     tableRows = C.linkRows(data, g);
@@ -936,7 +1306,7 @@
       if (e.key === "ArrowDown") { e.preventDefault(); moveActive(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); moveActive(-1); }
       else if (e.key === "Escape") closeSuggest();
-      else if (e.key === "Backspace" && !q.value && state.tokens.length) go({ tokens: state.tokens.slice(0, -1) });
+      else if (e.key === "Backspace" && !q.value && !state.trail && !state.impact && state.tokens.length) go({ tokens: state.tokens.slice(0, -1) });
       else if (e.key === "Enter" && q.value.trim()) {
         e.preventDefault();
         if (activeIx >= 0 && sugg) commit(sugg.flat[activeIx]);
@@ -952,7 +1322,7 @@
         var t = p.text;
         if (!toks.some(function (x) { return x.toUpperCase() === t.toUpperCase(); })) toks.push(t);
       });
-      go({ tokens: toks });
+      go({ tokens: toks, trail: [], impact: null });
     });
     Array.prototype.forEach.call(document.querySelectorAll("input[name=lin-dir]"), function (r) {
       r.addEventListener("change", function () { go({ dir: r.value }); });

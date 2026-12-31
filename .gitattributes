@@ -1,0 +1,2 @@
+# Borrowed files must stay byte for byte as taken: no line-ending change.
+tests/fixtures/borrowed/** -text

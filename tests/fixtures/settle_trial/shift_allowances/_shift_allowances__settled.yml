@@ -1,0 +1,11 @@
+version: 2
+models:
+- name: shift_allowances
+  description: Settled from a Stub by the settle-stub skill; see its case file.
+  data_tests:
+  - matches_sas:
+      name: matches_sas_shift_allowances
+      arguments:
+        sas_name: shift_allowances
+      config:
+        enabled: "{{ target.type == 'duckdb' }}"

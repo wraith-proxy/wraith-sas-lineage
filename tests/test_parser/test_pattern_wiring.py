@@ -6,7 +6,8 @@ import pytest
 
 from sas_lineage.flag_refs import StepRef
 from sas_lineage.models import UnmappableReason
-from sas_lineage.parser.builder import ProvenanceBuilder, _strip_comments
+from sas_lineage.parser.blocks import _strip_comments
+from sas_lineage.parser.builder import ProvenanceBuilder
 from sas_lineage.parser.extractors._factory import flag_macro
 from sas_lineage.parser.extractors.libname import LibnameExtractor
 from sas_lineage.parser.extractors.macro_call import MacroCallExtractor

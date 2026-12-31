@@ -1,8 +1,10 @@
 """Tests for sas-map CLI."""
 
 import json
+import sqlite3
 from pathlib import Path
 
+import yaml
 from click.testing import CliRunner
 
 from sas_lineage.schema_mapper.cli import main
@@ -187,6 +189,7 @@ def _routing_provenance() -> dict:
             "job_id": job,
             "step_name": "SQL_1",
             "step_type": "PROC_SQL",
+            "fed_by": [],
         }
 
     def job(n: str, flow: str | None) -> dict:
@@ -237,14 +240,16 @@ def _contract_flags(tmp_path: Path, data: dict) -> tuple[dict, str]:
         ],
     )
     assert result.exit_code == 0, result.output
-    import yaml
-
-    flags = {
-        n: yaml.safe_load((contracts / f"SALESODS.{n}.yml").read_text())[
-            "lineageFlags"
+    flags = {}
+    for n in "ABC":
+        written = (contracts / f"SALESODS.{n}.yml").read_text()
+        (table,) = yaml.safe_load(written)["schema"]
+        flags[n] = [
+            flag
+            for pair in table["customProperties"]
+            if pair["property"] == "lineageFlags"
+            for flag in pair["value"]
         ]
-        for n in "ABC"
-    }
     return flags, result.output
 
 
@@ -265,3 +270,125 @@ def test_flag_with_no_contract_is_reported_not_dropped(tmp_path: Path):
     _, output = _contract_flags(tmp_path, _routing_provenance())
     assert "1 flag(s) matched no contract" in output
     assert "job:nowhere" in output
+
+
+def _map_with(tmp_path: Path, option: str, rows: str) -> tuple[dict, str]:
+    """Run sas-map with one manual CSV; the gaps report and the output."""
+    manual = tmp_path / "manual.csv"
+    manual.write_text(rows)
+    data = {**_routing_provenance(), "flags": []}
+    data["jobs"][0]["name"] = "LOAD_A"
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps(data))
+    result = CliRunner().invoke(
+        main,
+        [
+            "--provenance",
+            str(p),
+            "--db",
+            str(tmp_path / "l.db"),
+            "--contracts-dir",
+            str(tmp_path / "contracts"),
+            "--gaps",
+            str(tmp_path / "gaps.json"),
+            "--diff",
+            str(tmp_path / "diff.json"),
+            option,
+            str(manual),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    return json.loads((tmp_path / "gaps.json").read_text()), result.output
+
+
+def test_same_named_rules_of_a_job_are_all_in_the_database(tmp_path: Path):
+    _map_with(
+        tmp_path,
+        "--params",
+        "job,rule_name,rule_definition,column_id\n"
+        "LOAD_A,FILLED,is filled,col_A\n"
+        "LOAD_A,FILLED,is filled,col_B\n"
+        "LOAD_A,FILLED,every row is filled,\n",
+    )
+
+    with sqlite3.connect(tmp_path / "l.db") as db:
+        stored = db.execute(
+            "SELECT rule_name, applies_to_column_id FROM quality_rules"
+        ).fetchall()
+    assert sorted(stored, key=str) == [
+        ("FILLED", "col_A"),
+        ("FILLED", "col_B"),
+        ("FILLED", None),
+    ]
+
+
+def test_a_params_row_that_gives_no_rule_is_reported(tmp_path: Path):
+    gaps, output = _map_with(
+        tmp_path,
+        "--params",
+        "job,rule_name,rule_definition,column_id\n"
+        "LOAD_A,FILLED,is filled,col_A\n"
+        "LAOD_A,FILLED,is filled,col_A\n"
+        "LAOD_A,ONE_PER_DAY,one row per day,\n"
+        "LOAD_A,,is filled,col_A\n"
+        ",FILLED,is filled,col_A\n"
+        ",,,\n",
+    )
+
+    assert gaps["skipped_quality_rules"] == [
+        {
+            "job_name": "LAOD_A",
+            "rule_name": "FILLED",
+            "column_id": "col_A",
+            "reason": "unknown job",
+        },
+        {
+            "job_name": "LAOD_A",
+            "rule_name": "ONE_PER_DAY",
+            "column_id": None,
+            "reason": "unknown job",
+        },
+        {
+            "job_name": "LOAD_A",
+            "rule_name": None,
+            "column_id": "col_A",
+            "reason": "no rule name",
+        },
+        {
+            "job_name": None,
+            "rule_name": "FILLED",
+            "column_id": "col_A",
+            "reason": "no job name",
+        },
+    ]
+    assert gaps["skipped_owners"] == []
+    assert "4 row(s) of the params file skipped" in output
+
+
+def test_an_owners_row_that_reaches_no_job_is_reported(tmp_path: Path):
+    gaps, output = _map_with(
+        tmp_path,
+        "--owners",
+        "job,owner,domain\n"
+        "LOAD_A,Sales Team,sales\n"
+        "LAOD_A,Stock Team,\n"
+        ",Stock Team,stock\n"
+        ",,\n",
+    )
+
+    assert gaps["skipped_owners"] == [
+        {
+            "job_name": "LAOD_A",
+            "owner": "Stock Team",
+            "domain": None,
+            "reason": "unknown job",
+        },
+        {
+            "job_name": None,
+            "owner": "Stock Team",
+            "domain": "stock",
+            "reason": "no job name",
+        },
+    ]
+    assert gaps["skipped_quality_rules"] == []
+    assert "2 row(s) of the owners file skipped" in output

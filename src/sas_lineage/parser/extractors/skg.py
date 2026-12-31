@@ -1,5 +1,4 @@
-"""
-Surrogate Key Generator extractor.
+"""Surrogate Key Generator extractor.
 
 DI's generator joins the incoming table to the key table in PROC SQL
 (``create table work.etls_keyed``, see ``ProcSqlExtractor``) and then
@@ -30,8 +29,22 @@ _SKG_DATA = re.compile(
 )
 
 
-def keyed_pass(code_block: str, resolver: LogResolver):
-    """``(output, key-join table)`` for a generator's DATA step, else None."""
+def keyed_pass(
+    code_block: str, resolver: LogResolver
+) -> tuple[tuple[str, str], tuple[str, str]] | None:
+    """Finds the DATA step of a surrogate key generator.
+
+    The generator's DATA step copies a table that the key table joined
+    into it, so the match is only kept when the key table is known.
+
+    Args:
+        code_block: The SAS code of one step.
+        resolver: Resolves the tables the log has noted as keyed.
+
+    Returns:
+        The output table and the key-join table, both as (libref, name),
+        or None where the block is not a generator's DATA step.
+    """
     m = _SKG_DATA.match(code_block)
     if not m:
         return None
@@ -42,7 +55,21 @@ def keyed_pass(code_block: str, resolver: LogResolver):
 
 
 class SurrogateKeyExtractor:
+    """Maps the output of a surrogate key generator back to its inputs.
+
+    Each output column is a copy from the incoming table, or from the key
+    table where the key table supplies the column.
+    """
+
     def can_extract(self, code_block: str) -> bool:
+        """Tells whether a code block is a surrogate key generator's step.
+
+        Args:
+            code_block: The SAS code of one step.
+
+        Returns:
+            True when the block starts with the generator's DATA step.
+        """
         return _SKG_DATA.match(code_block) is not None
 
     def extract(
@@ -52,6 +79,19 @@ class SurrogateKeyExtractor:
         step: StepRef,
         step_name: str,
     ) -> ExtractResult:
+        """Writes one copy hop for each column of the generated table.
+
+        Args:
+            code_block: The SAS code of one step.
+            resolver: Resolves the keyed tables and their columns.
+            step: The step the code belongs to.
+            step_name: The name of the step, kept on each hop.
+
+        Returns:
+            The output and input tables, their columns and the copy hops,
+            with the output table as the step output. An empty result where
+            the block is not a generator's step.
+        """
         found = keyed_pass(code_block, resolver)
         if found is None:
             return ExtractResult()

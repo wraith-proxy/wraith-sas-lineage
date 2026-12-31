@@ -5,7 +5,9 @@ import re
 from enum import StrEnum
 from pathlib import Path
 
+import sas_lineage
 from sas_lineage import models
+from sas_lineage.schema_mapper.loader import _DEFAULT_DDL
 
 _ROOT = Path(__file__).parents[1]
 _SCHEMA_DIR = _ROOT / "schema"
@@ -26,14 +28,15 @@ _JSON_SCHEMAS = sorted(
 # OpenLineage's eventType "OTHER", is a coincidence).
 _REQUIRED = {
     "provenance.schema.json": {e.__name__ for e in _ENUMS},
-    "wraith_dataset.json": {"Evidence"},
+    "wraith_dataset.json": {"Evidence", "Kind"},
     "wraith_job.json": {"FlagReason"},
+    "wraith_gaps.json": {"GapReason"},
 }
 _SHARED_MIN = 2
 
 
 def _ddl_check_lists() -> list[frozenset[str]]:
-    ddl = (_SCHEMA_DIR / "turso.sql").read_text()
+    ddl = _DEFAULT_DDL.read_text()
     lists = []
     for body in re.findall(r"\bIN\s*\(([^)]*)\)", ddl):
         values = re.findall(r"'([^']*)'", body)
@@ -116,3 +119,21 @@ def test_the_drift_check_catches_a_value_added_only_to_the_model():
     assert any("wraith_dataset.json" in p for p in problems)
     assert any("provenance.schema.json" in p for p in problems)
     assert any("turso.sql" in p for p in problems)
+
+
+def test_the_reference_lists_every_kind_and_no_other():
+    text = (_ROOT / "docs" / "reference.md").read_text()
+    table = text.split("#### Kinds", 1)[1].split("\n## ", 1)[0]
+    kinds = {k.value for k in models.Kind}
+
+    assert set(re.findall(r"\| `(\w+)` \|$", table, re.M)) == kinds
+    row = re.search(r"^\| `kind` \| enum \|.*$", text, re.M).group()
+    assert set(re.findall(r"`([a-z]+)`", row)) - {"kind"} == kinds
+    mapping = re.search(r"^\| Kind of the column \|.*$", text, re.M).group()
+    assert set(re.findall(r"`(\w+)` is `", mapping)) == kinds
+
+
+def test_the_table_definitions_ship_with_the_package():
+    package = Path(sas_lineage.__file__).parent
+
+    assert _DEFAULT_DDL.is_relative_to(package)

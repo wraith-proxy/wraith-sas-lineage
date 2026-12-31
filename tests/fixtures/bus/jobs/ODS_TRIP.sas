@@ -148,7 +148,6 @@ proc sql;
             format = $8.
             label = 'SCHED_ARR_TIME',
       (count(s.STOP_SEQUENCE)) as CALL_COUNT length = 8
-            format = 4.
             label = 'CALL_COUNT',
       (datetime()) as LOAD_DTTM length = 8
             format = DATETIME20.
@@ -266,7 +265,7 @@ LIBNAME ODS BASE "/sasdata/bus/ods";
       attrib OPERATING_DAYS length = $7 format = $7. label = 'OPERATING_DAYS';
       attrib SCHED_DEP_TIME length = $8 format = $8. label = 'SCHED_DEP_TIME';
       attrib SCHED_ARR_TIME length = $8 format = $8. label = 'SCHED_ARR_TIME';
-      attrib CALL_COUNT length = 8 format = 4. label = 'CALL_COUNT';
+      attrib CALL_COUNT length = 8 label = 'CALL_COUNT';
       attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
          call missing(of _all_);
          stop;
@@ -325,7 +324,6 @@ proc sql;
             format = $8.
             label = 'SCHED_ARR_TIME',
          CALL_COUNT length = 8
-            format = 4.
             label = 'CALL_COUNT',
          LOAD_DTTM length = 8
             format = DATETIME20.

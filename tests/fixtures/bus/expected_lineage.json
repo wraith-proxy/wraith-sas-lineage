@@ -4445,7 +4445,7 @@
         {
           "step": "Attach calls to trips",
           "start_line": 112,
-          "end_line": 162,
+          "end_line": 161,
           "table": "work.W1TZRQBQ",
           "query_aliases": {
             "t": "STG.TRIPS",
@@ -4455,8 +4455,8 @@
         },
         {
           "step": "Upsert ODS.TRIP",
-          "start_line": 354,
-          "end_line": 357,
+          "start_line": 352,
+          "end_line": 355,
           "table": "ODS.TRIP",
           "query_aliases": {
             "s": "work.W4NFE0F8",
@@ -5106,7 +5106,7 @@
         {
           "step": "Summarise journeys",
           "start_line": 586,
-          "end_line": 628,
+          "end_line": 627,
           "table": "work.WI49X4PW",
           "query_aliases": {
             "g": "work.WQPGWEP6"
@@ -5120,8 +5120,8 @@
         },
         {
           "step": "Upsert ODS.JOURNEY",
-          "start_line": 810,
-          "end_line": 813,
+          "start_line": 808,
+          "end_line": 811,
           "table": "ODS.JOURNEY",
           "query_aliases": {
             "s": "work.WYDHUZJA",
@@ -6837,7 +6837,7 @@
         {
           "step": "Join journeys to dimensions",
           "start_line": 141,
-          "end_line": 192,
+          "end_line": 191,
           "table": "work.WDK782HV",
           "query_aliases": {
             "j": "ODS.JOURNEY",
@@ -6851,8 +6851,8 @@
         },
         {
           "step": "Load MART.FACT_JOURNEY",
-          "start_line": 321,
-          "end_line": 324,
+          "start_line": 320,
+          "end_line": 323,
           "table": "MART.FACT_JOURNEY",
           "query_aliases": {},
           "resolves_to": {}
@@ -7179,6 +7179,2982 @@
           }
         }
       ]
+    },
+    "MART_PING_AUDIT": {
+      "file": "jobs/MART_PING_AUDIT.sas",
+      "reads": [
+        "STG.VEHICLE_PINGS",
+        "STG.PINGS_REJECTED"
+      ],
+      "writes": [
+        "MART.PING_AUDIT"
+      ],
+      "trigger": {
+        "text": "done(STG_VEHICLE_PINGS)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.PING_AUDIT.VEHICLE_REF",
+          "from": [
+            "STG.PINGS_REJECTED.VEHICLE_REF",
+            "STG.VEHICLE_PINGS.VEHICLE_REF"
+          ]
+        },
+        {
+          "to": "MART.PING_AUDIT.RECORDED_AT_TS",
+          "from": [
+            "STG.PINGS_REJECTED.RECORDED_AT_TS",
+            "STG.VEHICLE_PINGS.RECORDED_AT_TS"
+          ]
+        },
+        {
+          "to": "MART.PING_AUDIT.LATITUDE",
+          "from": [
+            "STG.PINGS_REJECTED.LATITUDE",
+            "STG.VEHICLE_PINGS.LATITUDE"
+          ]
+        },
+        {
+          "to": "MART.PING_AUDIT.LONGITUDE",
+          "from": [
+            "STG.PINGS_REJECTED.LONGITUDE",
+            "STG.VEHICLE_PINGS.LONGITUDE"
+          ]
+        },
+        {
+          "to": "MART.PING_AUDIT.OPERATOR_REF",
+          "from": [
+            "STG.PINGS_REJECTED.OPERATOR_REF",
+            "STG.VEHICLE_PINGS.OPERATOR_REF"
+          ]
+        },
+        {
+          "to": "MART.PING_AUDIT.LOAD_DTTM",
+          "from": [
+            "STG.PINGS_REJECTED.LOAD_DTTM",
+            "STG.VEHICLE_PINGS.LOAD_DTTM"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Append accepted and rejected pings",
+          "to": "~MART_PING_AUDIT:work.WM1TIIPR.VEHICLE_REF",
+          "from": [
+            "STG.VEHICLE_PINGS.VEHICLE_REF",
+            "STG.PINGS_REJECTED.VEHICLE_REF"
+          ],
+          "expr": "VEHICLE_REF"
+        },
+        {
+          "step": "Append accepted and rejected pings",
+          "to": "~MART_PING_AUDIT:work.WM1TIIPR.RECORDED_AT_TS",
+          "from": [
+            "STG.VEHICLE_PINGS.RECORDED_AT_TS",
+            "STG.PINGS_REJECTED.RECORDED_AT_TS"
+          ],
+          "expr": "RECORDED_AT_TS"
+        },
+        {
+          "step": "Append accepted and rejected pings",
+          "to": "~MART_PING_AUDIT:work.WM1TIIPR.LATITUDE",
+          "from": [
+            "STG.VEHICLE_PINGS.LATITUDE",
+            "STG.PINGS_REJECTED.LATITUDE"
+          ],
+          "expr": "LATITUDE"
+        },
+        {
+          "step": "Append accepted and rejected pings",
+          "to": "~MART_PING_AUDIT:work.WM1TIIPR.LONGITUDE",
+          "from": [
+            "STG.VEHICLE_PINGS.LONGITUDE",
+            "STG.PINGS_REJECTED.LONGITUDE"
+          ],
+          "expr": "LONGITUDE"
+        },
+        {
+          "step": "Append accepted and rejected pings",
+          "to": "~MART_PING_AUDIT:work.WM1TIIPR.OPERATOR_REF",
+          "from": [
+            "STG.VEHICLE_PINGS.OPERATOR_REF",
+            "STG.PINGS_REJECTED.OPERATOR_REF"
+          ],
+          "expr": "OPERATOR_REF"
+        },
+        {
+          "step": "Append accepted and rejected pings",
+          "to": "~MART_PING_AUDIT:work.WM1TIIPR.LOAD_DTTM",
+          "from": [
+            "STG.VEHICLE_PINGS.LOAD_DTTM",
+            "STG.PINGS_REJECTED.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        },
+        {
+          "step": "Load MART.PING_AUDIT",
+          "to": "MART.PING_AUDIT.VEHICLE_REF",
+          "from": [
+            "~MART_PING_AUDIT:work.WM1TIIPR.VEHICLE_REF"
+          ],
+          "expr": "VEHICLE_REF"
+        },
+        {
+          "step": "Load MART.PING_AUDIT",
+          "to": "MART.PING_AUDIT.RECORDED_AT_TS",
+          "from": [
+            "~MART_PING_AUDIT:work.WM1TIIPR.RECORDED_AT_TS"
+          ],
+          "expr": "RECORDED_AT_TS"
+        },
+        {
+          "step": "Load MART.PING_AUDIT",
+          "to": "MART.PING_AUDIT.LATITUDE",
+          "from": [
+            "~MART_PING_AUDIT:work.WM1TIIPR.LATITUDE"
+          ],
+          "expr": "LATITUDE"
+        },
+        {
+          "step": "Load MART.PING_AUDIT",
+          "to": "MART.PING_AUDIT.LONGITUDE",
+          "from": [
+            "~MART_PING_AUDIT:work.WM1TIIPR.LONGITUDE"
+          ],
+          "expr": "LONGITUDE"
+        },
+        {
+          "step": "Load MART.PING_AUDIT",
+          "to": "MART.PING_AUDIT.OPERATOR_REF",
+          "from": [
+            "~MART_PING_AUDIT:work.WM1TIIPR.OPERATOR_REF"
+          ],
+          "expr": "OPERATOR_REF"
+        },
+        {
+          "step": "Load MART.PING_AUDIT",
+          "to": "MART.PING_AUDIT.LOAD_DTTM",
+          "from": [
+            "~MART_PING_AUDIT:work.WM1TIIPR.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Append accepted and rejected pings",
+          "start_line": 128,
+          "end_line": 131,
+          "table": "work.WM1TIIPR",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Load MART.PING_AUDIT",
+          "start_line": 253,
+          "end_line": 256,
+          "table": "MART.PING_AUDIT",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_SEARCH_NAME": {
+      "file": "jobs/MART_SEARCH_NAME.sas",
+      "reads": [
+        "ODS.STOP",
+        "ODS.OPERATOR",
+        "MART.DIM_OPERATOR",
+        "ODS.LINE"
+      ],
+      "writes": [
+        "MART.SEARCH_NAME"
+      ],
+      "trigger": {
+        "text": "done(MART_DIM_OPERATOR) AND done(ODS_LINE) AND done(ODS_OPERATOR) AND done(ODS_STOP)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.SEARCH_NAME.SEARCH_CODE",
+          "from": [
+            "MART.DIM_OPERATOR.NOC_CODE",
+            "ODS.LINE.LINE_NUMBER",
+            "ODS.OPERATOR.NOC_CODE",
+            "ODS.STOP.ATCO_CODE"
+          ]
+        },
+        {
+          "to": "MART.SEARCH_NAME.SEARCH_NAME",
+          "from": [
+            "MART.DIM_OPERATOR.OPERATOR_NAME",
+            "ODS.LINE.LINE_NAME",
+            "ODS.OPERATOR.OPERATOR_NAME",
+            "ODS.STOP.STOP_NAME"
+          ]
+        },
+        {
+          "to": "MART.SEARCH_NAME.SEARCH_AREA",
+          "from": [
+            "MART.DIM_OPERATOR.TRAFFIC_REGION",
+            "ODS.OPERATOR.TRAFFIC_REGION",
+            "ODS.STOP.LOCALITY_NAME"
+          ]
+        },
+        {
+          "to": "MART.SEARCH_NAME.ROUTE_ID",
+          "from": [
+            "ODS.LINE.ROUTE_ID"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Union stops and operators",
+          "to": "~MART_SEARCH_NAME:work.WZ1AM0NE.SEARCH_CODE",
+          "from": [
+            "ODS.STOP.ATCO_CODE",
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "SEARCH_CODE"
+        },
+        {
+          "step": "Union stops and operators",
+          "to": "~MART_SEARCH_NAME:work.WZ1AM0NE.SEARCH_NAME",
+          "from": [
+            "ODS.STOP.STOP_NAME",
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "SEARCH_NAME"
+        },
+        {
+          "step": "Union stops and operators",
+          "to": "~MART_SEARCH_NAME:work.WZ1AM0NE.SEARCH_AREA",
+          "from": [
+            "ODS.STOP.LOCALITY_NAME",
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "SEARCH_AREA"
+        },
+        {
+          "step": "Union operator names in the mart",
+          "to": "~MART_SEARCH_NAME:work.WVRE5LZN.SEARCH_CODE",
+          "from": [
+            "~MART_SEARCH_NAME:work.WZ1AM0NE.SEARCH_CODE",
+            "MART.DIM_OPERATOR.NOC_CODE"
+          ],
+          "expr": "SEARCH_CODE"
+        },
+        {
+          "step": "Union operator names in the mart",
+          "to": "~MART_SEARCH_NAME:work.WVRE5LZN.SEARCH_NAME",
+          "from": [
+            "~MART_SEARCH_NAME:work.WZ1AM0NE.SEARCH_NAME",
+            "MART.DIM_OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "SEARCH_NAME"
+        },
+        {
+          "step": "Union operator names in the mart",
+          "to": "~MART_SEARCH_NAME:work.WVRE5LZN.SEARCH_AREA",
+          "from": [
+            "~MART_SEARCH_NAME:work.WZ1AM0NE.SEARCH_AREA",
+            "MART.DIM_OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "SEARCH_AREA"
+        },
+        {
+          "step": "Outer union line names",
+          "to": "~MART_SEARCH_NAME:work.WAIFP3HA.SEARCH_CODE",
+          "from": [
+            "~MART_SEARCH_NAME:work.WVRE5LZN.SEARCH_CODE",
+            "ODS.LINE.LINE_NUMBER"
+          ],
+          "expr": "SEARCH_CODE"
+        },
+        {
+          "step": "Outer union line names",
+          "to": "~MART_SEARCH_NAME:work.WAIFP3HA.SEARCH_NAME",
+          "from": [
+            "~MART_SEARCH_NAME:work.WVRE5LZN.SEARCH_NAME",
+            "ODS.LINE.LINE_NAME"
+          ],
+          "expr": "SEARCH_NAME"
+        },
+        {
+          "step": "Outer union line names",
+          "to": "~MART_SEARCH_NAME:work.WAIFP3HA.SEARCH_AREA",
+          "from": [
+            "~MART_SEARCH_NAME:work.WVRE5LZN.SEARCH_AREA"
+          ],
+          "expr": "SEARCH_AREA"
+        },
+        {
+          "step": "Outer union line names",
+          "to": "~MART_SEARCH_NAME:work.WAIFP3HA.ROUTE_ID",
+          "from": [
+            "ODS.LINE.ROUTE_ID"
+          ],
+          "expr": "ROUTE_ID"
+        },
+        {
+          "step": "Load MART.SEARCH_NAME",
+          "to": "MART.SEARCH_NAME.SEARCH_CODE",
+          "from": [
+            "~MART_SEARCH_NAME:work.WAIFP3HA.SEARCH_CODE"
+          ],
+          "expr": "SEARCH_CODE"
+        },
+        {
+          "step": "Load MART.SEARCH_NAME",
+          "to": "MART.SEARCH_NAME.SEARCH_NAME",
+          "from": [
+            "~MART_SEARCH_NAME:work.WAIFP3HA.SEARCH_NAME"
+          ],
+          "expr": "SEARCH_NAME"
+        },
+        {
+          "step": "Load MART.SEARCH_NAME",
+          "to": "MART.SEARCH_NAME.SEARCH_AREA",
+          "from": [
+            "~MART_SEARCH_NAME:work.WAIFP3HA.SEARCH_AREA"
+          ],
+          "expr": "SEARCH_AREA"
+        },
+        {
+          "step": "Load MART.SEARCH_NAME",
+          "to": "MART.SEARCH_NAME.ROUTE_ID",
+          "from": [
+            "~MART_SEARCH_NAME:work.WAIFP3HA.ROUTE_ID"
+          ],
+          "expr": "ROUTE_ID"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Union stops and operators",
+          "start_line": 131,
+          "end_line": 139,
+          "table": "work.WZ1AM0NE",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Union operator names in the mart",
+          "start_line": 195,
+          "end_line": 204,
+          "table": "work.WVRE5LZN",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Outer union line names",
+          "start_line": 260,
+          "end_line": 268,
+          "table": "work.WAIFP3HA",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Load MART.SEARCH_NAME",
+          "start_line": 389,
+          "end_line": 392,
+          "table": "MART.SEARCH_NAME",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_LINE_DAY_SUMMARY": {
+      "file": "jobs/MART_LINE_DAY_SUMMARY.sas",
+      "reads": [
+        "MART.LINE_PUNCTUALITY_DAILY"
+      ],
+      "writes": [
+        "MART.LINE_DAY_TYPE_SUMMARY"
+      ],
+      "trigger": {
+        "text": "done(MART_LINE_PUNCTUALITY_DAILY)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE"
+          ]
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ]
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ]
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.BEST_ON_TIME_PCT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_PCT"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Summarise by line and day type",
+          "to": "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Summarise by line and day type",
+          "to": "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.DAY_TYPE",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE"
+          ],
+          "expr": "DAY_TYPE"
+        },
+        {
+          "step": "Summarise by line and day type",
+          "to": "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.AVG_JOURNEYS",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ],
+          "expr": "mean(JOURNEY_COUNT)"
+        },
+        {
+          "step": "Summarise by line and day type",
+          "to": "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.AVG_VEHICLES",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ],
+          "expr": "mean(VEHICLE_COUNT)"
+        },
+        {
+          "step": "Summarise by line and day type",
+          "to": "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.BEST_ON_TIME_PCT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_PCT"
+          ],
+          "expr": "max(ON_TIME_PCT)"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_SUMMARY",
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.LINE_NUMBER",
+          "from": [
+            "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_SUMMARY",
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE",
+          "from": [
+            "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.DAY_TYPE"
+          ],
+          "expr": "DAY_TYPE"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_SUMMARY",
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+          "from": [
+            "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.AVG_JOURNEYS"
+          ],
+          "expr": "AVG_JOURNEYS"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_SUMMARY",
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+          "from": [
+            "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.AVG_VEHICLES"
+          ],
+          "expr": "AVG_VEHICLES"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_SUMMARY",
+          "to": "MART.LINE_DAY_TYPE_SUMMARY.BEST_ON_TIME_PCT",
+          "from": [
+            "~MART_LINE_DAY_SUMMARY:work.WMX3N3MD.BEST_ON_TIME_PCT"
+          ],
+          "expr": "BEST_ON_TIME_PCT"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Summarise by line and day type",
+          "start_line": 129,
+          "end_line": 136,
+          "table": "work.WMX3N3MD",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_SUMMARY",
+          "start_line": 258,
+          "end_line": 261,
+          "table": "MART.LINE_DAY_TYPE_SUMMARY",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_LINE_DAY_PROFILE": {
+      "file": "jobs/MART_LINE_DAY_PROFILE.sas",
+      "reads": [
+        "MART.LINE_DAY_TYPE_SUMMARY"
+      ],
+      "writes": [
+        "MART.LINE_DAY_TYPE_PROFILE"
+      ],
+      "trigger": {
+        "text": "done(MART_LINE_DAY_SUMMARY)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.LINE_DAY_TYPE_PROFILE.LINE_NUMBER",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_PROFILE.MEASURE_NAME",
+          "from": []
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_PROFILE.ON_SATURDAY",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+            "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE"
+          ]
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_PROFILE.ON_SUNDAY",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+            "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE"
+          ]
+        },
+        {
+          "to": "MART.LINE_DAY_TYPE_PROFILE.ON_WEEKDAY",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+            "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Transpose day types",
+          "to": "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.LINE_NUMBER",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Transpose day types",
+          "to": "~MART_LINE_DAY_PROFILE:work.WX1X4SUF._NAME_",
+          "from": [],
+          "expr": "_NAME_"
+        },
+        {
+          "step": "Transpose day types",
+          "to": "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.ON_SATURDAY",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+            "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE"
+          ],
+          "expr": "ON_SATURDAY"
+        },
+        {
+          "step": "Transpose day types",
+          "to": "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.ON_SUNDAY",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+            "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE"
+          ],
+          "expr": "ON_SUNDAY"
+        },
+        {
+          "step": "Transpose day types",
+          "to": "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.ON_WEEKDAY",
+          "from": [
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS",
+            "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES",
+            "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE"
+          ],
+          "expr": "ON_WEEKDAY"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_PROFILE",
+          "to": "MART.LINE_DAY_TYPE_PROFILE.LINE_NUMBER",
+          "from": [
+            "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_PROFILE",
+          "to": "MART.LINE_DAY_TYPE_PROFILE.MEASURE_NAME",
+          "from": [
+            "~MART_LINE_DAY_PROFILE:work.WX1X4SUF._NAME_"
+          ],
+          "expr": "_NAME_"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_PROFILE",
+          "to": "MART.LINE_DAY_TYPE_PROFILE.ON_SATURDAY",
+          "from": [
+            "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.ON_SATURDAY"
+          ],
+          "expr": "ON_SATURDAY"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_PROFILE",
+          "to": "MART.LINE_DAY_TYPE_PROFILE.ON_SUNDAY",
+          "from": [
+            "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.ON_SUNDAY"
+          ],
+          "expr": "ON_SUNDAY"
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_PROFILE",
+          "to": "MART.LINE_DAY_TYPE_PROFILE.ON_WEEKDAY",
+          "from": [
+            "~MART_LINE_DAY_PROFILE:work.WX1X4SUF.ON_WEEKDAY"
+          ],
+          "expr": "ON_WEEKDAY"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Transpose day types",
+          "start_line": 151,
+          "end_line": 157,
+          "table": "work.WX1X4SUF",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Load MART.LINE_DAY_TYPE_PROFILE",
+          "start_line": 306,
+          "end_line": 309,
+          "table": "MART.LINE_DAY_TYPE_PROFILE",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_OPERATOR_DIRECTORY": {
+      "file": "jobs/MART_OPERATOR_DIRECTORY.sas",
+      "reads": [
+        "ODS.OPERATOR",
+        "MART.DIM_OPERATOR",
+        "MART.DIM_LINE"
+      ],
+      "writes": [
+        "MART.OPERATOR_DIRECTORY"
+      ],
+      "trigger": {
+        "text": "done(MART_DIM_LINE) AND done(MART_DIM_OPERATOR) AND done(ODS_OPERATOR)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.OPERATOR_DIRECTORY.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_DIRECTORY.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_DIRECTORY.TRAFFIC_REGION",
+          "from": [
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_DIRECTORY.DIRECTORY_STATUS",
+          "from": []
+        },
+        {
+          "to": "MART.OPERATOR_DIRECTORY.OPERATOR_NAME",
+          "from": [
+            "MART.DIM_OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_DIRECTORY.TRAFFIC_REGION",
+          "from": [
+            "MART.DIM_OPERATOR.TRAFFIC_REGION"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_DIRECTORY.LINE_COUNT",
+          "from": [
+            "MART.DIM_LINE.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_DIRECTORY.DIRECTORY_STATUS",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Insert new operators",
+          "to": "MART.OPERATOR_DIRECTORY.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "o.NOC_CODE"
+        },
+        {
+          "step": "Insert new operators",
+          "to": "MART.OPERATOR_DIRECTORY.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "o.OPERATOR_NAME"
+        },
+        {
+          "step": "Insert new operators",
+          "to": "MART.OPERATOR_DIRECTORY.TRAFFIC_REGION",
+          "from": [
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "o.TRAFFIC_REGION"
+        },
+        {
+          "step": "Insert new operators",
+          "to": "MART.OPERATOR_DIRECTORY.DIRECTORY_STATUS",
+          "from": [],
+          "expr": "'NEW'"
+        },
+        {
+          "step": "Refresh listed operators",
+          "to": "MART.OPERATOR_DIRECTORY.OPERATOR_NAME",
+          "from": [
+            "MART.DIM_OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "(select d.OPERATOR_NAME\n             from MART.DIM_OPERATOR as d\n             where d.NOC_CODE = t.NOC_CODE)"
+        },
+        {
+          "step": "Refresh listed operators",
+          "to": "MART.OPERATOR_DIRECTORY.TRAFFIC_REGION",
+          "from": [
+            "MART.DIM_OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "coalesce(\n          (select r.TRAFFIC_REGION\n             from MART.DIM_OPERATOR as r\n             where r.NOC_CODE = t.NOC_CODE),\n          t.TRAFFIC_REGION)"
+        },
+        {
+          "step": "Refresh listed operators",
+          "to": "MART.OPERATOR_DIRECTORY.LINE_COUNT",
+          "from": [
+            "MART.DIM_LINE.LINE_NUMBER"
+          ],
+          "expr": "(select count(distinct l.LINE_NUMBER)\n             from MART.DIM_LINE as l\n             where l.NOC_CODE = t.NOC_CODE)"
+        },
+        {
+          "step": "Refresh listed operators",
+          "to": "MART.OPERATOR_DIRECTORY.DIRECTORY_STATUS",
+          "from": [],
+          "expr": "'LISTED'"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Insert new operators",
+          "start_line": 131,
+          "end_line": 142,
+          "table": "MART.OPERATOR_DIRECTORY",
+          "query_aliases": {
+            "o": "ODS.OPERATOR"
+          },
+          "resolves_to": {}
+        },
+        {
+          "step": "Refresh listed operators",
+          "start_line": 195,
+          "end_line": 214,
+          "table": "MART.OPERATOR_DIRECTORY",
+          "query_aliases": {
+            "t": "MART.OPERATOR_DIRECTORY",
+            "d": "MART.DIM_OPERATOR",
+            "r": "MART.DIM_OPERATOR",
+            "l": "MART.DIM_LINE",
+            "e": "MART.DIM_OPERATOR"
+          },
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_LINE_BOARD": {
+      "file": "jobs/MART_LINE_BOARD.sas",
+      "reads": [
+        "MART.LINE_PUNCTUALITY_DAILY",
+        "MARTDB.LINE_DAY_STAGE"
+      ],
+      "writes": [
+        "MARTDB.LINE_DAY_STAGE",
+        "MARTDB.LINE_BOARD"
+      ],
+      "trigger": {
+        "text": "done(MART_LINE_PUNCTUALITY_DAILY)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MARTDB.LINE_DAY_STAGE.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_DAY_STAGE.OPERATOR_NAME",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_DAY_STAGE.CALENDAR_DT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_DAY_STAGE.JOURNEY_COUNT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_DAY_STAGE.LATE_JOURNEYS",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_JOURNEYS"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_DAY_STAGE.ON_TIME_PCT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_PCT"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.LINE_NUMBER",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.LINE_LABEL",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.LINE_NUMBER",
+            "MARTDB.LINE_DAY_STAGE.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.FIRST_SERVICE_DT",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.CALENDAR_DT"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.LAST_SERVICE_DT",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.CALENDAR_DT"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.TOTAL_JOURNEYS",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.JOURNEY_COUNT"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.LATE_JOURNEYS",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.LATE_JOURNEYS"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.BEST_ON_TIME_PCT",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.ON_TIME_PCT"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD.BOARD_STATUS",
+          "from": []
+        }
+      ],
+      "steps": [
+        {
+          "step": "Stage daily line figures",
+          "to": "MARTDB.LINE_DAY_STAGE.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Stage daily line figures",
+          "to": "MARTDB.LINE_DAY_STAGE.OPERATOR_NAME",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Stage daily line figures",
+          "to": "MARTDB.LINE_DAY_STAGE.CALENDAR_DT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT"
+          ],
+          "expr": "CALENDAR_DT"
+        },
+        {
+          "step": "Stage daily line figures",
+          "to": "MARTDB.LINE_DAY_STAGE.JOURNEY_COUNT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ],
+          "expr": "JOURNEY_COUNT"
+        },
+        {
+          "step": "Stage daily line figures",
+          "to": "MARTDB.LINE_DAY_STAGE.LATE_JOURNEYS",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_JOURNEYS"
+          ],
+          "expr": "(JOURNEY_COUNT - ON_TIME_JOURNEYS)"
+        },
+        {
+          "step": "Stage daily line figures",
+          "to": "MARTDB.LINE_DAY_STAGE.ON_TIME_PCT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_PCT"
+          ],
+          "expr": "ON_TIME_PCT"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.LINE_NUMBER",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.LINE_NUMBER"
+          ],
+          "expr": "s.LINE_NUMBER"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.LINE_LABEL",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.OPERATOR_NAME",
+            "MARTDB.LINE_DAY_STAGE.LINE_NUMBER"
+          ],
+          "expr": "s.OPERATOR_NAME"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.FIRST_SERVICE_DT",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.CALENDAR_DT"
+          ],
+          "expr": "s.FIRST_DT"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.LAST_SERVICE_DT",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.CALENDAR_DT"
+          ],
+          "expr": "s.LAST_DT"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.TOTAL_JOURNEYS",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.JOURNEY_COUNT"
+          ],
+          "expr": "t.TOTAL_JOURNEYS + s.JOURNEYS"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.LATE_JOURNEYS",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.LATE_JOURNEYS"
+          ],
+          "expr": "s.LATE"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.BEST_ON_TIME_PCT",
+          "from": [
+            "MARTDB.LINE_DAY_STAGE.ON_TIME_PCT"
+          ],
+          "expr": "greatest(t.BEST_ON_TIME_PCT, s.BEST_PCT)"
+        },
+        {
+          "step": "Merge the board",
+          "to": "MARTDB.LINE_BOARD.BOARD_STATUS",
+          "from": [],
+          "expr": "'UPDATED'"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Stage daily line figures",
+          "start_line": 138,
+          "end_line": 147,
+          "table": "MARTDB.LINE_DAY_STAGE",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Merge the board",
+          "start_line": 200,
+          "end_line": 239,
+          "table": "MARTDB.LINE_BOARD",
+          "query_aliases": {
+            "t": "MARTDB.LINE_BOARD"
+          },
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_LINE_BOARD_HISTORY": {
+      "file": "jobs/MART_LINE_BOARD_HISTORY.sas",
+      "reads": [
+        "MARTDB.LINE_BOARD"
+      ],
+      "writes": [
+        "MARTDB.LINE_BOARD_HISTORY"
+      ],
+      "trigger": {
+        "text": "done(MART_LINE_BOARD)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MARTDB.LINE_BOARD_HISTORY.SNAPSHOT_DT",
+          "from": []
+        },
+        {
+          "to": "MARTDB.LINE_BOARD_HISTORY.LINE_NUMBER",
+          "from": [
+            "MARTDB.LINE_BOARD.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD_HISTORY.LINE_LABEL",
+          "from": [
+            "MARTDB.LINE_BOARD.LINE_LABEL"
+          ]
+        },
+        {
+          "to": "MARTDB.LINE_BOARD_HISTORY.TOTAL_JOURNEYS",
+          "from": [
+            "MARTDB.LINE_BOARD.TOTAL_JOURNEYS"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Copy the board to history",
+          "to": "MARTDB.LINE_BOARD_HISTORY.SNAPSHOT_DT",
+          "from": [],
+          "expr": "trunc(sysdate)"
+        },
+        {
+          "step": "Copy the board to history",
+          "to": "MARTDB.LINE_BOARD_HISTORY.LINE_NUMBER",
+          "from": [
+            "MARTDB.LINE_BOARD.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Copy the board to history",
+          "to": "MARTDB.LINE_BOARD_HISTORY.LINE_LABEL",
+          "from": [
+            "MARTDB.LINE_BOARD.LINE_LABEL"
+          ],
+          "expr": "LINE_LABEL"
+        },
+        {
+          "step": "Copy the board to history",
+          "to": "MARTDB.LINE_BOARD_HISTORY.TOTAL_JOURNEYS",
+          "from": [
+            "MARTDB.LINE_BOARD.TOTAL_JOURNEYS"
+          ],
+          "expr": "TOTAL_JOURNEYS"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Copy the board to history",
+          "start_line": 126,
+          "end_line": 131,
+          "table": "MARTDB.LINE_BOARD_HISTORY",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_OPERATOR_CURRENT": {
+      "file": "jobs/MART_OPERATOR_CURRENT.sas",
+      "reads": [
+        "ODS.OPERATOR",
+        "MART.OPERATOR_CURRENT"
+      ],
+      "writes": [
+        "MART.OPERATOR_CURRENT"
+      ],
+      "trigger": {
+        "text": "done(ODS_OPERATOR)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.OPERATOR_CURRENT.OPERATOR_KEY",
+          "from": [
+            "MART.OPERATOR_CURRENT.OPERATOR_KEY"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_CURRENT.NOC_CODE",
+          "from": [
+            "MART.OPERATOR_CURRENT.NOC_CODE",
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_CURRENT.OPERATOR_NAME",
+          "from": [
+            "MART.OPERATOR_CURRENT.OPERATOR_NAME",
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_CURRENT.TRAFFIC_REGION",
+          "from": [
+            "MART.OPERATOR_CURRENT.TRAFFIC_REGION",
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Order for SCD1 operators",
+          "to": "~MART_OPERATOR_CURRENT:work.WF5SPCXU.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Order for SCD1 operators",
+          "to": "~MART_OPERATOR_CURRENT:work.WF5SPCXU.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Order for SCD1 operators",
+          "to": "~MART_OPERATOR_CURRENT:work.WF5SPCXU.LICENCE_NAME",
+          "from": [
+            "ODS.OPERATOR.LICENCE_NAME"
+          ],
+          "expr": "LICENCE_NAME"
+        },
+        {
+          "step": "Order for SCD1 operators",
+          "to": "~MART_OPERATOR_CURRENT:work.WF5SPCXU.TRANSPORT_MODE",
+          "from": [
+            "ODS.OPERATOR.TRANSPORT_MODE"
+          ],
+          "expr": "TRANSPORT_MODE"
+        },
+        {
+          "step": "Order for SCD1 operators",
+          "to": "~MART_OPERATOR_CURRENT:work.WF5SPCXU.TRAFFIC_REGION",
+          "from": [
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "TRAFFIC_REGION"
+        },
+        {
+          "step": "Order for SCD1 operators",
+          "to": "~MART_OPERATOR_CURRENT:work.WF5SPCXU.LOAD_DTTM",
+          "from": [
+            "ODS.OPERATOR.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        },
+        {
+          "step": "SCD1 operators",
+          "to": "MART.OPERATOR_CURRENT.OPERATOR_KEY",
+          "from": [
+            "MART.OPERATOR_CURRENT.OPERATOR_KEY"
+          ],
+          "expr": "etls_nextKey"
+        },
+        {
+          "step": "SCD1 operators",
+          "to": "MART.OPERATOR_CURRENT.NOC_CODE",
+          "from": [
+            "~MART_OPERATOR_CURRENT:work.WF5SPCXU.NOC_CODE",
+            "MART.OPERATOR_CURRENT.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "SCD1 operators",
+          "to": "MART.OPERATOR_CURRENT.OPERATOR_NAME",
+          "from": [
+            "~MART_OPERATOR_CURRENT:work.WF5SPCXU.OPERATOR_NAME",
+            "MART.OPERATOR_CURRENT.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "SCD1 operators",
+          "to": "MART.OPERATOR_CURRENT.TRAFFIC_REGION",
+          "from": [
+            "~MART_OPERATOR_CURRENT:work.WF5SPCXU.TRAFFIC_REGION",
+            "MART.OPERATOR_CURRENT.TRAFFIC_REGION"
+          ],
+          "expr": "TRAFFIC_REGION"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Order for SCD1 operators",
+          "start_line": 125,
+          "end_line": 128,
+          "table": "work.WF5SPCXU",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "SCD1 operators",
+          "start_line": 186,
+          "end_line": 196,
+          "table": "MART.OPERATOR_CURRENT",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_LINE_ON_TIME_PERIOD": {
+      "file": "jobs/MART_LINE_ON_TIME_PERIOD.sas",
+      "reads": [
+        "MART.LINE_PUNCTUALITY_DAILY"
+      ],
+      "writes": [
+        "MART.LINE_ON_TIME_PERIOD"
+      ],
+      "trigger": {
+        "text": "done(MART_LINE_PUNCTUALITY_DAILY)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.LINE_ON_TIME_PERIOD.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_ON_TIME_PERIOD.ON_TIME_PCT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_PCT"
+          ]
+        },
+        {
+          "to": "MART.LINE_ON_TIME_PERIOD.EFF_FROM_DT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT"
+          ]
+        },
+        {
+          "to": "MART.LINE_ON_TIME_PERIOD.EFF_TO_DT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT",
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Read for Date the on-time figures",
+          "to": "~MART_LINE_ON_TIME_PERIOD:work.W0UYQLN5.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Read for Date the on-time figures",
+          "to": "~MART_LINE_ON_TIME_PERIOD:work.W0UYQLN5.CALENDAR_DT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT"
+          ],
+          "expr": "CALENDAR_DT"
+        },
+        {
+          "step": "Read for Date the on-time figures",
+          "to": "~MART_LINE_ON_TIME_PERIOD:work.W0UYQLN5.ON_TIME_PCT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_PCT"
+          ],
+          "expr": "ON_TIME_PCT"
+        },
+        {
+          "step": "Order for Date the on-time figures",
+          "to": "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.LINE_NUMBER",
+          "from": [
+            "~MART_LINE_ON_TIME_PERIOD:work.W0UYQLN5.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Order for Date the on-time figures",
+          "to": "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.CALENDAR_DT",
+          "from": [
+            "~MART_LINE_ON_TIME_PERIOD:work.W0UYQLN5.CALENDAR_DT"
+          ],
+          "expr": "CALENDAR_DT"
+        },
+        {
+          "step": "Order for Date the on-time figures",
+          "to": "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.ON_TIME_PCT",
+          "from": [
+            "~MART_LINE_ON_TIME_PERIOD:work.W0UYQLN5.ON_TIME_PCT"
+          ],
+          "expr": "ON_TIME_PCT"
+        },
+        {
+          "step": "Date the on-time figures",
+          "to": "MART.LINE_ON_TIME_PERIOD.LINE_NUMBER",
+          "from": [
+            "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Date the on-time figures",
+          "to": "MART.LINE_ON_TIME_PERIOD.ON_TIME_PCT",
+          "from": [
+            "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.ON_TIME_PCT"
+          ],
+          "expr": "ON_TIME_PCT"
+        },
+        {
+          "step": "Date the on-time figures",
+          "to": "MART.LINE_ON_TIME_PERIOD.EFF_FROM_DT",
+          "from": [
+            "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.CALENDAR_DT"
+          ],
+          "expr": "CALENDAR_DT"
+        },
+        {
+          "step": "Date the on-time figures",
+          "to": "MART.LINE_ON_TIME_PERIOD.EFF_TO_DT",
+          "from": [
+            "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.CALENDAR_DT",
+            "~MART_LINE_ON_TIME_PERIOD:work.WWQ3170E.LINE_NUMBER"
+          ],
+          "expr": "etls_nextDt - 1"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Read for Date the on-time figures",
+          "start_line": 132,
+          "end_line": 144,
+          "table": "work.W0UYQLN5",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Order for Date the on-time figures",
+          "start_line": 190,
+          "end_line": 193,
+          "table": "work.WWQ3170E",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Date the on-time figures",
+          "start_line": 243,
+          "end_line": 251,
+          "table": "MART.LINE_ON_TIME_PERIOD",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_OPERATOR_CHECKED": {
+      "file": "jobs/MART_OPERATOR_CHECKED.sas",
+      "reads": [
+        "ODS.OPERATOR"
+      ],
+      "writes": [
+        "MART.OPERATOR_CHECKED"
+      ],
+      "trigger": {
+        "text": "done(ODS_OPERATOR)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.OPERATOR_CHECKED.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_CHECKED.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE",
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_CHECKED.TRAFFIC_REGION",
+          "from": [
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_CHECKED.DQ_STATUS",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME",
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Validate operators",
+          "to": "MART.OPERATOR_CHECKED.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Validate operators",
+          "to": "MART.OPERATOR_CHECKED.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME",
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Validate operators",
+          "to": "MART.OPERATOR_CHECKED.TRAFFIC_REGION",
+          "from": [
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "'Unknown'"
+        },
+        {
+          "step": "Validate operators",
+          "to": "MART.OPERATOR_CHECKED.DQ_STATUS",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME",
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "'REPLACED'"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Validate operators",
+          "start_line": 128,
+          "end_line": 141,
+          "table": "MART.OPERATOR_CHECKED",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_LINE_LOAD_PROFILE": {
+      "file": "jobs/MART_LINE_LOAD_PROFILE.sas",
+      "reads": [
+        "MART.LINE_PUNCTUALITY_DAILY",
+        "MART.LINE_RUNNING"
+      ],
+      "writes": [
+        "MART.LINE_LOAD_PROFILE",
+        "MART.LINE_RUNNING"
+      ],
+      "trigger": {
+        "text": "done(MART_LINE_PUNCTUALITY_DAILY)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.LINE_LOAD_PROFILE.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_LOAD_PROFILE.DAY_TYPE",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE"
+          ]
+        },
+        {
+          "to": "MART.LINE_LOAD_PROFILE.COUNT1",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ]
+        },
+        {
+          "to": "MART.LINE_LOAD_PROFILE.COUNT2",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ]
+        },
+        {
+          "to": "MART.LINE_LOAD_PROFILE.COUNT3",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_JOURNEYS"
+          ]
+        },
+        {
+          "to": "MART.LINE_LOAD_PROFILE.LOAD_TOTAL",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_JOURNEYS",
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ]
+        },
+        {
+          "to": "MART.LINE_LOAD_PROFILE.LEG_TOTAL",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_JOURNEYS",
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ]
+        },
+        {
+          "to": "MART.LINE_LOAD_PROFILE.LINE_CODE",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE",
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_RUNNING.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_RUNNING.OPERATOR_NAME",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.OPERATOR_NAME",
+            "MART.LINE_RUNNING.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.LINE_RUNNING.RUN_TOTAL",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_RUNNING.RUN_TOTAL"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Read the daily counts",
+          "to": "~MART_LINE_LOAD_PROFILE:work.W52SGP94.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Read the daily counts",
+          "to": "~MART_LINE_LOAD_PROFILE:work.W52SGP94.DAY_TYPE",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE"
+          ],
+          "expr": "DAY_TYPE"
+        },
+        {
+          "step": "Read the daily counts",
+          "to": "~MART_LINE_LOAD_PROFILE:work.W52SGP94.OPERATOR_NAME",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Read the daily counts",
+          "to": "~MART_LINE_LOAD_PROFILE:work.W52SGP94.JOURNEY_COUNT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ],
+          "expr": "JOURNEY_COUNT"
+        },
+        {
+          "step": "Read the daily counts",
+          "to": "~MART_LINE_LOAD_PROFILE:work.W52SGP94.VEHICLE_COUNT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ],
+          "expr": "VEHICLE_COUNT"
+        },
+        {
+          "step": "Read the daily counts",
+          "to": "~MART_LINE_LOAD_PROFILE:work.W52SGP94.ON_TIME_JOURNEYS",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_JOURNEYS"
+          ],
+          "expr": "ON_TIME_JOURNEYS"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.LINE_NUMBER",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.DAY_TYPE",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.DAY_TYPE"
+          ],
+          "expr": "DAY_TYPE"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.COUNT1",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.JOURNEY_COUNT"
+          ],
+          "expr": "COUNT1"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.COUNT2",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.VEHICLE_COUNT"
+          ],
+          "expr": "COUNT2"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.COUNT3",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.ON_TIME_JOURNEYS"
+          ],
+          "expr": "COUNT3"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.LOAD_TOTAL",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.JOURNEY_COUNT",
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.VEHICLE_COUNT",
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.ON_TIME_JOURNEYS"
+          ],
+          "expr": "LOAD_TOTAL"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.LEG_TOTAL",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.JOURNEY_COUNT",
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.VEHICLE_COUNT",
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.ON_TIME_JOURNEYS"
+          ],
+          "expr": "LEG_TOTAL"
+        },
+        {
+          "step": "Total the counts",
+          "to": "MART.LINE_LOAD_PROFILE.LINE_CODE",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.LINE_NUMBER",
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.DAY_TYPE"
+          ],
+          "expr": "LINE_CODE"
+        },
+        {
+          "step": "Keep the running totals",
+          "to": "MART.LINE_RUNNING.LINE_NUMBER",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Keep the running totals",
+          "to": "MART.LINE_RUNNING.OPERATOR_NAME",
+          "from": [
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.OPERATOR_NAME",
+            "MART.LINE_RUNNING.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Keep the running totals",
+          "to": "MART.LINE_RUNNING.RUN_TOTAL",
+          "from": [
+            "MART.LINE_RUNNING.RUN_TOTAL",
+            "~MART_LINE_LOAD_PROFILE:work.W52SGP94.JOURNEY_COUNT"
+          ],
+          "expr": "RUN_TOTAL"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Read the daily counts",
+          "start_line": 134,
+          "end_line": 155,
+          "table": "work.W52SGP94",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Total the counts",
+          "start_line": 206,
+          "end_line": 219,
+          "table": "MART.LINE_LOAD_PROFILE",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Keep the running totals",
+          "start_line": 269,
+          "end_line": 279,
+          "table": "MART.LINE_RUNNING",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_JOURNEY_BOARD": {
+      "file": "jobs/MART_JOURNEY_BOARD.sas",
+      "reads": [
+        "ODS.JOURNEY",
+        "ODS.TRIP",
+        "ODS.OPERATOR"
+      ],
+      "writes": [
+        "MART.JOURNEY_BOARD",
+        "MART.OPERATOR_SEEN"
+      ],
+      "trigger": {
+        "text": "done(ODS_JOURNEY) AND done(ODS_OPERATOR) AND done(ODS_TRIP)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.JOURNEY_BOARD.JOURNEY_ID",
+          "from": [
+            "ODS.JOURNEY.JOURNEY_ID"
+          ]
+        },
+        {
+          "to": "MART.JOURNEY_BOARD.TRIP_ID",
+          "from": [
+            "ODS.JOURNEY.TRIP_ID",
+            "ODS.TRIP.TRIP_ID"
+          ]
+        },
+        {
+          "to": "MART.JOURNEY_BOARD.OPERATOR_REF",
+          "from": [
+            "ODS.JOURNEY.OPERATOR_REF"
+          ]
+        },
+        {
+          "to": "MART.JOURNEY_BOARD.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.JOURNEY_BOARD.TRIP_HEADSIGN",
+          "from": [
+            "ODS.TRIP.TRIP_HEADSIGN"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_SEEN.OPERATOR_REF",
+          "from": [
+            "ODS.JOURNEY.OPERATOR_REF"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_SEEN.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.JOURNEY_ID",
+          "from": [
+            "ODS.JOURNEY.JOURNEY_ID"
+          ],
+          "expr": "JOURNEY_ID"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.TRIP_ID",
+          "from": [
+            "ODS.JOURNEY.TRIP_ID"
+          ],
+          "expr": "TRIP_ID"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.VEHICLE_REF",
+          "from": [
+            "ODS.JOURNEY.VEHICLE_REF"
+          ],
+          "expr": "VEHICLE_REF"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.OPERATOR_REF",
+          "from": [
+            "ODS.JOURNEY.OPERATOR_REF"
+          ],
+          "expr": "OPERATOR_REF"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.SERVICE_DT",
+          "from": [
+            "ODS.JOURNEY.SERVICE_DT"
+          ],
+          "expr": "SERVICE_DT"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.DESTINATION_REF",
+          "from": [
+            "ODS.JOURNEY.DESTINATION_REF"
+          ],
+          "expr": "DESTINATION_REF"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.DEST_AIMED_ARR_TS",
+          "from": [
+            "ODS.JOURNEY.DEST_AIMED_ARR_TS"
+          ],
+          "expr": "DEST_AIMED_ARR_TS"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.FIRST_PING_TS",
+          "from": [
+            "ODS.JOURNEY.FIRST_PING_TS"
+          ],
+          "expr": "FIRST_PING_TS"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.OBSERVED_ARR_TS",
+          "from": [
+            "ODS.JOURNEY.OBSERVED_ARR_TS"
+          ],
+          "expr": "OBSERVED_ARR_TS"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.DISTANCE_KM",
+          "from": [
+            "ODS.JOURNEY.DISTANCE_KM"
+          ],
+          "expr": "DISTANCE_KM"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.PING_COUNT",
+          "from": [
+            "ODS.JOURNEY.PING_COUNT"
+          ],
+          "expr": "PING_COUNT"
+        },
+        {
+          "step": "Order journeys by trip",
+          "to": "~MART_JOURNEY_BOARD:work.WHIJ2TAB.LOAD_DTTM",
+          "from": [
+            "ODS.JOURNEY.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        },
+        {
+          "step": "Look up operator and trip",
+          "to": "~MART_JOURNEY_BOARD:work.WNXI720Q.JOURNEY_ID",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WHIJ2TAB.JOURNEY_ID"
+          ],
+          "expr": "JOURNEY_ID"
+        },
+        {
+          "step": "Look up operator and trip",
+          "to": "~MART_JOURNEY_BOARD:work.WNXI720Q.TRIP_ID",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WHIJ2TAB.TRIP_ID",
+            "ODS.TRIP.TRIP_ID"
+          ],
+          "expr": "TRIP_ID"
+        },
+        {
+          "step": "Look up operator and trip",
+          "to": "~MART_JOURNEY_BOARD:work.WNXI720Q.OPERATOR_REF",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WHIJ2TAB.OPERATOR_REF"
+          ],
+          "expr": "OPERATOR_REF"
+        },
+        {
+          "step": "Look up operator and trip",
+          "to": "~MART_JOURNEY_BOARD:work.WNXI720Q.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Look up operator and trip",
+          "to": "~MART_JOURNEY_BOARD:work.WNXI720Q.TRIP_HEADSIGN",
+          "from": [
+            "ODS.TRIP.TRIP_HEADSIGN"
+          ],
+          "expr": "TRIP_HEADSIGN"
+        },
+        {
+          "step": "Load MART.JOURNEY_BOARD",
+          "to": "MART.JOURNEY_BOARD.JOURNEY_ID",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WNXI720Q.JOURNEY_ID"
+          ],
+          "expr": "JOURNEY_ID"
+        },
+        {
+          "step": "Load MART.JOURNEY_BOARD",
+          "to": "MART.JOURNEY_BOARD.TRIP_ID",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WNXI720Q.TRIP_ID"
+          ],
+          "expr": "TRIP_ID"
+        },
+        {
+          "step": "Load MART.JOURNEY_BOARD",
+          "to": "MART.JOURNEY_BOARD.OPERATOR_REF",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WNXI720Q.OPERATOR_REF"
+          ],
+          "expr": "OPERATOR_REF"
+        },
+        {
+          "step": "Load MART.JOURNEY_BOARD",
+          "to": "MART.JOURNEY_BOARD.OPERATOR_NAME",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WNXI720Q.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Load MART.JOURNEY_BOARD",
+          "to": "MART.JOURNEY_BOARD.TRIP_HEADSIGN",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WNXI720Q.TRIP_HEADSIGN"
+          ],
+          "expr": "TRIP_HEADSIGN"
+        },
+        {
+          "step": "List the operators seen",
+          "to": "MART.OPERATOR_SEEN.OPERATOR_REF",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WNXI720Q.OPERATOR_REF"
+          ],
+          "expr": "OPERATOR_REF"
+        },
+        {
+          "step": "List the operators seen",
+          "to": "MART.OPERATOR_SEEN.OPERATOR_NAME",
+          "from": [
+            "~MART_JOURNEY_BOARD:work.WNXI720Q.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Order journeys by trip",
+          "start_line": 125,
+          "end_line": 128,
+          "table": "work.WHIJ2TAB",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Look up operator and trip",
+          "start_line": 179,
+          "end_line": 195,
+          "table": "work.WNXI720Q",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Load MART.JOURNEY_BOARD",
+          "start_line": 316,
+          "end_line": 319,
+          "table": "MART.JOURNEY_BOARD",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "List the operators seen",
+          "start_line": 372,
+          "end_line": 380,
+          "table": "MART.OPERATOR_SEEN",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_NAME_REFRESH": {
+      "file": "jobs/MART_NAME_REFRESH.sas",
+      "reads": [
+        "ODS.STOP",
+        "MART.DIM_DATE",
+        "ODS.OPERATOR",
+        "ODS.JOURNEY"
+      ],
+      "writes": [
+        "MART.STOP_LABELS",
+        "MART.OPERATOR_LABELS",
+        "MART.JOURNEY_VEHICLES"
+      ],
+      "trigger": {
+        "text": "done(MART_DIM_DATE) AND done(ODS_JOURNEY) AND done(ODS_OPERATOR) AND done(ODS_STOP)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.STOP_LABELS.ATCO_CODE",
+          "from": [
+            "ODS.STOP.ATCO_CODE"
+          ]
+        },
+        {
+          "to": "MART.STOP_LABELS.STOP_NAME",
+          "from": [
+            "ODS.STOP.STOP_NAME"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_LABELS.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_LABELS.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.JOURNEY_VEHICLES.JOURNEY_ID",
+          "from": [
+            "ODS.JOURNEY.JOURNEY_ID"
+          ]
+        },
+        {
+          "to": "MART.JOURNEY_VEHICLES.VEHICLE_REF",
+          "from": [
+            "ODS.JOURNEY.VEHICLE_REF"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Copy stop names",
+          "to": "MART.STOP_LABELS.ATCO_CODE",
+          "from": [
+            "ODS.STOP.ATCO_CODE"
+          ],
+          "expr": "ATCO_CODE"
+        },
+        {
+          "step": "Copy stop names",
+          "to": "MART.STOP_LABELS.STOP_NAME",
+          "from": [
+            "ODS.STOP.STOP_NAME"
+          ],
+          "expr": "STOP_NAME"
+        },
+        {
+          "step": "Copy operator names",
+          "to": "MART.OPERATOR_LABELS.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Copy operator names",
+          "to": "MART.OPERATOR_LABELS.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Copy journey vehicles",
+          "to": "MART.JOURNEY_VEHICLES.JOURNEY_ID",
+          "from": [
+            "ODS.JOURNEY.JOURNEY_ID"
+          ],
+          "expr": "JOURNEY_ID"
+        },
+        {
+          "step": "Copy journey vehicles",
+          "to": "MART.JOURNEY_VEHICLES.VEHICLE_REF",
+          "from": [
+            "ODS.JOURNEY.VEHICLE_REF"
+          ],
+          "expr": "VEHICLE_REF"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Copy stop names",
+          "start_line": 144,
+          "end_line": 146,
+          "table": "MART.STOP_LABELS",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Copy operator names",
+          "start_line": 201,
+          "end_line": 203,
+          "table": "MART.OPERATOR_LABELS",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Copy journey vehicles",
+          "start_line": 258,
+          "end_line": 260,
+          "table": "MART.JOURNEY_VEHICLES",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_OPERATOR_SETS": {
+      "file": "jobs/MART_OPERATOR_SETS.sas",
+      "reads": [
+        "ODS.OPERATOR",
+        "ODS.LINE"
+      ],
+      "writes": [
+        "MART.OPERATORS_RUNNING",
+        "MART.OPERATORS_IDLE",
+        "MART.LINE_OPERATOR_KEYS"
+      ],
+      "trigger": {
+        "text": "done(ODS_LINE) AND done(ODS_OPERATOR)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.OPERATORS_RUNNING.RUNNING_NOC",
+          "from": [
+            "ODS.LINE.NOC_CODE",
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.OPERATORS_IDLE.IDLE_NOC",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.LINE_OPERATOR_KEYS.NOC_CODE",
+          "from": [
+            "ODS.LINE.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.LINE_OPERATOR_KEYS.LINE_NUMBER",
+          "from": [
+            "ODS.LINE.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_OPERATOR_KEYS.LINE_KEY",
+          "from": [
+            "ODS.LINE.LINE_NUMBER",
+            "ODS.LINE.NOC_CODE"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Operators with lines",
+          "to": "MART.OPERATORS_RUNNING.RUNNING_NOC",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE",
+            "ODS.LINE.NOC_CODE"
+          ],
+          "expr": "RUNNING_NOC"
+        },
+        {
+          "step": "Operators without lines",
+          "to": "MART.OPERATORS_IDLE.IDLE_NOC",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "IDLE_NOC"
+        },
+        {
+          "step": "Key each line",
+          "to": "MART.LINE_OPERATOR_KEYS.NOC_CODE",
+          "from": [
+            "ODS.LINE.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Key each line",
+          "to": "MART.LINE_OPERATOR_KEYS.LINE_NUMBER",
+          "from": [
+            "ODS.LINE.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Key each line",
+          "to": "MART.LINE_OPERATOR_KEYS.LINE_KEY",
+          "from": [
+            "ODS.LINE.NOC_CODE",
+            "ODS.LINE.LINE_NUMBER"
+          ],
+          "expr": "LINE_KEY"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Operators with lines",
+          "start_line": 138,
+          "end_line": 141,
+          "table": "MART.OPERATORS_RUNNING",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Operators without lines",
+          "start_line": 197,
+          "end_line": 200,
+          "table": "MART.OPERATORS_IDLE",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Key each line",
+          "start_line": 255,
+          "end_line": 258,
+          "table": "MART.LINE_OPERATOR_KEYS",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ],
+      "gaps": [
+        {
+          "to": "MART.LINE_OPERATOR_KEYS.LINE_KEY",
+          "variable": "KEY_COL"
+        }
+      ]
+    },
+    "MART_OPERATOR_AREAS": {
+      "file": "jobs/MART_OPERATOR_AREAS.sas",
+      "reads": [
+        "ODS.OPERATOR"
+      ],
+      "writes": [
+        "MART.OPERATOR_AREAS"
+      ],
+      "trigger": {
+        "text": "done(ODS_OPERATOR)",
+        "type": "dependency"
+      },
+      "columns": [
+        {
+          "to": "MART.OPERATOR_AREAS.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_AREAS.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.OPERATOR_AREAS.AREA_LABEL",
+          "from": [
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Label areas",
+          "to": "~MART_OPERATOR_AREAS:work.WRK6G09X.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Label areas",
+          "to": "~MART_OPERATOR_AREAS:work.WRK6G09X.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Label areas",
+          "to": "~MART_OPERATOR_AREAS:work.WRK6G09X.AREA_LABEL",
+          "from": [
+            "ODS.OPERATOR.TRAFFIC_REGION"
+          ],
+          "expr": "&AREA_FROM"
+        },
+        {
+          "step": "Load MART.OPERATOR_AREAS",
+          "to": "MART.OPERATOR_AREAS.NOC_CODE",
+          "from": [
+            "~MART_OPERATOR_AREAS:work.WRK6G09X.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Load MART.OPERATOR_AREAS",
+          "to": "MART.OPERATOR_AREAS.OPERATOR_NAME",
+          "from": [
+            "~MART_OPERATOR_AREAS:work.WRK6G09X.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Load MART.OPERATOR_AREAS",
+          "to": "MART.OPERATOR_AREAS.AREA_LABEL",
+          "from": [
+            "~MART_OPERATOR_AREAS:work.WRK6G09X.AREA_LABEL"
+          ],
+          "expr": "AREA_LABEL"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Label areas",
+          "start_line": 198,
+          "end_line": 201,
+          "table": null,
+          "query_aliases": {
+            "_INPUT": "ODS.OPERATOR",
+            "_OUTPUT": "work.WRK6G09X"
+          },
+          "stored_code": "data &_OUTPUT (keep = NOC_CODE OPERATOR_NAME AREA_LABEL);\n   set &_INPUT (keep = &KEEP_COLS);\n   AREA_LABEL = &AREA_FROM;\nrun;",
+          "resolves_to": {
+            "_OUTPUT": [
+              "ODS.OPERATOR"
+            ]
+          }
+        },
+        {
+          "step": "Load MART.OPERATOR_AREAS",
+          "start_line": 324,
+          "end_line": 327,
+          "table": "MART.OPERATOR_AREAS",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_ADHOC_COUNTS": {
+      "file": "jobs/MART_ADHOC_COUNTS.sas",
+      "reads": [
+        "MART.LINE_PUNCTUALITY_DAILY",
+        "MART.DAY_RUNNING"
+      ],
+      "writes": [
+        "MART.DAY_COUNTS",
+        "MART.DAY_RUNNING"
+      ],
+      "columns": [
+        {
+          "to": "MART.DAY_COUNTS.CALENDAR_DT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT"
+          ]
+        },
+        {
+          "to": "MART.DAY_COUNTS.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.DAY_COUNTS.STAT1",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ]
+        },
+        {
+          "to": "MART.DAY_COUNTS.STAT2",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ]
+        },
+        {
+          "to": "MART.DAY_COUNTS.STAT_TOTAL",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ]
+        },
+        {
+          "to": "MART.DAY_COUNTS.STAT_SPAN",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ]
+        },
+        {
+          "to": "MART.DAY_COUNTS.STAT_CODE",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE",
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.DAY_RUNNING.LINE_NUMBER",
+          "from": []
+        },
+        {
+          "to": "MART.DAY_RUNNING.STAT_RUN",
+          "from": [
+            "MART.DAY_RUNNING.STAT_RUN",
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Step 2",
+          "to": "MART.DAY_COUNTS.CALENDAR_DT",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT"
+          ],
+          "expr": "CALENDAR_DT"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.DAY_COUNTS.LINE_NUMBER",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.DAY_COUNTS.STAT1",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ],
+          "expr": "STAT1"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.DAY_COUNTS.STAT2",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ],
+          "expr": "STAT2"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.DAY_COUNTS.STAT_TOTAL",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ],
+          "expr": "STAT_TOTAL"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.DAY_COUNTS.STAT_SPAN",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT",
+            "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT"
+          ],
+          "expr": "STAT_SPAN"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.DAY_COUNTS.STAT_CODE",
+          "from": [
+            "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER",
+            "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE"
+          ],
+          "expr": "STAT_CODE"
+        },
+        {
+          "step": "Step 3",
+          "to": "MART.DAY_RUNNING.LINE_NUMBER",
+          "from": [],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Step 3",
+          "to": "MART.DAY_RUNNING.STAT_RUN",
+          "from": [
+            "MART.DAY_RUNNING.STAT_RUN",
+            "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT"
+          ],
+          "expr": "STAT_RUN"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Step 2",
+          "start_line": 9,
+          "end_line": 21,
+          "table": "MART.DAY_COUNTS",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Step 3",
+          "start_line": 23,
+          "end_line": 29,
+          "table": "MART.DAY_RUNNING",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_ADHOC_LOOKUP": {
+      "file": "jobs/MART_ADHOC_LOOKUP.sas",
+      "reads": [
+        "ODS.LINE",
+        "ODS.OPERATOR",
+        "ODS.STOP",
+        "ODS.JOURNEY"
+      ],
+      "writes": [
+        "MART.LINE_BRANDS",
+        "MART.BRAND_LIST",
+        "MART.STOPS_SEEN",
+        "MART.STOPS_UNSEEN"
+      ],
+      "columns": [
+        {
+          "to": "MART.LINE_BRANDS.NOC_CODE",
+          "from": [
+            "ODS.LINE.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.LINE_BRANDS.LINE_NUMBER",
+          "from": [
+            "ODS.LINE.LINE_NUMBER"
+          ]
+        },
+        {
+          "to": "MART.LINE_BRANDS.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.BRAND_LIST.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.BRAND_LIST.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ]
+        },
+        {
+          "to": "MART.STOPS_SEEN.SEEN_ATCO",
+          "from": [
+            "ODS.JOURNEY.DESTINATION_REF",
+            "ODS.STOP.ATCO_CODE"
+          ]
+        },
+        {
+          "to": "MART.STOPS_UNSEEN.UNSEEN_ATCO",
+          "from": [
+            "ODS.STOP.ATCO_CODE"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Step 2",
+          "to": "MART.LINE_BRANDS.NOC_CODE",
+          "from": [
+            "ODS.LINE.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.LINE_BRANDS.LINE_NUMBER",
+          "from": [
+            "ODS.LINE.LINE_NUMBER"
+          ],
+          "expr": "LINE_NUMBER"
+        },
+        {
+          "step": "Step 2",
+          "to": "MART.LINE_BRANDS.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Step 3",
+          "to": "MART.BRAND_LIST.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Step 3",
+          "to": "MART.BRAND_LIST.OPERATOR_NAME",
+          "from": [
+            "ODS.OPERATOR.OPERATOR_NAME"
+          ],
+          "expr": "OPERATOR_NAME"
+        },
+        {
+          "step": "Step 4",
+          "to": "MART.STOPS_SEEN.SEEN_ATCO",
+          "from": [
+            "ODS.STOP.ATCO_CODE",
+            "ODS.JOURNEY.DESTINATION_REF"
+          ],
+          "expr": "SEEN_ATCO"
+        },
+        {
+          "step": "Step 5",
+          "to": "MART.STOPS_UNSEEN.UNSEEN_ATCO",
+          "from": [
+            "ODS.STOP.ATCO_CODE"
+          ],
+          "expr": "UNSEEN_ATCO"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Step 2",
+          "start_line": 5,
+          "end_line": 17,
+          "table": "MART.LINE_BRANDS",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Step 3",
+          "start_line": 19,
+          "end_line": 27,
+          "table": "MART.BRAND_LIST",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Step 4",
+          "start_line": 30,
+          "end_line": 33,
+          "table": "MART.STOPS_SEEN",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Step 5",
+          "start_line": 37,
+          "end_line": 40,
+          "table": "MART.STOPS_UNSEEN",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
+    },
+    "MART_ADHOC_NAMES": {
+      "file": "jobs/MART_ADHOC_NAMES.sas",
+      "reads": [
+        "ODS.OPERATOR",
+        "ODS.TRIP",
+        "ODS.STOP",
+        "MART.LOAD_CONTROL"
+      ],
+      "writes": [
+        "MART.PICKED_STOPS",
+        "MART.PICKED_OPERATORS",
+        "MART.PICKED_TRIPS",
+        "MART.STOP_AREAS"
+      ],
+      "columns": [
+        {
+          "to": "MART.PICKED_STOPS.ATCO_CODE",
+          "from": []
+        },
+        {
+          "to": "MART.PICKED_OPERATORS.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ]
+        },
+        {
+          "to": "MART.PICKED_TRIPS.TRIP_ID",
+          "from": [
+            "ODS.TRIP.TRIP_ID"
+          ]
+        },
+        {
+          "to": "MART.STOP_AREAS.ATCO_CODE",
+          "from": [
+            "ODS.STOP.ATCO_CODE"
+          ]
+        },
+        {
+          "to": "MART.STOP_AREAS.LOCALITY_NAME",
+          "from": [
+            "ODS.STOP.LOCALITY_NAME"
+          ]
+        },
+        {
+          "to": "MART.STOP_AREAS.HOME_AREA",
+          "from": [
+            "ODS.STOP.LOCALITY_NAME"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Step 2",
+          "to": "MART.PICKED_STOPS.ATCO_CODE",
+          "from": [],
+          "expr": "ATCO_CODE"
+        },
+        {
+          "step": "Step 4",
+          "to": "MART.PICKED_OPERATORS.NOC_CODE",
+          "from": [
+            "ODS.OPERATOR.NOC_CODE"
+          ],
+          "expr": "NOC_CODE"
+        },
+        {
+          "step": "Step 5",
+          "to": "MART.PICKED_TRIPS.TRIP_ID",
+          "from": [
+            "ODS.TRIP.TRIP_ID"
+          ],
+          "expr": "TRIP_ID"
+        },
+        {
+          "step": "Step 6",
+          "to": "MART.STOP_AREAS.ATCO_CODE",
+          "from": [
+            "ODS.STOP.ATCO_CODE"
+          ],
+          "expr": "ATCO_CODE"
+        },
+        {
+          "step": "Step 6",
+          "to": "MART.STOP_AREAS.LOCALITY_NAME",
+          "from": [
+            "ODS.STOP.LOCALITY_NAME"
+          ],
+          "expr": "LOCALITY_NAME"
+        },
+        {
+          "step": "Step 6",
+          "to": "MART.STOP_AREAS.HOME_AREA",
+          "from": [
+            "ODS.STOP.LOCALITY_NAME"
+          ],
+          "expr": "HOME_AREA"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Step 2",
+          "start_line": 9,
+          "end_line": 11,
+          "table": "MART.PICKED_STOPS",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Step 4",
+          "start_line": 19,
+          "end_line": 21,
+          "table": "MART.PICKED_OPERATORS",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Step 5",
+          "start_line": 27,
+          "end_line": 29,
+          "table": "MART.PICKED_TRIPS",
+          "query_aliases": {},
+          "resolves_to": {}
+        },
+        {
+          "step": "Step 6",
+          "start_line": 34,
+          "end_line": 37,
+          "table": "MART.STOP_AREAS",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ],
+      "gaps": [
+        {
+          "to": "MART.PICKED_STOPS.ATCO_CODE",
+          "variable": "SRC"
+        },
+        {
+          "to": "MART.STOP_AREAS.HOME_AREA",
+          "variable": "AREA_COL"
+        }
+      ]
+    },
+    "MART_ADHOC_LOADS": {
+      "file": "jobs/MART_ADHOC_LOADS.sas",
+      "reads": [
+        "ODS.TRIP",
+        "ODS.JOURNEY"
+      ],
+      "writes": [
+        "MART.TRIP_LOADS"
+      ],
+      "columns": [
+        {
+          "to": "MART.TRIP_LOADS.TRIP_ID",
+          "from": [
+            "ODS.JOURNEY.TRIP_ID",
+            "ODS.TRIP.TRIP_ID"
+          ]
+        },
+        {
+          "to": "MART.TRIP_LOADS.JOURNEY_ID",
+          "from": [
+            "ODS.JOURNEY.JOURNEY_ID"
+          ]
+        },
+        {
+          "to": "MART.TRIP_LOADS.LOAD_DTTM",
+          "from": [
+            "ODS.JOURNEY.LOAD_DTTM",
+            "ODS.TRIP.LOAD_DTTM"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step": "Step 1",
+          "to": "MART.TRIP_LOADS.TRIP_ID",
+          "from": [
+            "ODS.TRIP.TRIP_ID",
+            "ODS.JOURNEY.TRIP_ID"
+          ],
+          "expr": "TRIP_ID"
+        },
+        {
+          "step": "Step 1",
+          "to": "MART.TRIP_LOADS.JOURNEY_ID",
+          "from": [
+            "ODS.JOURNEY.JOURNEY_ID"
+          ],
+          "expr": "JOURNEY_ID"
+        },
+        {
+          "step": "Step 1",
+          "to": "MART.TRIP_LOADS.LOAD_DTTM",
+          "from": [
+            "ODS.TRIP.LOAD_DTTM",
+            "ODS.JOURNEY.LOAD_DTTM"
+          ],
+          "expr": "LOAD_DTTM"
+        }
+      ],
+      "statements": [
+        {
+          "step": "Step 1",
+          "start_line": 3,
+          "end_line": 7,
+          "table": "MART.TRIP_LOADS",
+          "query_aliases": {},
+          "resolves_to": {}
+        }
+      ]
     }
   },
   "flow": {
@@ -7256,7 +10232,2530 @@
       ],
       "MART_DIM_DAY_TYPE": [
         "MART_DIM_DATE"
+      ],
+      "MART_PING_AUDIT": [
+        "STG_VEHICLE_PINGS"
+      ],
+      "MART_SEARCH_NAME": [
+        "MART_DIM_OPERATOR",
+        "ODS_LINE",
+        "ODS_OPERATOR",
+        "ODS_STOP"
+      ],
+      "MART_LINE_DAY_SUMMARY": [
+        "MART_LINE_PUNCTUALITY_DAILY"
+      ],
+      "MART_LINE_DAY_PROFILE": [
+        "MART_LINE_DAY_SUMMARY"
+      ],
+      "MART_OPERATOR_DIRECTORY": [
+        "MART_DIM_LINE",
+        "MART_DIM_OPERATOR",
+        "ODS_OPERATOR"
+      ],
+      "MART_LINE_BOARD": [
+        "MART_LINE_PUNCTUALITY_DAILY"
+      ],
+      "MART_LINE_BOARD_HISTORY": [
+        "MART_LINE_BOARD"
+      ],
+      "MART_OPERATOR_CURRENT": [
+        "ODS_OPERATOR"
+      ],
+      "MART_LINE_ON_TIME_PERIOD": [
+        "MART_LINE_PUNCTUALITY_DAILY"
+      ],
+      "MART_OPERATOR_CHECKED": [
+        "ODS_OPERATOR"
+      ],
+      "MART_LINE_LOAD_PROFILE": [
+        "MART_LINE_PUNCTUALITY_DAILY"
+      ],
+      "MART_JOURNEY_BOARD": [
+        "ODS_JOURNEY",
+        "ODS_OPERATOR",
+        "ODS_TRIP"
+      ],
+      "MART_NAME_REFRESH": [
+        "MART_DIM_DATE",
+        "ODS_JOURNEY",
+        "ODS_OPERATOR",
+        "ODS_STOP"
+      ],
+      "MART_OPERATOR_SETS": [
+        "ODS_LINE",
+        "ODS_OPERATOR"
+      ],
+      "MART_OPERATOR_AREAS": [
+        "ODS_OPERATOR"
       ]
+    }
+  },
+  "grains": {
+    "MART.DIM_DATE": [
+      "CALENDAR_DT"
+    ],
+    "MART.DIM_OPERATOR": [
+      "NOC_CODE"
+    ],
+    "MART.DIM_LINE": [
+      "LINE_SK"
+    ],
+    "MART.DIM_LINE_OPERATOR": null,
+    "MART.DIM_STOP": [
+      "ATCO_CODE"
+    ],
+    "MART.DIM_DAY_TYPE": [
+      "DAY_TYPE"
+    ],
+    "MART.FACT_JOURNEY": [
+      "JOURNEY_ID"
+    ],
+    "MART.LINE_PUNCTUALITY_DAILY": [
+      "CALENDAR_DT",
+      "DAY_TYPE",
+      "LINE_NUMBER",
+      "OPERATOR_NAME"
+    ],
+    "MART.PING_AUDIT": null,
+    "MART.SEARCH_NAME": null,
+    "MART.LINE_DAY_TYPE_SUMMARY": [
+      "LINE_NUMBER",
+      "DAY_TYPE"
+    ],
+    "MART.LINE_DAY_TYPE_PROFILE": [
+      "LINE_NUMBER"
+    ],
+    "MART.OPERATOR_DIRECTORY": [
+      "NOC_CODE"
+    ],
+    "MART.OPERATOR_AREAS": [
+      "NOC_CODE"
+    ],
+    "MART.OPERATOR_CHECKED": [
+      "NOC_CODE"
+    ],
+    "MART.OPERATOR_CURRENT": [
+      "NOC_CODE"
+    ],
+    "MART.LINE_ON_TIME_PERIOD": null,
+    "MART.LINE_LOAD_PROFILE": null,
+    "MART.LINE_RUNNING": null,
+    "MART.JOURNEY_BOARD": [
+      "JOURNEY_ID"
+    ],
+    "MART.OPERATOR_SEEN": [
+      "OPERATOR_REF"
+    ],
+    "MARTDB.LINE_DAY_STAGE": null,
+    "MARTDB.LINE_BOARD": [
+      "LINE_NUMBER"
+    ],
+    "MARTDB.LINE_BOARD_HISTORY": null,
+    "MART.TRIP_LOADS": null,
+    "MART.DAY_COUNTS": null,
+    "MART.DAY_RUNNING": null,
+    "MART.LINE_BRANDS": null,
+    "MART.BRAND_LIST": [
+      "NOC_CODE"
+    ],
+    "MART.STOPS_SEEN": [
+      "SEEN_ATCO"
+    ],
+    "MART.STOPS_UNSEEN": [
+      "UNSEEN_ATCO"
+    ],
+    "MART.OPERATORS_RUNNING": [
+      "RUNNING_NOC"
+    ],
+    "MART.OPERATORS_IDLE": [
+      "IDLE_NOC"
+    ],
+    "MART.LINE_OPERATOR_KEYS": null,
+    "MART.PICKED_STOPS": null,
+    "MART.PICKED_OPERATORS": null,
+    "MART.PICKED_TRIPS": null,
+    "MART.STOP_AREAS": null,
+    "MART.STOP_LABELS": null,
+    "MART.OPERATOR_LABELS": null,
+    "MART.JOURNEY_VEHICLES": null,
+    "MART.LOAD_CONTROL": null
+  },
+  "column_formats": {
+    "VEHSRC.VEHICLE_ACTIVITY.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.RECORDED_AT_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the vehicle recorded its position"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.LINE_REF": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line as the vehicle reports it"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.BEARING": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "Heading in degrees clockwise from north"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.DIRECTION_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Direction: inbound or outbound"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.JOURNEY_REF": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Dated vehicle journey reference"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.ORIGIN_REF": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the journey's first stop"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.ORIGIN_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name of the journey's first stop"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.DESTINATION_REF": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the journey's last stop"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.DESTINATION_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name of the journey's last stop"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.ORIGIN_AIMED_DEP_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Scheduled departure from the first stop"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.DEST_AIMED_ARR_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Scheduled arrival at the last stop"
+    },
+    "VEHSRC.VEHICLE_ACTIVITY.BLOCK_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Running board the vehicle is working"
+    },
+    "RAW.VEHICLE_ACTIVITY.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "RAW.VEHICLE_ACTIVITY.RECORDED_AT_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the vehicle recorded its position"
+    },
+    "RAW.VEHICLE_ACTIVITY.LINE_REF": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line as the vehicle reports it"
+    },
+    "RAW.VEHICLE_ACTIVITY.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "RAW.VEHICLE_ACTIVITY.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "RAW.VEHICLE_ACTIVITY.BEARING": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "Heading in degrees clockwise from north"
+    },
+    "RAW.VEHICLE_ACTIVITY.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "RAW.VEHICLE_ACTIVITY.DIRECTION_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Direction: inbound or outbound"
+    },
+    "RAW.VEHICLE_ACTIVITY.JOURNEY_REF": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Dated vehicle journey reference"
+    },
+    "RAW.VEHICLE_ACTIVITY.ORIGIN_REF": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the journey's first stop"
+    },
+    "RAW.VEHICLE_ACTIVITY.ORIGIN_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name of the journey's first stop"
+    },
+    "RAW.VEHICLE_ACTIVITY.DESTINATION_REF": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the journey's last stop"
+    },
+    "RAW.VEHICLE_ACTIVITY.DESTINATION_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name of the journey's last stop"
+    },
+    "RAW.VEHICLE_ACTIVITY.ORIGIN_AIMED_DEP_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Scheduled departure from the first stop"
+    },
+    "RAW.VEHICLE_ACTIVITY.DEST_AIMED_ARR_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Scheduled arrival at the last stop"
+    },
+    "RAW.VEHICLE_ACTIVITY.BLOCK_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Running board the vehicle is working"
+    },
+    "RAW.VEHICLE_ACTIVITY.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "TTSRC.ROUTES.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "TTSRC.ROUTES.AGENCY_ID": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Timetable agency identifier"
+    },
+    "TTSRC.ROUTES.ROUTE_SHORT_NAME": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Route short name as published"
+    },
+    "TTSRC.ROUTES.ROUTE_LONG_NAME": {
+      "length": 120,
+      "format": "$120.",
+      "kind": "text",
+      "label": "Route long name as published"
+    },
+    "TTSRC.ROUTES.ROUTE_TYPE": {
+      "length": 8,
+      "format": "ROUTETYPE.",
+      "label": "GTFS route type; 3 is bus"
+    },
+    "RAW.ROUTES.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "RAW.ROUTES.AGENCY_ID": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Timetable agency identifier"
+    },
+    "RAW.ROUTES.ROUTE_SHORT_NAME": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Route short name as published"
+    },
+    "RAW.ROUTES.ROUTE_LONG_NAME": {
+      "length": 120,
+      "format": "$120.",
+      "kind": "text",
+      "label": "Route long name as published"
+    },
+    "RAW.ROUTES.ROUTE_TYPE": {
+      "length": 8,
+      "format": "ROUTETYPE.",
+      "label": "GTFS route type; 3 is bus"
+    },
+    "RAW.ROUTES.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "TTSRC.TRIPS.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "TTSRC.TRIPS.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "TTSRC.TRIPS.SERVICE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable service (calendar) identifier"
+    },
+    "TTSRC.TRIPS.TRIP_HEADSIGN": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Destination shown on the vehicle"
+    },
+    "TTSRC.TRIPS.DIRECTION_ID": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "Timetable direction: 0 or 1"
+    },
+    "TTSRC.TRIPS.BLOCK_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable block (running board)"
+    },
+    "TTSRC.TRIPS.VEHICLE_JOURNEY_CODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle journey code shared with the live feed"
+    },
+    "RAW.TRIPS.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "RAW.TRIPS.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "RAW.TRIPS.SERVICE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable service (calendar) identifier"
+    },
+    "RAW.TRIPS.TRIP_HEADSIGN": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Destination shown on the vehicle"
+    },
+    "RAW.TRIPS.DIRECTION_ID": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "Timetable direction: 0 or 1"
+    },
+    "RAW.TRIPS.BLOCK_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable block (running board)"
+    },
+    "RAW.TRIPS.VEHICLE_JOURNEY_CODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle journey code shared with the live feed"
+    },
+    "RAW.TRIPS.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "TTSRC.STOP_TIMES.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "TTSRC.STOP_TIMES.STOP_SEQUENCE": {
+      "length": 8,
+      "format": "4.",
+      "kind": "number",
+      "label": "Order of the call within the trip"
+    },
+    "TTSRC.STOP_TIMES.STOP_ID": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the stop called at"
+    },
+    "TTSRC.STOP_TIMES.ARRIVAL_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled arrival, HH:MM:SS, may pass 24:00"
+    },
+    "TTSRC.STOP_TIMES.DEPARTURE_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled departure, HH:MM:SS, may pass 24:00"
+    },
+    "TTSRC.STOP_TIMES.TIMEPOINT": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the time is a timing point, 0 if approximate"
+    },
+    "RAW.STOP_TIMES.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "RAW.STOP_TIMES.STOP_SEQUENCE": {
+      "length": 8,
+      "format": "4.",
+      "kind": "number",
+      "label": "Order of the call within the trip"
+    },
+    "RAW.STOP_TIMES.STOP_ID": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the stop called at"
+    },
+    "RAW.STOP_TIMES.ARRIVAL_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled arrival, HH:MM:SS, may pass 24:00"
+    },
+    "RAW.STOP_TIMES.DEPARTURE_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled departure, HH:MM:SS, may pass 24:00"
+    },
+    "RAW.STOP_TIMES.TIMEPOINT": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the time is a timing point, 0 if approximate"
+    },
+    "RAW.STOP_TIMES.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "TTSRC.CALENDAR.SERVICE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable service (calendar) identifier"
+    },
+    "TTSRC.CALENDAR.MONDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Monday"
+    },
+    "TTSRC.CALENDAR.TUESDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Tuesday"
+    },
+    "TTSRC.CALENDAR.WEDNESDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Wednesday"
+    },
+    "TTSRC.CALENDAR.THURSDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Thursday"
+    },
+    "TTSRC.CALENDAR.FRIDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Friday"
+    },
+    "TTSRC.CALENDAR.SATURDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Saturday"
+    },
+    "TTSRC.CALENDAR.SUNDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Sunday"
+    },
+    "TTSRC.CALENDAR.START_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "First day the service runs"
+    },
+    "TTSRC.CALENDAR.END_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Last day the service runs"
+    },
+    "RAW.CALENDAR.SERVICE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable service (calendar) identifier"
+    },
+    "RAW.CALENDAR.MONDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Monday"
+    },
+    "RAW.CALENDAR.TUESDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Tuesday"
+    },
+    "RAW.CALENDAR.WEDNESDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Wednesday"
+    },
+    "RAW.CALENDAR.THURSDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Thursday"
+    },
+    "RAW.CALENDAR.FRIDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Friday"
+    },
+    "RAW.CALENDAR.SATURDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Saturday"
+    },
+    "RAW.CALENDAR.SUNDAY": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the service runs on Sunday"
+    },
+    "RAW.CALENDAR.START_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "First day the service runs"
+    },
+    "RAW.CALENDAR.END_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Last day the service runs"
+    },
+    "RAW.CALENDAR.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "RAW.NAPTAN_STOPS.ATCO_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN ATCO stop code, upper case"
+    },
+    "RAW.NAPTAN_STOPS.NAPTAN_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN SMS code for passenger enquiries"
+    },
+    "RAW.NAPTAN_STOPS.COMMON_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Stop name as NaPTAN publishes it"
+    },
+    "RAW.NAPTAN_STOPS.LOCALITY_NAME": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Town or locality of the stop"
+    },
+    "RAW.NAPTAN_STOPS.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "RAW.NAPTAN_STOPS.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "RAW.NAPTAN_STOPS.STOP_TYPE": {
+      "length": 3,
+      "format": "$3.",
+      "kind": "text",
+      "label": "NaPTAN stop type, e.g. BCT for a bus stop on street"
+    },
+    "RAW.NAPTAN_STOPS.STOP_STATUS": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "NaPTAN status: active, inactive or pending"
+    },
+    "RAW.NAPTAN_STOPS.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "RAW.NOC_OPERATORS.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "RAW.NOC_OPERATORS.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "RAW.NOC_OPERATORS.LICENCE_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name on the operator's PSV licence"
+    },
+    "RAW.NOC_OPERATORS.TRANSPORT_MODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Mode the operator runs, e.g. Bus"
+    },
+    "RAW.NOC_OPERATORS.TRAFFIC_REGION": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Traffic commissioner region of the licence"
+    },
+    "RAW.NOC_OPERATORS.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "STG.VEHICLE_PINGS.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "STG.VEHICLE_PINGS.RECORDED_AT_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the vehicle recorded its position"
+    },
+    "STG.VEHICLE_PINGS.SERVICE_DT": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Operating day of the journey"
+    },
+    "STG.VEHICLE_PINGS.LINE_REF": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line as the vehicle reports it"
+    },
+    "STG.VEHICLE_PINGS.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "STG.VEHICLE_PINGS.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "STG.VEHICLE_PINGS.BEARING": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "Heading in degrees clockwise from north"
+    },
+    "STG.VEHICLE_PINGS.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "STG.VEHICLE_PINGS.DIRECTION_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Direction: inbound or outbound"
+    },
+    "STG.VEHICLE_PINGS.JOURNEY_REF": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Dated vehicle journey reference"
+    },
+    "STG.VEHICLE_PINGS.ORIGIN_REF": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the journey's first stop"
+    },
+    "STG.VEHICLE_PINGS.DESTINATION_REF": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the journey's last stop"
+    },
+    "STG.VEHICLE_PINGS.DEST_AIMED_ARR_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Scheduled arrival at the last stop"
+    },
+    "STG.VEHICLE_PINGS.BLOCK_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Running board the vehicle is working"
+    },
+    "STG.VEHICLE_PINGS.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "STG.PINGS_REJECTED.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "STG.PINGS_REJECTED.RECORDED_AT_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the vehicle recorded its position"
+    },
+    "STG.PINGS_REJECTED.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "STG.PINGS_REJECTED.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "STG.PINGS_REJECTED.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "STG.PINGS_REJECTED.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "STG.STOPS.ATCO_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN ATCO stop code, upper case"
+    },
+    "STG.STOPS.NAPTAN_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN SMS code for passenger enquiries"
+    },
+    "STG.STOPS.STOP_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Stop name, proper case"
+    },
+    "STG.STOPS.LOCALITY_NAME": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Town or locality of the stop"
+    },
+    "STG.STOPS.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "STG.STOPS.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "STG.STOPS.STOP_TYPE": {
+      "length": 3,
+      "format": "$3.",
+      "kind": "text",
+      "label": "NaPTAN stop type, e.g. BCT for a bus stop on street"
+    },
+    "STG.OPERATORS.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "STG.OPERATORS.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "STG.OPERATORS.LICENCE_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name on the operator's PSV licence"
+    },
+    "STG.OPERATORS.TRANSPORT_MODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Mode the operator runs, e.g. Bus"
+    },
+    "STG.OPERATORS.TRAFFIC_REGION": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Traffic commissioner region of the licence"
+    },
+    "STG.ROUTES.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "STG.ROUTES.AGENCY_ID": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Timetable agency identifier"
+    },
+    "STG.ROUTES.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "STG.ROUTES.LINE_NAME": {
+      "length": 120,
+      "format": "$120.",
+      "kind": "text",
+      "label": "Line name, proper case"
+    },
+    "STG.ROUTES.ROUTE_TYPE": {
+      "length": 8,
+      "format": "ROUTETYPE.",
+      "label": "GTFS route type; 3 is bus"
+    },
+    "STG.TRIPS.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "STG.TRIPS.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "STG.TRIPS.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "STG.TRIPS.SERVICE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable service (calendar) identifier"
+    },
+    "STG.TRIPS.TRIP_HEADSIGN": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Destination shown on the vehicle"
+    },
+    "STG.TRIPS.DIRECTION_ID": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "Timetable direction: 0 or 1"
+    },
+    "STG.TRIPS.BLOCK_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable block (running board)"
+    },
+    "STG.TRIPS.VEHICLE_JOURNEY_CODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle journey code shared with the live feed"
+    },
+    "STG.TRIPS.START_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "First day the service runs"
+    },
+    "STG.TRIPS.END_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Last day the service runs"
+    },
+    "STG.TRIPS.OPERATING_DAYS": {
+      "length": 7,
+      "format": "$7.",
+      "kind": "text",
+      "label": "Seven 0/1 flags, Monday first"
+    },
+    "STG.TRIP_REJECTS.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "STG.TRIP_REJECTS.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "STG.TRIP_REJECTS.SERVICE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable service (calendar) identifier"
+    },
+    "STG.TRIP_REJECTS.ERROR_REASON": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Why the row was rejected"
+    },
+    "STG.STOP_TIMES.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "STG.STOP_TIMES.STOP_SEQUENCE": {
+      "length": 8,
+      "format": "4.",
+      "kind": "number",
+      "label": "Order of the call within the trip"
+    },
+    "STG.STOP_TIMES.STOP_ID": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the stop called at"
+    },
+    "STG.STOP_TIMES.ARRIVAL_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled arrival, HH:MM:SS, may pass 24:00"
+    },
+    "STG.STOP_TIMES.DEPARTURE_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled departure, HH:MM:SS, may pass 24:00"
+    },
+    "STG.STOP_TIMES.TIMEPOINT": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "1 if the time is a timing point, 0 if approximate"
+    },
+    "ODS.OPERATOR.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "ODS.OPERATOR.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "ODS.OPERATOR.LICENCE_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name on the operator's PSV licence"
+    },
+    "ODS.OPERATOR.TRANSPORT_MODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Mode the operator runs, e.g. Bus"
+    },
+    "ODS.OPERATOR.TRAFFIC_REGION": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Traffic commissioner region of the licence"
+    },
+    "ODS.OPERATOR.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "ODS.STOP.STOP_VERSION_ID": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Retained key of the stop version"
+    },
+    "ODS.STOP.ATCO_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN ATCO stop code, upper case"
+    },
+    "ODS.STOP.NAPTAN_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN SMS code for passenger enquiries"
+    },
+    "ODS.STOP.STOP_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Stop name, proper case"
+    },
+    "ODS.STOP.LOCALITY_NAME": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Town or locality of the stop"
+    },
+    "ODS.STOP.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "ODS.STOP.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "ODS.STOP.STOP_TYPE": {
+      "length": 3,
+      "format": "$3.",
+      "kind": "text",
+      "label": "NaPTAN stop type, e.g. BCT for a bus stop on street"
+    },
+    "ODS.STOP.RECORD_DIGEST": {
+      "length": 32,
+      "format": "$32.",
+      "kind": "text",
+      "label": "MD5 of the tracked columns, for change detection"
+    },
+    "ODS.STOP.VALID_FROM_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Version valid from"
+    },
+    "ODS.STOP.VALID_TO_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Version valid to; 31DEC9999 for the current version"
+    },
+    "ODS.STOP.CURRENT_IND": {
+      "length": 1,
+      "format": "$1.",
+      "kind": "text",
+      "label": "Y for the current version"
+    },
+    "ODS.LINE.LINE_VERSION_ID": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Retained key of the line version"
+    },
+    "ODS.LINE.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "ODS.LINE.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "ODS.LINE.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "ODS.LINE.LINE_NAME": {
+      "length": 120,
+      "format": "$120.",
+      "kind": "text",
+      "label": "Line name, proper case"
+    },
+    "ODS.LINE.ROUTE_TYPE": {
+      "length": 8,
+      "format": "ROUTETYPE.",
+      "label": "GTFS route type; 3 is bus"
+    },
+    "ODS.LINE.RECORD_DIGEST": {
+      "length": 32,
+      "format": "$32.",
+      "kind": "text",
+      "label": "MD5 of the tracked columns, for change detection"
+    },
+    "ODS.LINE.VALID_FROM_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Version valid from"
+    },
+    "ODS.LINE.VALID_TO_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Version valid to; 31DEC9999 for the current version"
+    },
+    "ODS.LINE.CURRENT_IND": {
+      "length": 1,
+      "format": "$1.",
+      "kind": "text",
+      "label": "Y for the current version"
+    },
+    "ODS.TRIP.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "ODS.TRIP.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "ODS.TRIP.SERVICE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable service (calendar) identifier"
+    },
+    "ODS.TRIP.TRIP_HEADSIGN": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Destination shown on the vehicle"
+    },
+    "ODS.TRIP.DIRECTION_ID": {
+      "length": 8,
+      "format": "1.",
+      "kind": "number",
+      "label": "Timetable direction: 0 or 1"
+    },
+    "ODS.TRIP.BLOCK_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable block (running board)"
+    },
+    "ODS.TRIP.VEHICLE_JOURNEY_CODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle journey code shared with the live feed"
+    },
+    "ODS.TRIP.START_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "First day the service runs"
+    },
+    "ODS.TRIP.END_DATE": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Last day the service runs"
+    },
+    "ODS.TRIP.OPERATING_DAYS": {
+      "length": 7,
+      "format": "$7.",
+      "kind": "text",
+      "label": "Seven 0/1 flags, Monday first"
+    },
+    "ODS.TRIP.SCHED_DEP_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled departure from the first stop, HH:MM:SS"
+    },
+    "ODS.TRIP.SCHED_ARR_TIME": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Scheduled arrival at the last stop, HH:MM:SS"
+    },
+    "ODS.TRIP.CALL_COUNT": {
+      "length": 8,
+      "label": "Number of scheduled calls on the trip"
+    },
+    "ODS.TRIP.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "ODS.JOURNEY.JOURNEY_ID": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Observed journey: vehicle, day, journey ref, sequence"
+    },
+    "ODS.JOURNEY.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "ODS.JOURNEY.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "ODS.JOURNEY.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "ODS.JOURNEY.SERVICE_DT": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Operating day of the journey"
+    },
+    "ODS.JOURNEY.DESTINATION_REF": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "ATCO code of the journey's last stop"
+    },
+    "ODS.JOURNEY.DEST_AIMED_ARR_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Scheduled arrival at the last stop"
+    },
+    "ODS.JOURNEY.FIRST_PING_TS": {
+      "length": 8,
+      "format": "DTDATE9.",
+      "kind": "datetime",
+      "label": "First position recorded on the journey"
+    },
+    "ODS.JOURNEY.OBSERVED_ARR_TS": {
+      "length": 8,
+      "format": "TOD8.",
+      "label": "Last position recorded on the journey"
+    },
+    "ODS.JOURNEY.DISTANCE_KM": {
+      "length": 8,
+      "format": "COMMA12.2",
+      "kind": "number",
+      "label": "Distance travelled on the journey, km"
+    },
+    "ODS.JOURNEY.PING_COUNT": {
+      "length": 8,
+      "label": "Positions recorded on the journey"
+    },
+    "ODS.JOURNEY.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "ODS.JOURNEY_PING.JOURNEY_ID": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Observed journey: vehicle, day, journey ref, sequence"
+    },
+    "ODS.JOURNEY_PING.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "ODS.JOURNEY_PING.RECORDED_AT_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the vehicle recorded its position"
+    },
+    "ODS.JOURNEY_PING.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "ODS.JOURNEY_PING.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "ODS.JOURNEY_PING.BEARING": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "Heading in degrees clockwise from north"
+    },
+    "ODS.JOURNEY_PING.SEGMENT_KM": {
+      "length": 8,
+      "format": "BEST12.",
+      "label": "Haversine km from the journey's previous ping"
+    },
+    "ODS.JOURNEY_PING.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "MART.DIM_DATE.DATE_SK": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Date key YYYYMMDD"
+    },
+    "MART.DIM_DATE.CALENDAR_DT": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Calendar date"
+    },
+    "MART.DIM_DATE.CAL_YEAR": {
+      "length": 8,
+      "format": "4.",
+      "kind": "number",
+      "label": "Calendar year"
+    },
+    "MART.DIM_DATE.CAL_MONTH": {
+      "length": 8,
+      "format": "2.",
+      "kind": "number",
+      "label": "Calendar month number"
+    },
+    "MART.DIM_DATE.YEAR_MONTH": {
+      "length": 7,
+      "format": "$7.",
+      "kind": "text",
+      "label": "Year and month, YYYY-MM"
+    },
+    "MART.DIM_DATE.DAY_NAME": {
+      "length": 9,
+      "format": "$9.",
+      "kind": "text",
+      "label": "Day of week"
+    },
+    "MART.DIM_DATE.DAY_TYPE": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Timetable day type: Weekday, Saturday or Sunday"
+    },
+    "MART.DIM_DATE.IS_WEEKEND": {
+      "length": 1,
+      "format": "$1.",
+      "kind": "text",
+      "label": "Y on Saturday and Sunday"
+    },
+    "MART.DIM_OPERATOR.OPERATOR_SK": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Operator surrogate key"
+    },
+    "MART.DIM_OPERATOR.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.DIM_OPERATOR.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.DIM_OPERATOR.LICENCE_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Name on the operator's PSV licence"
+    },
+    "MART.DIM_OPERATOR.TRAFFIC_REGION": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Traffic commissioner region of the licence"
+    },
+    "MART.DIM_LINE.LINE_SK": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Line surrogate key (the line version)"
+    },
+    "MART.DIM_LINE.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "MART.DIM_LINE.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.DIM_LINE.LINE_NAME": {
+      "length": 120,
+      "format": "$120.",
+      "kind": "text",
+      "label": "Line name, proper case"
+    },
+    "MART.DIM_LINE.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.DIM_LINE.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.DIM_LINE.VALID_FROM_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Version valid from"
+    },
+    "MART.DIM_LINE.VALID_TO_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Version valid to; 31DEC9999 for the current version"
+    },
+    "MART.DIM_LINE.CURRENT_IND": {
+      "length": 1,
+      "format": "$1.",
+      "kind": "text",
+      "label": "Y for the current version"
+    },
+    "MART.DIM_LINE_OPERATOR.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.DIM_LINE_OPERATOR.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.DIM_LINE_OPERATOR.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.DIM_STOP.STOP_SK": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Stop surrogate key"
+    },
+    "MART.DIM_STOP.ATCO_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN ATCO stop code, upper case"
+    },
+    "MART.DIM_STOP.NAPTAN_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN SMS code for passenger enquiries"
+    },
+    "MART.DIM_STOP.STOP_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Stop name, proper case"
+    },
+    "MART.DIM_STOP.LOCALITY_NAME": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Town or locality of the stop"
+    },
+    "MART.DIM_STOP.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "MART.DIM_STOP.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "MART.DIM_STOP.STOP_TYPE": {
+      "length": 3,
+      "format": "$3.",
+      "kind": "text",
+      "label": "NaPTAN stop type, e.g. BCT for a bus stop on street"
+    },
+    "MART.FACT_JOURNEY.DATE_SK": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Date key YYYYMMDD"
+    },
+    "MART.FACT_JOURNEY.LINE_SK": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Line surrogate key (the line version)"
+    },
+    "MART.FACT_JOURNEY.OPERATOR_SK": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Operator surrogate key"
+    },
+    "MART.FACT_JOURNEY.DEST_STOP_SK": {
+      "length": 8,
+      "format": "11.",
+      "kind": "number",
+      "label": "Stop surrogate key of the journey's destination"
+    },
+    "MART.FACT_JOURNEY.JOURNEY_ID": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Observed journey: vehicle, day, journey ref, sequence"
+    },
+    "MART.FACT_JOURNEY.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "MART.FACT_JOURNEY.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "MART.FACT_JOURNEY.DEST_AIMED_ARR_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "Scheduled arrival at the last stop"
+    },
+    "MART.FACT_JOURNEY.OBSERVED_ARR_TS": {
+      "length": 8,
+      "format": "TOD8.",
+      "label": "Last position recorded on the journey"
+    },
+    "MART.FACT_JOURNEY.DELAY_MINS": {
+      "length": 8,
+      "format": "8.1",
+      "kind": "number",
+      "label": "Minutes late at the destination; negative is early"
+    },
+    "MART.FACT_JOURNEY.DISTANCE_KM": {
+      "length": 8,
+      "format": "COMMA12.2",
+      "kind": "number",
+      "label": "Distance travelled on the journey, km"
+    },
+    "MART.FACT_JOURNEY.PING_COUNT": {
+      "length": 8,
+      "label": "Positions recorded on the journey"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.CALENDAR_DT": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Calendar date"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.DAY_TYPE": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Timetable day type: Weekday, Saturday or Sunday"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.JOURNEY_COUNT": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Distinct observed journeys"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.VEHICLE_COUNT": {
+      "length": 8,
+      "format": "6.",
+      "kind": "number",
+      "label": "Distinct vehicles"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_JOURNEYS": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys from 1 minute early to 5:59 late"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.ON_TIME_PCT": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "On-time journeys as a percentage of all journeys"
+    },
+    "MART.LINE_PUNCTUALITY_DAILY.AVG_DELAY_MINS": {
+      "length": 8,
+      "format": "8.1",
+      "kind": "number",
+      "label": "Mean delay at the destination, minutes"
+    },
+    "MART.DIM_DAY_TYPE.DAY_TYPE": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Timetable day type: Weekday, Saturday or Sunday"
+    },
+    "MART.DIM_DAY_TYPE.IS_WEEKEND": {
+      "length": 1,
+      "format": "$1.",
+      "kind": "text",
+      "label": "Y on Saturday and Sunday"
+    },
+    "MART.PING_AUDIT.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "MART.PING_AUDIT.RECORDED_AT_TS": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the vehicle recorded its position"
+    },
+    "MART.PING_AUDIT.LATITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Latitude, WGS84 degrees"
+    },
+    "MART.PING_AUDIT.LONGITUDE": {
+      "length": 8,
+      "format": "11.6",
+      "kind": "number",
+      "label": "Longitude, WGS84 degrees"
+    },
+    "MART.PING_AUDIT.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "MART.PING_AUDIT.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
+    },
+    "MART.SEARCH_NAME.SEARCH_CODE": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Stop, operator or line code"
+    },
+    "MART.SEARCH_NAME.SEARCH_NAME": {
+      "length": 100,
+      "format": "$100.",
+      "kind": "text",
+      "label": "Name to search on"
+    },
+    "MART.SEARCH_NAME.SEARCH_AREA": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Locality or traffic region"
+    },
+    "MART.SEARCH_NAME.ROUTE_ID": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Timetable route identifier"
+    },
+    "MART.LINE_DAY_TYPE_SUMMARY.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_DAY_TYPE_SUMMARY.DAY_TYPE": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Timetable day type: Weekday, Saturday or Sunday"
+    },
+    "MART.LINE_DAY_TYPE_SUMMARY.AVG_JOURNEYS": {
+      "length": 8,
+      "format": "8.1",
+      "kind": "number",
+      "label": "Journeys on an average day"
+    },
+    "MART.LINE_DAY_TYPE_SUMMARY.AVG_VEHICLES": {
+      "length": 8,
+      "format": "8.1",
+      "kind": "number",
+      "label": "Vehicles on an average day"
+    },
+    "MART.LINE_DAY_TYPE_SUMMARY.BEST_ON_TIME_PCT": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "Best daily on-time share"
+    },
+    "MART.LINE_DAY_TYPE_PROFILE.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_DAY_TYPE_PROFILE.MEASURE_NAME": {
+      "length": 32,
+      "format": "$32.",
+      "kind": "text",
+      "label": "Which measure the row holds"
+    },
+    "MART.LINE_DAY_TYPE_PROFILE.ON_SATURDAY": {
+      "length": 8,
+      "format": "8.1",
+      "kind": "number",
+      "label": "Value on Saturdays"
+    },
+    "MART.LINE_DAY_TYPE_PROFILE.ON_SUNDAY": {
+      "length": 8,
+      "format": "8.1",
+      "kind": "number",
+      "label": "Value on Sundays"
+    },
+    "MART.LINE_DAY_TYPE_PROFILE.ON_WEEKDAY": {
+      "length": 8,
+      "format": "8.1",
+      "kind": "number",
+      "label": "Value on weekdays"
+    },
+    "MARTDB.LINE_DAY_STAGE.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MARTDB.LINE_DAY_STAGE.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MARTDB.LINE_DAY_STAGE.CALENDAR_DT": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Calendar date"
+    },
+    "MARTDB.LINE_DAY_STAGE.JOURNEY_COUNT": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Distinct observed journeys"
+    },
+    "MARTDB.LINE_DAY_STAGE.LATE_JOURNEYS": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys outside the on-time window"
+    },
+    "MARTDB.LINE_DAY_STAGE.ON_TIME_PCT": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "On-time journeys as a percentage of all journeys"
+    },
+    "MARTDB.LINE_BOARD.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MARTDB.LINE_BOARD.LINE_LABEL": {
+      "length": 100,
+      "format": "$100.",
+      "kind": "text",
+      "label": "Name the board shows for the line"
+    },
+    "MARTDB.LINE_BOARD.FIRST_SERVICE_DT": {
+      "length": 8,
+      "format": "date9.",
+      "kind": "date",
+      "label": "First service day on the board"
+    },
+    "MARTDB.LINE_BOARD.LAST_SERVICE_DT": {
+      "length": 8,
+      "format": "date9.",
+      "kind": "date",
+      "label": "Latest service day on the board"
+    },
+    "MARTDB.LINE_BOARD.TOTAL_JOURNEYS": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys since the line joined the board"
+    },
+    "MARTDB.LINE_BOARD.LATE_JOURNEYS": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys outside the on-time window"
+    },
+    "MARTDB.LINE_BOARD.BEST_ON_TIME_PCT": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "Best daily on-time share"
+    },
+    "MARTDB.LINE_BOARD.BOARD_STATUS": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Whether the last load added or updated the row"
+    },
+    "MARTDB.LINE_BOARD_HISTORY.SNAPSHOT_DT": {
+      "length": 8,
+      "format": "date9.",
+      "kind": "date",
+      "label": "Day the board was copied"
+    },
+    "MARTDB.LINE_BOARD_HISTORY.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MARTDB.LINE_BOARD_HISTORY.LINE_LABEL": {
+      "length": 100,
+      "format": "$100.",
+      "kind": "text",
+      "label": "Name the board shows for the line"
+    },
+    "MARTDB.LINE_BOARD_HISTORY.TOTAL_JOURNEYS": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys since the line joined the board"
+    },
+    "MART.OPERATOR_DIRECTORY.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.OPERATOR_DIRECTORY.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.OPERATOR_DIRECTORY.TRAFFIC_REGION": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Traffic commissioner region of the licence"
+    },
+    "MART.OPERATOR_DIRECTORY.LINE_COUNT": {
+      "length": 8,
+      "format": "6.",
+      "kind": "number",
+      "label": "Lines the operator runs"
+    },
+    "MART.OPERATOR_DIRECTORY.DIRECTORY_STATUS": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Whether the operator is listed today"
+    },
+    "MART.OPERATOR_CURRENT.OPERATOR_KEY": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Generated key of the operator"
+    },
+    "MART.OPERATOR_CURRENT.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.OPERATOR_CURRENT.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.OPERATOR_CURRENT.TRAFFIC_REGION": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Traffic commissioner region of the licence"
+    },
+    "MART.LINE_ON_TIME_PERIOD.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_ON_TIME_PERIOD.ON_TIME_PCT": {
+      "length": 8,
+      "format": "5.1",
+      "kind": "number",
+      "label": "On-time journeys as a percentage of all journeys"
+    },
+    "MART.LINE_ON_TIME_PERIOD.EFF_FROM_DT": {
+      "length": 8,
+      "format": "date9.",
+      "kind": "date",
+      "label": "First day the figure applies"
+    },
+    "MART.LINE_ON_TIME_PERIOD.EFF_TO_DT": {
+      "length": 8,
+      "format": "date9.",
+      "kind": "date",
+      "label": "Last day the figure applies"
+    },
+    "MART.OPERATOR_CHECKED.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.OPERATOR_CHECKED.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.OPERATOR_CHECKED.TRAFFIC_REGION": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Traffic commissioner region of the licence"
+    },
+    "MART.OPERATOR_CHECKED.DQ_STATUS": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Whether a check replaced a value"
+    },
+    "MART.LINE_LOAD_PROFILE.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_LOAD_PROFILE.DAY_TYPE": {
+      "length": 8,
+      "format": "$8.",
+      "kind": "text",
+      "label": "Timetable day type: Weekday, Saturday or Sunday"
+    },
+    "MART.LINE_LOAD_PROFILE.COUNT1": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys"
+    },
+    "MART.LINE_LOAD_PROFILE.COUNT2": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Vehicles"
+    },
+    "MART.LINE_LOAD_PROFILE.COUNT3": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys on time"
+    },
+    "MART.LINE_LOAD_PROFILE.LOAD_TOTAL": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Sum of the three counts"
+    },
+    "MART.LINE_LOAD_PROFILE.LEG_TOTAL": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Sum of the three counts"
+    },
+    "MART.LINE_LOAD_PROFILE.LINE_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "Line number and day type"
+    },
+    "MART.LINE_RUNNING.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_RUNNING.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.LINE_RUNNING.RUN_TOTAL": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys to date"
+    },
+    "MART.JOURNEY_BOARD.JOURNEY_ID": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Observed journey: vehicle, day, journey ref, sequence"
+    },
+    "MART.JOURNEY_BOARD.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "MART.JOURNEY_BOARD.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "MART.JOURNEY_BOARD.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.JOURNEY_BOARD.TRIP_HEADSIGN": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Destination shown on the vehicle"
+    },
+    "MART.OPERATOR_SEEN.OPERATOR_REF": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code of the running operator"
+    },
+    "MART.OPERATOR_SEEN.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.STOP_LABELS.ATCO_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN ATCO stop code, upper case"
+    },
+    "MART.STOP_LABELS.STOP_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Stop name, proper case"
+    },
+    "MART.OPERATOR_LABELS.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.OPERATOR_LABELS.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.JOURNEY_VEHICLES.JOURNEY_ID": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Observed journey: vehicle, day, journey ref, sequence"
+    },
+    "MART.JOURNEY_VEHICLES.VEHICLE_REF": {
+      "length": 20,
+      "format": "$20.",
+      "kind": "text",
+      "label": "Vehicle identifier as the operator reports it"
+    },
+    "MART.OPERATORS_RUNNING.RUNNING_NOC": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Operator that runs a line"
+    },
+    "MART.OPERATORS_IDLE.IDLE_NOC": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "Operator that runs no line"
+    },
+    "MART.LINE_OPERATOR_KEYS.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.LINE_OPERATOR_KEYS.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_OPERATOR_KEYS.LINE_KEY": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Operator and line"
+    },
+    "MART.OPERATOR_AREAS.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.OPERATOR_AREAS.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.OPERATOR_AREAS.AREA_LABEL": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Traffic region of the operator"
+    },
+    "MART.DAY_COUNTS.CALENDAR_DT": {
+      "length": 8,
+      "format": "DATE9.",
+      "kind": "date",
+      "label": "Calendar date"
+    },
+    "MART.DAY_COUNTS.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.DAY_COUNTS.STAT1": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys"
+    },
+    "MART.DAY_COUNTS.STAT2": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Vehicles"
+    },
+    "MART.DAY_COUNTS.STAT_TOTAL": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Sum of the two counts"
+    },
+    "MART.DAY_COUNTS.STAT_SPAN": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Sum of the two counts"
+    },
+    "MART.DAY_COUNTS.STAT_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "Line number and day type"
+    },
+    "MART.DAY_RUNNING.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.DAY_RUNNING.STAT_RUN": {
+      "length": 8,
+      "format": "8.",
+      "kind": "number",
+      "label": "Journeys to date"
+    },
+    "MART.LINE_BRANDS.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.LINE_BRANDS.LINE_NUMBER": {
+      "length": 30,
+      "format": "$30.",
+      "kind": "text",
+      "label": "Line number shown to passengers, upper case"
+    },
+    "MART.LINE_BRANDS.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.BRAND_LIST.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.BRAND_LIST.OPERATOR_NAME": {
+      "length": 80,
+      "format": "$80.",
+      "kind": "text",
+      "label": "Operator public name"
+    },
+    "MART.STOPS_SEEN.SEEN_ATCO": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "Stop a journey ends at"
+    },
+    "MART.STOPS_UNSEEN.UNSEEN_ATCO": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "Stop no journey ends at"
+    },
+    "MART.LOAD_CONTROL.SRC_TABLE": {
+      "length": 41,
+      "format": "$41.",
+      "kind": "text",
+      "label": "Table the next load reads"
+    },
+    "MART.PICKED_STOPS.ATCO_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN ATCO stop code, upper case"
+    },
+    "MART.PICKED_OPERATORS.NOC_CODE": {
+      "length": 10,
+      "format": "$10.",
+      "kind": "text",
+      "label": "National Operator Code"
+    },
+    "MART.PICKED_TRIPS.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "MART.STOP_AREAS.ATCO_CODE": {
+      "length": 12,
+      "format": "$12.",
+      "kind": "text",
+      "label": "NaPTAN ATCO stop code, upper case"
+    },
+    "MART.STOP_AREAS.LOCALITY_NAME": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Town or locality of the stop"
+    },
+    "MART.STOP_AREAS.HOME_AREA": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Locality of the stop"
+    },
+    "MART.TRIP_LOADS.TRIP_ID": {
+      "length": 40,
+      "format": "$40.",
+      "kind": "text",
+      "label": "Timetable trip identifier"
+    },
+    "MART.TRIP_LOADS.JOURNEY_ID": {
+      "length": 60,
+      "format": "$60.",
+      "kind": "text",
+      "label": "Observed journey: vehicle, day, journey ref, sequence"
+    },
+    "MART.TRIP_LOADS.LOAD_DTTM": {
+      "length": 8,
+      "format": "DATETIME20.",
+      "kind": "datetime",
+      "label": "When the row was loaded"
     }
   },
   "mapping_doc_drift": [

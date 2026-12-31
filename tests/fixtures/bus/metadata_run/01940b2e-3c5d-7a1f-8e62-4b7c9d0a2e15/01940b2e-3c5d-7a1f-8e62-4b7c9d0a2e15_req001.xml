@@ -7,11 +7,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="01 RAW" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000R" Name="RAW_LOAD_VEHICLE_ACTIVITY">
+        <TransformationActivity Id="A5BUSCO1.C7000016" Name="RAW_LOAD_VEHICLE_ACTIVITY">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ000001" Name="Extract VEHICLE_ACTIVITY" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200001W" Name="Extract VEHICLE_ACTIVITY" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C200002W" Name="Extract VEHICLE_ACTIVITY" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000001" Name="VEHICLE_ACTIVITY" SASTableName="VEHICLE_ACTIVITY" Desc="Vehicle positions from the SIRI-VM feed">
                       <TablePackage>
@@ -23,7 +23,7 @@
                     <WorkTable Id="A5BUSCO1.C4000001" Name="WBFQCWH1" SASTableName="WBFQCWH1" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000G4" Name="VEHICLE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LB" Name="VEHICLE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000001" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF">
                           <Table>
@@ -43,7 +43,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000G5" Name="RECORDED_AT_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000LC" Name="RECORDED_AT_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000002" Name="RECORDED_AT_TS" SASColumnName="RECORDED_AT_TS">
                           <Table>
@@ -63,7 +63,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000G6" Name="LINE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LD" Name="LINE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000003" Name="LINE_REF" SASColumnName="LINE_REF">
                           <Table>
@@ -83,7 +83,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000G7" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000LE" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000004" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -103,7 +103,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000G8" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000LF" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000005" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -123,7 +123,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000G9" Name="BEARING">
+                    <FeatureMap Id="A5BUSCO1.C10000LG" Name="BEARING">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000006" Name="BEARING" SASColumnName="BEARING">
                           <Table>
@@ -143,7 +143,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GA" Name="OPERATOR_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LH" Name="OPERATOR_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000007" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF">
                           <Table>
@@ -163,7 +163,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GB" Name="DIRECTION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LI" Name="DIRECTION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000008" Name="DIRECTION_REF" SASColumnName="DIRECTION_REF">
                           <Table>
@@ -183,7 +183,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GC" Name="JOURNEY_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LJ" Name="JOURNEY_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000009" Name="JOURNEY_REF" SASColumnName="JOURNEY_REF">
                           <Table>
@@ -203,7 +203,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GD" Name="ORIGIN_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LK" Name="ORIGIN_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000A" Name="ORIGIN_REF" SASColumnName="ORIGIN_REF">
                           <Table>
@@ -223,7 +223,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GE" Name="ORIGIN_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000LL" Name="ORIGIN_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000B" Name="ORIGIN_NAME" SASColumnName="ORIGIN_NAME">
                           <Table>
@@ -243,7 +243,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GF" Name="DESTINATION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LM" Name="DESTINATION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000C" Name="DESTINATION_REF" SASColumnName="DESTINATION_REF">
                           <Table>
@@ -263,7 +263,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GG" Name="DESTINATION_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000LN" Name="DESTINATION_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000D" Name="DESTINATION_NAME" SASColumnName="DESTINATION_NAME">
                           <Table>
@@ -283,7 +283,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GH" Name="ORIGIN_AIMED_DEP_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000LO" Name="ORIGIN_AIMED_DEP_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000E" Name="ORIGIN_AIMED_DEP_TS" SASColumnName="ORIGIN_AIMED_DEP_TS">
                           <Table>
@@ -303,7 +303,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GI" Name="DEST_AIMED_ARR_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000LP" Name="DEST_AIMED_ARR_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000F" Name="DEST_AIMED_ARR_TS" SASColumnName="DEST_AIMED_ARR_TS">
                           <Table>
@@ -323,7 +323,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GJ" Name="BLOCK_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LQ" Name="BLOCK_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000G" Name="BLOCK_REF" SASColumnName="BLOCK_REF">
                           <Table>
@@ -343,7 +343,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GK" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000LR" Name="LOAD_DTTM">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.C300000H" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
@@ -353,7 +353,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000022" Name="LOAD_DTTM expression" StoredText="datetime()" />
+                        <TextStore Id="A5BUSCO1.CE00003U" Name="LOAD_DTTM expression" StoredText="datetime()" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -362,7 +362,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ000002" Name="Load RAW.VEHICLE_ACTIVITY" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200001X" Name="Load RAW.VEHICLE_ACTIVITY" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200002X" Name="Load RAW.VEHICLE_ACTIVITY" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C4000001" Name="WBFQCWH1" SASTableName="WBFQCWH1" />
                   </ClassifierSources>
@@ -374,7 +374,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000GL" Name="VEHICLE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LS" Name="VEHICLE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000001" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF">
                           <Table>
@@ -394,7 +394,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GM" Name="RECORDED_AT_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000LT" Name="RECORDED_AT_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000002" Name="RECORDED_AT_TS" SASColumnName="RECORDED_AT_TS">
                           <Table>
@@ -414,7 +414,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GN" Name="LINE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LU" Name="LINE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000003" Name="LINE_REF" SASColumnName="LINE_REF">
                           <Table>
@@ -434,7 +434,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GO" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000LV" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000004" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -454,7 +454,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GP" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000LW" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000005" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -474,7 +474,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GQ" Name="BEARING">
+                    <FeatureMap Id="A5BUSCO1.C10000LX" Name="BEARING">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000006" Name="BEARING" SASColumnName="BEARING">
                           <Table>
@@ -494,7 +494,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GR" Name="OPERATOR_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LY" Name="OPERATOR_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000007" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF">
                           <Table>
@@ -514,7 +514,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GS" Name="DIRECTION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000LZ" Name="DIRECTION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000008" Name="DIRECTION_REF" SASColumnName="DIRECTION_REF">
                           <Table>
@@ -534,7 +534,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GT" Name="JOURNEY_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000M0" Name="JOURNEY_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000009" Name="JOURNEY_REF" SASColumnName="JOURNEY_REF">
                           <Table>
@@ -554,7 +554,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GU" Name="ORIGIN_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000M1" Name="ORIGIN_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000A" Name="ORIGIN_REF" SASColumnName="ORIGIN_REF">
                           <Table>
@@ -574,7 +574,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GV" Name="ORIGIN_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000M2" Name="ORIGIN_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000B" Name="ORIGIN_NAME" SASColumnName="ORIGIN_NAME">
                           <Table>
@@ -594,7 +594,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GW" Name="DESTINATION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000M3" Name="DESTINATION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000C" Name="DESTINATION_REF" SASColumnName="DESTINATION_REF">
                           <Table>
@@ -614,7 +614,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GX" Name="DESTINATION_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000M4" Name="DESTINATION_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000D" Name="DESTINATION_NAME" SASColumnName="DESTINATION_NAME">
                           <Table>
@@ -634,7 +634,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GY" Name="ORIGIN_AIMED_DEP_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000M5" Name="ORIGIN_AIMED_DEP_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000E" Name="ORIGIN_AIMED_DEP_TS" SASColumnName="ORIGIN_AIMED_DEP_TS">
                           <Table>
@@ -654,7 +654,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000GZ" Name="DEST_AIMED_ARR_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000M6" Name="DEST_AIMED_ARR_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000F" Name="DEST_AIMED_ARR_TS" SASColumnName="DEST_AIMED_ARR_TS">
                           <Table>
@@ -674,7 +674,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H0" Name="BLOCK_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000M7" Name="BLOCK_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000G" Name="BLOCK_REF" SASColumnName="BLOCK_REF">
                           <Table>
@@ -694,7 +694,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H1" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000M8" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000H" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -727,11 +727,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="01 RAW" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000S" Name="RAW_LOAD_ROUTES">
+        <TransformationActivity Id="A5BUSCO1.C7000017" Name="RAW_LOAD_ROUTES">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ000003" Name="Extract ROUTES" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200001Y" Name="Extract ROUTES" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C200002Y" Name="Extract ROUTES" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000003" Name="ROUTES" SASTableName="ROUTES" Desc="Published routes, one per line (GTFS routes)">
                       <TablePackage>
@@ -743,7 +743,7 @@
                     <WorkTable Id="A5BUSCO1.C4000002" Name="W5VCB0QZ" SASTableName="W5VCB0QZ" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000H2" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000M9" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000Y" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -763,7 +763,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H3" Name="AGENCY_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MA" Name="AGENCY_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000Z" Name="AGENCY_ID" SASColumnName="AGENCY_ID">
                           <Table>
@@ -783,7 +783,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H4" Name="ROUTE_SHORT_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000MB" Name="ROUTE_SHORT_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000010" Name="ROUTE_SHORT_NAME" SASColumnName="ROUTE_SHORT_NAME">
                           <Table>
@@ -803,7 +803,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H5" Name="ROUTE_LONG_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000MC" Name="ROUTE_LONG_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000011" Name="ROUTE_LONG_NAME" SASColumnName="ROUTE_LONG_NAME">
                           <Table>
@@ -823,7 +823,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H6" Name="ROUTE_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000MD" Name="ROUTE_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000012" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE">
                           <Table>
@@ -843,7 +843,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H7" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000ME" Name="LOAD_DTTM">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.C300000N" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
@@ -853,7 +853,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000023" Name="LOAD_DTTM expression" StoredText="datetime()" />
+                        <TextStore Id="A5BUSCO1.CE00003V" Name="LOAD_DTTM expression" StoredText="datetime()" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -862,7 +862,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ000004" Name="Load RAW.ROUTES" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200001Z" Name="Load RAW.ROUTES" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200002Z" Name="Load RAW.ROUTES" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C4000002" Name="W5VCB0QZ" SASTableName="W5VCB0QZ" />
                   </ClassifierSources>
@@ -874,7 +874,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000H8" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MF" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000I" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -894,7 +894,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000H9" Name="AGENCY_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MG" Name="AGENCY_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000J" Name="AGENCY_ID" SASColumnName="AGENCY_ID">
                           <Table>
@@ -914,7 +914,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HA" Name="ROUTE_SHORT_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000MH" Name="ROUTE_SHORT_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000K" Name="ROUTE_SHORT_NAME" SASColumnName="ROUTE_SHORT_NAME">
                           <Table>
@@ -934,7 +934,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HB" Name="ROUTE_LONG_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000MI" Name="ROUTE_LONG_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000L" Name="ROUTE_LONG_NAME" SASColumnName="ROUTE_LONG_NAME">
                           <Table>
@@ -954,7 +954,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HC" Name="ROUTE_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000MJ" Name="ROUTE_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000M" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE">
                           <Table>
@@ -974,7 +974,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HD" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000MK" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000N" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -1007,11 +1007,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="01 RAW" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000T" Name="RAW_LOAD_TRIPS">
+        <TransformationActivity Id="A5BUSCO1.C7000018" Name="RAW_LOAD_TRIPS">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ000005" Name="Extract TRIPS" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000020" Name="Extract TRIPS" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C2000030" Name="Extract TRIPS" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000005" Name="TRIPS" SASTableName="TRIPS" Desc="Scheduled trips (GTFS trips)">
                       <TablePackage>
@@ -1023,7 +1023,7 @@
                     <WorkTable Id="A5BUSCO1.C4000003" Name="WYQBG7CC" SASTableName="WYQBG7CC" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000HE" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000ML" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000019" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -1043,7 +1043,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HF" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MM" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001A" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -1063,7 +1063,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HG" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MN" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001B" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -1083,7 +1083,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HH" Name="TRIP_HEADSIGN">
+                    <FeatureMap Id="A5BUSCO1.C10000MO" Name="TRIP_HEADSIGN">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001C" Name="TRIP_HEADSIGN" SASColumnName="TRIP_HEADSIGN">
                           <Table>
@@ -1103,7 +1103,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HI" Name="DIRECTION_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MP" Name="DIRECTION_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001D" Name="DIRECTION_ID" SASColumnName="DIRECTION_ID">
                           <Table>
@@ -1123,7 +1123,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HJ" Name="BLOCK_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MQ" Name="BLOCK_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001E" Name="BLOCK_ID" SASColumnName="BLOCK_ID">
                           <Table>
@@ -1143,7 +1143,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HK" Name="VEHICLE_JOURNEY_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000MR" Name="VEHICLE_JOURNEY_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001F" Name="VEHICLE_JOURNEY_CODE" SASColumnName="VEHICLE_JOURNEY_CODE">
                           <Table>
@@ -1163,7 +1163,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HL" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000MS" Name="LOAD_DTTM">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.C300000V" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
@@ -1173,7 +1173,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000024" Name="LOAD_DTTM expression" StoredText="datetime()" />
+                        <TextStore Id="A5BUSCO1.CE00003W" Name="LOAD_DTTM expression" StoredText="datetime()" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -1182,7 +1182,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ000006" Name="Load RAW.TRIPS" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000021" Name="Load RAW.TRIPS" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C2000031" Name="Load RAW.TRIPS" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C4000003" Name="WYQBG7CC" SASTableName="WYQBG7CC" />
                   </ClassifierSources>
@@ -1194,7 +1194,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000HM" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MT" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000O" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -1214,7 +1214,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HN" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MU" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000P" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -1234,7 +1234,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HO" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MV" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000Q" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -1254,7 +1254,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HP" Name="TRIP_HEADSIGN">
+                    <FeatureMap Id="A5BUSCO1.C10000MW" Name="TRIP_HEADSIGN">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000R" Name="TRIP_HEADSIGN" SASColumnName="TRIP_HEADSIGN">
                           <Table>
@@ -1274,7 +1274,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HQ" Name="DIRECTION_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MX" Name="DIRECTION_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000S" Name="DIRECTION_ID" SASColumnName="DIRECTION_ID">
                           <Table>
@@ -1294,7 +1294,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HR" Name="BLOCK_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000MY" Name="BLOCK_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000T" Name="BLOCK_ID" SASColumnName="BLOCK_ID">
                           <Table>
@@ -1314,7 +1314,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HS" Name="VEHICLE_JOURNEY_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000MZ" Name="VEHICLE_JOURNEY_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000U" Name="VEHICLE_JOURNEY_CODE" SASColumnName="VEHICLE_JOURNEY_CODE">
                           <Table>
@@ -1334,7 +1334,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HT" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000N0" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000V" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -1367,11 +1367,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="01 RAW" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000U" Name="RAW_LOAD_STOP_TIMES">
+        <TransformationActivity Id="A5BUSCO1.C7000019" Name="RAW_LOAD_STOP_TIMES">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ000007" Name="Extract STOP_TIMES" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000022" Name="Extract STOP_TIMES" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C2000032" Name="Extract STOP_TIMES" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000007" Name="STOP_TIMES" SASTableName="STOP_TIMES" Desc="Scheduled calls at each stop of a trip (GTFS stop_times)">
                       <TablePackage>
@@ -1383,7 +1383,7 @@
                     <WorkTable Id="A5BUSCO1.C4000004" Name="WP885AGU" SASTableName="WP885AGU" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000HU" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000N1" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001O" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -1403,7 +1403,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HV" Name="STOP_SEQUENCE">
+                    <FeatureMap Id="A5BUSCO1.C10000N2" Name="STOP_SEQUENCE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001P" Name="STOP_SEQUENCE" SASColumnName="STOP_SEQUENCE">
                           <Table>
@@ -1423,7 +1423,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HW" Name="STOP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000N3" Name="STOP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001Q" Name="STOP_ID" SASColumnName="STOP_ID">
                           <Table>
@@ -1443,7 +1443,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HX" Name="ARRIVAL_TIME">
+                    <FeatureMap Id="A5BUSCO1.C10000N4" Name="ARRIVAL_TIME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001R" Name="ARRIVAL_TIME" SASColumnName="ARRIVAL_TIME">
                           <Table>
@@ -1463,7 +1463,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HY" Name="DEPARTURE_TIME">
+                    <FeatureMap Id="A5BUSCO1.C10000N5" Name="DEPARTURE_TIME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001S" Name="DEPARTURE_TIME" SASColumnName="DEPARTURE_TIME">
                           <Table>
@@ -1483,7 +1483,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000HZ" Name="TIMEPOINT">
+                    <FeatureMap Id="A5BUSCO1.C10000N6" Name="TIMEPOINT">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001T" Name="TIMEPOINT" SASColumnName="TIMEPOINT">
                           <Table>
@@ -1503,7 +1503,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I0" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000N7" Name="LOAD_DTTM">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.C3000012" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
@@ -1513,7 +1513,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000025" Name="LOAD_DTTM expression" StoredText="datetime()" />
+                        <TextStore Id="A5BUSCO1.CE00003X" Name="LOAD_DTTM expression" StoredText="datetime()" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -1522,7 +1522,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ000008" Name="Load RAW.STOP_TIMES" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000023" Name="Load RAW.STOP_TIMES" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C2000033" Name="Load RAW.STOP_TIMES" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C4000004" Name="WP885AGU" SASTableName="WP885AGU" />
                   </ClassifierSources>
@@ -1534,7 +1534,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000I1" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000N8" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000W" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -1554,7 +1554,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I2" Name="STOP_SEQUENCE">
+                    <FeatureMap Id="A5BUSCO1.C10000N9" Name="STOP_SEQUENCE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000X" Name="STOP_SEQUENCE" SASColumnName="STOP_SEQUENCE">
                           <Table>
@@ -1574,7 +1574,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I3" Name="STOP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000NA" Name="STOP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000Y" Name="STOP_ID" SASColumnName="STOP_ID">
                           <Table>
@@ -1594,7 +1594,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I4" Name="ARRIVAL_TIME">
+                    <FeatureMap Id="A5BUSCO1.C10000NB" Name="ARRIVAL_TIME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300000Z" Name="ARRIVAL_TIME" SASColumnName="ARRIVAL_TIME">
                           <Table>
@@ -1614,7 +1614,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I5" Name="DEPARTURE_TIME">
+                    <FeatureMap Id="A5BUSCO1.C10000NC" Name="DEPARTURE_TIME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000010" Name="DEPARTURE_TIME" SASColumnName="DEPARTURE_TIME">
                           <Table>
@@ -1634,7 +1634,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I6" Name="TIMEPOINT">
+                    <FeatureMap Id="A5BUSCO1.C10000ND" Name="TIMEPOINT">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000011" Name="TIMEPOINT" SASColumnName="TIMEPOINT">
                           <Table>
@@ -1654,7 +1654,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I7" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000NE" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000012" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -1687,11 +1687,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="01 RAW" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000V" Name="RAW_LOAD_CALENDAR">
+        <TransformationActivity Id="A5BUSCO1.C700001A" Name="RAW_LOAD_CALENDAR">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ000009" Name="Extract CALENDAR" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000024" Name="Extract CALENDAR" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C2000034" Name="Extract CALENDAR" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000009" Name="CALENDAR" SASTableName="CALENDAR" Desc="Service days and validity (GTFS calendar)">
                       <TablePackage>
@@ -1703,7 +1703,7 @@
                     <WorkTable Id="A5BUSCO1.C4000005" Name="WM6WUSEX" SASTableName="WM6WUSEX" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000I8" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000NF" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000021" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -1723,7 +1723,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000I9" Name="MONDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NG" Name="MONDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000022" Name="MONDAY" SASColumnName="MONDAY">
                           <Table>
@@ -1743,7 +1743,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IA" Name="TUESDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NH" Name="TUESDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000023" Name="TUESDAY" SASColumnName="TUESDAY">
                           <Table>
@@ -1763,7 +1763,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IB" Name="WEDNESDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NI" Name="WEDNESDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000024" Name="WEDNESDAY" SASColumnName="WEDNESDAY">
                           <Table>
@@ -1783,7 +1783,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IC" Name="THURSDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NJ" Name="THURSDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000025" Name="THURSDAY" SASColumnName="THURSDAY">
                           <Table>
@@ -1803,7 +1803,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000ID" Name="FRIDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NK" Name="FRIDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000026" Name="FRIDAY" SASColumnName="FRIDAY">
                           <Table>
@@ -1823,7 +1823,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IE" Name="SATURDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NL" Name="SATURDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000027" Name="SATURDAY" SASColumnName="SATURDAY">
                           <Table>
@@ -1843,7 +1843,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IF" Name="SUNDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NM" Name="SUNDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000028" Name="SUNDAY" SASColumnName="SUNDAY">
                           <Table>
@@ -1863,7 +1863,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IG" Name="START_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000NN" Name="START_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000029" Name="START_DATE" SASColumnName="START_DATE">
                           <Table>
@@ -1883,7 +1883,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IH" Name="END_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000NO" Name="END_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002A" Name="END_DATE" SASColumnName="END_DATE">
                           <Table>
@@ -1903,7 +1903,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000II" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000NP" Name="LOAD_DTTM">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.C300001D" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
@@ -1913,7 +1913,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000026" Name="LOAD_DTTM expression" StoredText="datetime()" />
+                        <TextStore Id="A5BUSCO1.CE00003Y" Name="LOAD_DTTM expression" StoredText="datetime()" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -1922,7 +1922,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000A" Name="Load RAW.CALENDAR" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000025" Name="Load RAW.CALENDAR" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C2000035" Name="Load RAW.CALENDAR" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C4000005" Name="WM6WUSEX" SASTableName="WM6WUSEX" />
                   </ClassifierSources>
@@ -1934,7 +1934,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000IJ" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000NQ" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000013" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -1954,7 +1954,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IK" Name="MONDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NR" Name="MONDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000014" Name="MONDAY" SASColumnName="MONDAY">
                           <Table>
@@ -1974,7 +1974,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IL" Name="TUESDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NS" Name="TUESDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000015" Name="TUESDAY" SASColumnName="TUESDAY">
                           <Table>
@@ -1994,7 +1994,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IM" Name="WEDNESDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NT" Name="WEDNESDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000016" Name="WEDNESDAY" SASColumnName="WEDNESDAY">
                           <Table>
@@ -2014,7 +2014,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IN" Name="THURSDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NU" Name="THURSDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000017" Name="THURSDAY" SASColumnName="THURSDAY">
                           <Table>
@@ -2034,7 +2034,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IO" Name="FRIDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NV" Name="FRIDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000018" Name="FRIDAY" SASColumnName="FRIDAY">
                           <Table>
@@ -2054,7 +2054,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IP" Name="SATURDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NW" Name="SATURDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000019" Name="SATURDAY" SASColumnName="SATURDAY">
                           <Table>
@@ -2074,7 +2074,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IQ" Name="SUNDAY">
+                    <FeatureMap Id="A5BUSCO1.C10000NX" Name="SUNDAY">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001A" Name="SUNDAY" SASColumnName="SUNDAY">
                           <Table>
@@ -2094,7 +2094,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IR" Name="START_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000NY" Name="START_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001B" Name="START_DATE" SASColumnName="START_DATE">
                           <Table>
@@ -2114,7 +2114,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IS" Name="END_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000NZ" Name="END_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001C" Name="END_DATE" SASColumnName="END_DATE">
                           <Table>
@@ -2134,7 +2134,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IT" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000O0" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001D" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -2167,11 +2167,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="01 RAW" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000W" Name="RAW_LOAD_STOPS">
+        <TransformationActivity Id="A5BUSCO1.C700001B" Name="RAW_LOAD_STOPS">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ00000B" Name="Read naptan_stops_daily file" TransformRole="File Reader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000026" Name="Read naptan_stops_daily file" TransformRole="File Reader">
+                <ClassifierMap Id="A5BUSCO1.C2000036" Name="Read naptan_stops_daily file" TransformRole="File Reader">
                   <ClassifierSources>
                     <ExternalTable Id="A5BUSCO1.BH000001" Name="naptan_stops_daily" FileName="/landing/bus/naptan/naptan_stops_&amp;RUN_DATE..csv" />
                   </ClassifierSources>
@@ -2179,7 +2179,7 @@
                     <WorkTable Id="A5BUSCO1.C4000006" Name="W9UR09EI" SASTableName="W9UR09EI" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000IU" Name="ATCO_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000O1" Name="ATCO_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002M" Name="ATCO_CODE" SASColumnName="ATCO_CODE">
                           <Table>
@@ -2195,7 +2195,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IV" Name="NAPTAN_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000O2" Name="NAPTAN_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002N" Name="NAPTAN_CODE" SASColumnName="NAPTAN_CODE">
                           <Table>
@@ -2211,7 +2211,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IW" Name="COMMON_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000O3" Name="COMMON_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002O" Name="COMMON_NAME" SASColumnName="COMMON_NAME">
                           <Table>
@@ -2227,7 +2227,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IX" Name="LOCALITY_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000O4" Name="LOCALITY_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002P" Name="LOCALITY_NAME" SASColumnName="LOCALITY_NAME">
                           <Table>
@@ -2243,7 +2243,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IY" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000O5" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002Q" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -2259,7 +2259,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000IZ" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000O6" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002R" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -2275,7 +2275,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J0" Name="STOP_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000O7" Name="STOP_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002S" Name="STOP_TYPE" SASColumnName="STOP_TYPE">
                           <Table>
@@ -2291,7 +2291,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J1" Name="STOP_STATUS">
+                    <FeatureMap Id="A5BUSCO1.C10000O8" Name="STOP_STATUS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002T" Name="STOP_STATUS" SASColumnName="STOP_STATUS">
                           <Table>
@@ -2313,7 +2313,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000C" Name="Load RAW.NAPTAN_STOPS" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000027" Name="Load RAW.NAPTAN_STOPS" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C2000037" Name="Load RAW.NAPTAN_STOPS" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C4000006" Name="W9UR09EI" SASTableName="W9UR09EI" />
                   </ClassifierSources>
@@ -2325,7 +2325,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000J2" Name="ATCO_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000O9" Name="ATCO_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001E" Name="ATCO_CODE" SASColumnName="ATCO_CODE">
                           <Table>
@@ -2345,7 +2345,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J3" Name="NAPTAN_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000OA" Name="NAPTAN_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001F" Name="NAPTAN_CODE" SASColumnName="NAPTAN_CODE">
                           <Table>
@@ -2365,7 +2365,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J4" Name="COMMON_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000OB" Name="COMMON_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001G" Name="COMMON_NAME" SASColumnName="COMMON_NAME">
                           <Table>
@@ -2385,7 +2385,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J5" Name="LOCALITY_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000OC" Name="LOCALITY_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001H" Name="LOCALITY_NAME" SASColumnName="LOCALITY_NAME">
                           <Table>
@@ -2405,7 +2405,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J6" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000OD" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001I" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -2425,7 +2425,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J7" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000OE" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001J" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -2445,7 +2445,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J8" Name="STOP_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000OF" Name="STOP_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001K" Name="STOP_TYPE" SASColumnName="STOP_TYPE">
                           <Table>
@@ -2465,7 +2465,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000J9" Name="STOP_STATUS">
+                    <FeatureMap Id="A5BUSCO1.C10000OG" Name="STOP_STATUS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001L" Name="STOP_STATUS" SASColumnName="STOP_STATUS">
                           <Table>
@@ -2485,7 +2485,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JA" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000OH" Name="LOAD_DTTM">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.BK000032" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
@@ -2499,7 +2499,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000027" Name="LOAD_DTTM expression" StoredText="datetime()" />
+                        <TextStore Id="A5BUSCO1.CE00003Z" Name="LOAD_DTTM expression" StoredText="datetime()" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -2515,11 +2515,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="01 RAW" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000X" Name="RAW_LOAD_OPERATORS">
+        <TransformationActivity Id="A5BUSCO1.C700001C" Name="RAW_LOAD_OPERATORS">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ00000D" Name="Read noc_operators file" TransformRole="File Reader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000028" Name="Read noc_operators file" TransformRole="File Reader">
+                <ClassifierMap Id="A5BUSCO1.C2000038" Name="Read noc_operators file" TransformRole="File Reader">
                   <ClassifierSources>
                     <ExternalTable Id="A5BUSCO1.BH000002" Name="noc_operators" FileName="/landing/bus/reference/noc_operators.csv" />
                   </ClassifierSources>
@@ -2527,7 +2527,7 @@
                     <WorkTable Id="A5BUSCO1.C4000008" Name="WD273DTF" SASTableName="WD273DTF" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000JB" Name="NOC_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000OI" Name="NOC_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000033" Name="NOC_CODE" SASColumnName="NOC_CODE">
                           <Table>
@@ -2543,7 +2543,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JC" Name="OPERATOR_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000OJ" Name="OPERATOR_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000034" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME">
                           <Table>
@@ -2559,7 +2559,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JD" Name="LICENCE_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000OK" Name="LICENCE_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000035" Name="LICENCE_NAME" SASColumnName="LICENCE_NAME">
                           <Table>
@@ -2575,7 +2575,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JE" Name="TRANSPORT_MODE">
+                    <FeatureMap Id="A5BUSCO1.C10000OL" Name="TRANSPORT_MODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000036" Name="TRANSPORT_MODE" SASColumnName="TRANSPORT_MODE">
                           <Table>
@@ -2591,7 +2591,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JF" Name="TRAFFIC_REGION">
+                    <FeatureMap Id="A5BUSCO1.C10000OM" Name="TRAFFIC_REGION">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000037" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION">
                           <Table>
@@ -2613,7 +2613,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000E" Name="Load RAW.NOC_OPERATORS" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C2000029" Name="Load RAW.NOC_OPERATORS" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C2000039" Name="Load RAW.NOC_OPERATORS" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C4000008" Name="WD273DTF" SASTableName="WD273DTF" />
                   </ClassifierSources>
@@ -2625,7 +2625,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000JG" Name="NOC_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000ON" Name="NOC_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001M" Name="NOC_CODE" SASColumnName="NOC_CODE">
                           <Table>
@@ -2645,7 +2645,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JH" Name="OPERATOR_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000OO" Name="OPERATOR_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001N" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME">
                           <Table>
@@ -2665,7 +2665,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JI" Name="LICENCE_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000OP" Name="LICENCE_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001O" Name="LICENCE_NAME" SASColumnName="LICENCE_NAME">
                           <Table>
@@ -2685,7 +2685,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JJ" Name="TRANSPORT_MODE">
+                    <FeatureMap Id="A5BUSCO1.C10000OQ" Name="TRANSPORT_MODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001P" Name="TRANSPORT_MODE" SASColumnName="TRANSPORT_MODE">
                           <Table>
@@ -2705,7 +2705,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JK" Name="TRAFFIC_REGION">
+                    <FeatureMap Id="A5BUSCO1.C10000OR" Name="TRAFFIC_REGION">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001Q" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION">
                           <Table>
@@ -2725,7 +2725,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JL" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000OS" Name="LOAD_DTTM">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.BK00003D" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
@@ -2739,7 +2739,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000028" Name="LOAD_DTTM expression" StoredText="datetime()" />
+                        <TextStore Id="A5BUSCO1.CE000040" Name="LOAD_DTTM expression" StoredText="datetime()" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -2755,11 +2755,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="02 STG" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000Y" Name="STG_VEHICLE_PINGS">
+        <TransformationActivity Id="A5BUSCO1.C700001D" Name="STG_VEHICLE_PINGS">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ00000F" Name="Split by GB box and age" TransformRole="Splitter">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002A" Name="Split by GB box and age" TransformRole="Splitter">
+                <ClassifierMap Id="A5BUSCO1.C200003A" Name="Split by GB box and age" TransformRole="Splitter">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000002" Name="VEHICLE_ACTIVITY" SASTableName="VEHICLE_ACTIVITY" Desc="Vehicle positions from the SIRI-VM feed">
                       <TablePackage>
@@ -2772,7 +2772,7 @@
                     <WorkTable Id="A5BUSCO1.C400000B" Name="WFYV1XDV" SASTableName="WFYV1XDV" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000JM" Name="VEHICLE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000OT" Name="VEHICLE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000H" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF">
                           <Table>
@@ -2792,7 +2792,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JN" Name="RECORDED_AT_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000OU" Name="RECORDED_AT_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000I" Name="RECORDED_AT_TS" SASColumnName="RECORDED_AT_TS">
                           <Table>
@@ -2812,7 +2812,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JO" Name="LINE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000OV" Name="LINE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000J" Name="LINE_REF" SASColumnName="LINE_REF">
                           <Table>
@@ -2832,7 +2832,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JP" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000OW" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000K" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -2852,7 +2852,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JQ" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000OX" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000L" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -2872,7 +2872,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JR" Name="BEARING">
+                    <FeatureMap Id="A5BUSCO1.C10000OY" Name="BEARING">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000M" Name="BEARING" SASColumnName="BEARING">
                           <Table>
@@ -2892,7 +2892,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JS" Name="OPERATOR_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000OZ" Name="OPERATOR_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000N" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF">
                           <Table>
@@ -2912,7 +2912,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JT" Name="DIRECTION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000P0" Name="DIRECTION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000O" Name="DIRECTION_REF" SASColumnName="DIRECTION_REF">
                           <Table>
@@ -2932,7 +2932,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JU" Name="JOURNEY_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000P1" Name="JOURNEY_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000P" Name="JOURNEY_REF" SASColumnName="JOURNEY_REF">
                           <Table>
@@ -2952,7 +2952,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JV" Name="ORIGIN_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000P2" Name="ORIGIN_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000Q" Name="ORIGIN_REF" SASColumnName="ORIGIN_REF">
                           <Table>
@@ -2972,7 +2972,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JW" Name="ORIGIN_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000P3" Name="ORIGIN_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000R" Name="ORIGIN_NAME" SASColumnName="ORIGIN_NAME">
                           <Table>
@@ -2992,7 +2992,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JX" Name="DESTINATION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000P4" Name="DESTINATION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000S" Name="DESTINATION_REF" SASColumnName="DESTINATION_REF">
                           <Table>
@@ -3012,7 +3012,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JY" Name="DESTINATION_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000P5" Name="DESTINATION_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000T" Name="DESTINATION_NAME" SASColumnName="DESTINATION_NAME">
                           <Table>
@@ -3032,7 +3032,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000JZ" Name="ORIGIN_AIMED_DEP_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000P6" Name="ORIGIN_AIMED_DEP_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000U" Name="ORIGIN_AIMED_DEP_TS" SASColumnName="ORIGIN_AIMED_DEP_TS">
                           <Table>
@@ -3052,7 +3052,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K0" Name="DEST_AIMED_ARR_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000P7" Name="DEST_AIMED_ARR_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000V" Name="DEST_AIMED_ARR_TS" SASColumnName="DEST_AIMED_ARR_TS">
                           <Table>
@@ -3072,7 +3072,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K1" Name="BLOCK_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000P8" Name="BLOCK_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000W" Name="BLOCK_REF" SASColumnName="BLOCK_REF">
                           <Table>
@@ -3092,7 +3092,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K2" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000P9" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000X" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -3112,7 +3112,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K3" Name="VEHICLE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PA" Name="VEHICLE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000H" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF">
                           <Table>
@@ -3132,7 +3132,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K4" Name="RECORDED_AT_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000PB" Name="RECORDED_AT_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000I" Name="RECORDED_AT_TS" SASColumnName="RECORDED_AT_TS">
                           <Table>
@@ -3152,7 +3152,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K5" Name="LINE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PC" Name="LINE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000J" Name="LINE_REF" SASColumnName="LINE_REF">
                           <Table>
@@ -3172,7 +3172,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K6" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000PD" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000K" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -3192,7 +3192,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K7" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000PE" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000L" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -3212,7 +3212,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K8" Name="BEARING">
+                    <FeatureMap Id="A5BUSCO1.C10000PF" Name="BEARING">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000M" Name="BEARING" SASColumnName="BEARING">
                           <Table>
@@ -3232,7 +3232,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000K9" Name="OPERATOR_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PG" Name="OPERATOR_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000N" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF">
                           <Table>
@@ -3252,7 +3252,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KA" Name="DIRECTION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PH" Name="DIRECTION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000O" Name="DIRECTION_REF" SASColumnName="DIRECTION_REF">
                           <Table>
@@ -3272,7 +3272,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KB" Name="JOURNEY_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PI" Name="JOURNEY_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000P" Name="JOURNEY_REF" SASColumnName="JOURNEY_REF">
                           <Table>
@@ -3292,7 +3292,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KC" Name="ORIGIN_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PJ" Name="ORIGIN_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000Q" Name="ORIGIN_REF" SASColumnName="ORIGIN_REF">
                           <Table>
@@ -3312,7 +3312,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KD" Name="ORIGIN_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000PK" Name="ORIGIN_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000R" Name="ORIGIN_NAME" SASColumnName="ORIGIN_NAME">
                           <Table>
@@ -3332,7 +3332,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KE" Name="DESTINATION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PL" Name="DESTINATION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000S" Name="DESTINATION_REF" SASColumnName="DESTINATION_REF">
                           <Table>
@@ -3352,7 +3352,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KF" Name="DESTINATION_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000PM" Name="DESTINATION_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000T" Name="DESTINATION_NAME" SASColumnName="DESTINATION_NAME">
                           <Table>
@@ -3372,7 +3372,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KG" Name="ORIGIN_AIMED_DEP_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000PN" Name="ORIGIN_AIMED_DEP_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000U" Name="ORIGIN_AIMED_DEP_TS" SASColumnName="ORIGIN_AIMED_DEP_TS">
                           <Table>
@@ -3392,7 +3392,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KH" Name="DEST_AIMED_ARR_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000PO" Name="DEST_AIMED_ARR_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000V" Name="DEST_AIMED_ARR_TS" SASColumnName="DEST_AIMED_ARR_TS">
                           <Table>
@@ -3412,7 +3412,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KI" Name="BLOCK_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PP" Name="BLOCK_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000W" Name="BLOCK_REF" SASColumnName="BLOCK_REF">
                           <Table>
@@ -3432,7 +3432,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KJ" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000PQ" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00000X" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -3458,7 +3458,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000G" Name="Load STG.VEHICLE_PINGS" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002B" Name="Load STG.VEHICLE_PINGS" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200003B" Name="Load STG.VEHICLE_PINGS" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000A" Name="WT2D12Z7" SASTableName="WT2D12Z7" />
                   </ClassifierSources>
@@ -3470,7 +3470,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000KK" Name="VEHICLE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PR" Name="VEHICLE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001R" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF">
                           <Table>
@@ -3490,7 +3490,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KL" Name="RECORDED_AT_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000PS" Name="RECORDED_AT_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001S" Name="RECORDED_AT_TS" SASColumnName="RECORDED_AT_TS">
                           <Table>
@@ -3510,7 +3510,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KM" Name="SERVICE_DT">
+                    <FeatureMap Id="A5BUSCO1.C10000PT" Name="SERVICE_DT">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000024" Name="ORIGIN_AIMED_DEP_TS" SASColumnName="ORIGIN_AIMED_DEP_TS">
                           <Table>
@@ -3530,10 +3530,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE000029" Name="SERVICE_DT expression" StoredText="datepart(ORIGIN_AIMED_DEP_TS)" />
+                        <TextStore Id="A5BUSCO1.CE000041" Name="SERVICE_DT expression" StoredText="datepart(ORIGIN_AIMED_DEP_TS)" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KN" Name="LINE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PU" Name="LINE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001T" Name="LINE_REF" SASColumnName="LINE_REF">
                           <Table>
@@ -3553,7 +3553,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KO" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000PV" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001U" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -3573,7 +3573,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KP" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000PW" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001V" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -3593,7 +3593,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KQ" Name="BEARING">
+                    <FeatureMap Id="A5BUSCO1.C10000PX" Name="BEARING">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001W" Name="BEARING" SASColumnName="BEARING">
                           <Table>
@@ -3613,7 +3613,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KR" Name="OPERATOR_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PY" Name="OPERATOR_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001X" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF">
                           <Table>
@@ -3633,10 +3633,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002A" Name="OPERATOR_REF expression" StoredText="upcase(strip(OPERATOR_REF))" />
+                        <TextStore Id="A5BUSCO1.CE000042" Name="OPERATOR_REF expression" StoredText="upcase(strip(OPERATOR_REF))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KS" Name="DIRECTION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000PZ" Name="DIRECTION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001Y" Name="DIRECTION_REF" SASColumnName="DIRECTION_REF">
                           <Table>
@@ -3656,7 +3656,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KT" Name="JOURNEY_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000Q0" Name="JOURNEY_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300001Z" Name="JOURNEY_REF" SASColumnName="JOURNEY_REF">
                           <Table>
@@ -3676,7 +3676,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KU" Name="ORIGIN_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000Q1" Name="ORIGIN_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000020" Name="ORIGIN_REF" SASColumnName="ORIGIN_REF">
                           <Table>
@@ -3696,7 +3696,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KV" Name="DESTINATION_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000Q2" Name="DESTINATION_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000022" Name="DESTINATION_REF" SASColumnName="DESTINATION_REF">
                           <Table>
@@ -3716,7 +3716,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KW" Name="DEST_AIMED_ARR_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000Q3" Name="DEST_AIMED_ARR_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000025" Name="DEST_AIMED_ARR_TS" SASColumnName="DEST_AIMED_ARR_TS">
                           <Table>
@@ -3736,7 +3736,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KX" Name="BLOCK_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000Q4" Name="BLOCK_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000026" Name="BLOCK_REF" SASColumnName="BLOCK_REF">
                           <Table>
@@ -3756,7 +3756,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000KY" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000Q5" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000027" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -3782,7 +3782,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000H" Name="Load STG.PINGS_REJECTED" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002C" Name="Load STG.PINGS_REJECTED" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200003C" Name="Load STG.PINGS_REJECTED" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000B" Name="WFYV1XDV" SASTableName="WFYV1XDV" />
                   </ClassifierSources>
@@ -3794,7 +3794,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000KZ" Name="VEHICLE_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000Q6" Name="VEHICLE_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000028" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF">
                           <Table>
@@ -3814,7 +3814,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L0" Name="RECORDED_AT_TS">
+                    <FeatureMap Id="A5BUSCO1.C10000Q7" Name="RECORDED_AT_TS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000029" Name="RECORDED_AT_TS" SASColumnName="RECORDED_AT_TS">
                           <Table>
@@ -3834,7 +3834,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L1" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000Q8" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002B" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -3854,7 +3854,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L2" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000Q9" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002C" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -3874,7 +3874,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L3" Name="OPERATOR_REF">
+                    <FeatureMap Id="A5BUSCO1.C10000QA" Name="OPERATOR_REF">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002E" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF">
                           <Table>
@@ -3894,7 +3894,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L4" Name="LOAD_DTTM">
+                    <FeatureMap Id="A5BUSCO1.C10000QB" Name="LOAD_DTTM">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002O" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM">
                           <Table>
@@ -3927,11 +3927,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="02 STG" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C700000Z" Name="STG_STOPS">
+        <TransformationActivity Id="A5BUSCO1.C700001E" Name="STG_STOPS">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ00000I" Name="Cleanse stops" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002D" Name="Cleanse stops" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C200003D" Name="Cleanse stops" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG00000B" Name="NAPTAN_STOPS" SASTableName="NAPTAN_STOPS" Desc="NaPTAN stops, one snapshot per daily load">
                       <TablePackage>
@@ -3943,7 +3943,7 @@
                     <WorkTable Id="A5BUSCO1.C400000D" Name="WP11ZE3D" SASTableName="WP11ZE3D" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000L5" Name="ATCO_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000QC" Name="ATCO_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002U" Name="ATCO_CODE" SASColumnName="ATCO_CODE">
                           <Table>
@@ -3963,10 +3963,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002B" Name="ATCO_CODE expression" StoredText="upcase(strip(ATCO_CODE))" />
+                        <TextStore Id="A5BUSCO1.CE000043" Name="ATCO_CODE expression" StoredText="upcase(strip(ATCO_CODE))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L6" Name="NAPTAN_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000QD" Name="NAPTAN_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002V" Name="NAPTAN_CODE" SASColumnName="NAPTAN_CODE">
                           <Table>
@@ -3986,7 +3986,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L7" Name="STOP_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QE" Name="STOP_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002W" Name="COMMON_NAME" SASColumnName="COMMON_NAME">
                           <Table>
@@ -4006,10 +4006,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002C" Name="STOP_NAME expression" StoredText="propcase(strip(COMMON_NAME))" />
+                        <TextStore Id="A5BUSCO1.CE000044" Name="STOP_NAME expression" StoredText="propcase(strip(COMMON_NAME))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L8" Name="LOCALITY_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QF" Name="LOCALITY_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002X" Name="LOCALITY_NAME" SASColumnName="LOCALITY_NAME">
                           <Table>
@@ -4029,10 +4029,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002D" Name="LOCALITY_NAME expression" StoredText="propcase(strip(LOCALITY_NAME))" />
+                        <TextStore Id="A5BUSCO1.CE000045" Name="LOCALITY_NAME expression" StoredText="propcase(strip(LOCALITY_NAME))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000L9" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000QG" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002Y" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -4052,10 +4052,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002E" Name="LATITUDE expression" StoredText="round(LATITUDE, 0.000001)" />
+                        <TextStore Id="A5BUSCO1.CE000046" Name="LATITUDE expression" StoredText="round(LATITUDE, 0.000001)" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LA" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000QH" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002Z" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -4075,10 +4075,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002F" Name="LONGITUDE expression" StoredText="round(LONGITUDE, 0.000001)" />
+                        <TextStore Id="A5BUSCO1.CE000047" Name="LONGITUDE expression" StoredText="round(LONGITUDE, 0.000001)" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LB" Name="STOP_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000QI" Name="STOP_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000030" Name="STOP_TYPE" SASColumnName="STOP_TYPE">
                           <Table>
@@ -4104,7 +4104,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000J" Name="Dedupe stops" TransformRole="Sort">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002E" Name="Dedupe stops" TransformRole="Sort">
+                <ClassifierMap Id="A5BUSCO1.C200003E" Name="Dedupe stops" TransformRole="Sort">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000D" Name="WP11ZE3D" SASTableName="WP11ZE3D" />
                   </ClassifierSources>
@@ -4112,7 +4112,7 @@
                     <WorkTable Id="A5BUSCO1.C400000E" Name="WEDSQ4WW" SASTableName="WEDSQ4WW" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000LC" Name="ATCO_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000QJ" Name="ATCO_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002P" Name="ATCO_CODE" SASColumnName="ATCO_CODE">
                           <Table>
@@ -4128,7 +4128,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LD" Name="NAPTAN_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000QK" Name="NAPTAN_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002Q" Name="NAPTAN_CODE" SASColumnName="NAPTAN_CODE">
                           <Table>
@@ -4144,7 +4144,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LE" Name="STOP_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QL" Name="STOP_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002R" Name="STOP_NAME" SASColumnName="STOP_NAME">
                           <Table>
@@ -4160,7 +4160,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LF" Name="LOCALITY_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QM" Name="LOCALITY_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002S" Name="LOCALITY_NAME" SASColumnName="LOCALITY_NAME">
                           <Table>
@@ -4176,7 +4176,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LG" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000QN" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002T" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -4192,7 +4192,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LH" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000QO" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002U" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -4208,7 +4208,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LI" Name="STOP_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000QP" Name="STOP_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002V" Name="STOP_TYPE" SASColumnName="STOP_TYPE">
                           <Table>
@@ -4230,7 +4230,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000K" Name="Load STG.STOPS" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002F" Name="Load STG.STOPS" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200003F" Name="Load STG.STOPS" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000E" Name="WEDSQ4WW" SASTableName="WEDSQ4WW" />
                   </ClassifierSources>
@@ -4242,7 +4242,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000LJ" Name="ATCO_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000QQ" Name="ATCO_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002W" Name="ATCO_CODE" SASColumnName="ATCO_CODE">
                           <Table>
@@ -4262,7 +4262,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LK" Name="NAPTAN_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000QR" Name="NAPTAN_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002X" Name="NAPTAN_CODE" SASColumnName="NAPTAN_CODE">
                           <Table>
@@ -4282,7 +4282,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LL" Name="STOP_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QS" Name="STOP_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002Y" Name="STOP_NAME" SASColumnName="STOP_NAME">
                           <Table>
@@ -4302,7 +4302,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LM" Name="LOCALITY_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QT" Name="LOCALITY_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300002Z" Name="LOCALITY_NAME" SASColumnName="LOCALITY_NAME">
                           <Table>
@@ -4322,7 +4322,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LN" Name="LATITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000QU" Name="LATITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000030" Name="LATITUDE" SASColumnName="LATITUDE">
                           <Table>
@@ -4342,7 +4342,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LO" Name="LONGITUDE">
+                    <FeatureMap Id="A5BUSCO1.C10000QV" Name="LONGITUDE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000031" Name="LONGITUDE" SASColumnName="LONGITUDE">
                           <Table>
@@ -4362,7 +4362,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LP" Name="STOP_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000QW" Name="STOP_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000032" Name="STOP_TYPE" SASColumnName="STOP_TYPE">
                           <Table>
@@ -4395,11 +4395,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="02 STG" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C7000010" Name="STG_OPERATORS">
+        <TransformationActivity Id="A5BUSCO1.C700001F" Name="STG_OPERATORS">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ00000L" Name="Cleanse operators" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002G" Name="Cleanse operators" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C200003G" Name="Cleanse operators" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG00000C" Name="NOC_OPERATORS" SASTableName="NOC_OPERATORS" Desc="National Operator Codes list">
                       <TablePackage>
@@ -4411,7 +4411,7 @@
                     <WorkTable Id="A5BUSCO1.C400000F" Name="WSCT54CD" SASTableName="WSCT54CD" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000LQ" Name="NOC_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000QX" Name="NOC_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000038" Name="NOC_CODE" SASColumnName="NOC_CODE">
                           <Table>
@@ -4431,10 +4431,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002G" Name="NOC_CODE expression" StoredText="upcase(strip(NOC_CODE))" />
+                        <TextStore Id="A5BUSCO1.CE000048" Name="NOC_CODE expression" StoredText="upcase(strip(NOC_CODE))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LR" Name="OPERATOR_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QY" Name="OPERATOR_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000039" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME">
                           <Table>
@@ -4454,10 +4454,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002H" Name="OPERATOR_NAME expression" StoredText="strip(OPERATOR_NAME)" />
+                        <TextStore Id="A5BUSCO1.CE000049" Name="OPERATOR_NAME expression" StoredText="strip(OPERATOR_NAME)" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LS" Name="LICENCE_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000QZ" Name="LICENCE_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00003A" Name="LICENCE_NAME" SASColumnName="LICENCE_NAME">
                           <Table>
@@ -4477,10 +4477,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002I" Name="LICENCE_NAME expression" StoredText="strip(LICENCE_NAME)" />
+                        <TextStore Id="A5BUSCO1.CE00004A" Name="LICENCE_NAME expression" StoredText="strip(LICENCE_NAME)" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LT" Name="TRANSPORT_MODE">
+                    <FeatureMap Id="A5BUSCO1.C10000R0" Name="TRANSPORT_MODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00003B" Name="TRANSPORT_MODE" SASColumnName="TRANSPORT_MODE">
                           <Table>
@@ -4500,10 +4500,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002J" Name="TRANSPORT_MODE expression" StoredText="propcase(TRANSPORT_MODE)" />
+                        <TextStore Id="A5BUSCO1.CE00004B" Name="TRANSPORT_MODE expression" StoredText="propcase(TRANSPORT_MODE)" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LU" Name="TRAFFIC_REGION">
+                    <FeatureMap Id="A5BUSCO1.C10000R1" Name="TRAFFIC_REGION">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00003C" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION">
                           <Table>
@@ -4523,7 +4523,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002K" Name="TRAFFIC_REGION expression" StoredText="propcase(strip(TRAFFIC_REGION))" />
+                        <TextStore Id="A5BUSCO1.CE00004C" Name="TRAFFIC_REGION expression" StoredText="propcase(strip(TRAFFIC_REGION))" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -4532,7 +4532,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000M" Name="Dedupe operators" TransformRole="Sort">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002H" Name="Dedupe operators" TransformRole="Sort">
+                <ClassifierMap Id="A5BUSCO1.C200003H" Name="Dedupe operators" TransformRole="Sort">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000F" Name="WSCT54CD" SASTableName="WSCT54CD" />
                   </ClassifierSources>
@@ -4540,7 +4540,7 @@
                     <WorkTable Id="A5BUSCO1.C400000G" Name="WUQZHT41" SASTableName="WUQZHT41" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000LV" Name="NOC_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000R2" Name="NOC_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000033" Name="NOC_CODE" SASColumnName="NOC_CODE">
                           <Table>
@@ -4556,7 +4556,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LW" Name="OPERATOR_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000R3" Name="OPERATOR_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000034" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME">
                           <Table>
@@ -4572,7 +4572,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LX" Name="LICENCE_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000R4" Name="LICENCE_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000035" Name="LICENCE_NAME" SASColumnName="LICENCE_NAME">
                           <Table>
@@ -4588,7 +4588,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LY" Name="TRANSPORT_MODE">
+                    <FeatureMap Id="A5BUSCO1.C10000R5" Name="TRANSPORT_MODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000036" Name="TRANSPORT_MODE" SASColumnName="TRANSPORT_MODE">
                           <Table>
@@ -4604,7 +4604,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000LZ" Name="TRAFFIC_REGION">
+                    <FeatureMap Id="A5BUSCO1.C10000R6" Name="TRAFFIC_REGION">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000037" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION">
                           <Table>
@@ -4626,7 +4626,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000N" Name="Load STG.OPERATORS" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002I" Name="Load STG.OPERATORS" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200003I" Name="Load STG.OPERATORS" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000G" Name="WUQZHT41" SASTableName="WUQZHT41" />
                   </ClassifierSources>
@@ -4638,7 +4638,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000M0" Name="NOC_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000R7" Name="NOC_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000038" Name="NOC_CODE" SASColumnName="NOC_CODE">
                           <Table>
@@ -4658,7 +4658,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M1" Name="OPERATOR_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000R8" Name="OPERATOR_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000039" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME">
                           <Table>
@@ -4678,7 +4678,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M2" Name="LICENCE_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000R9" Name="LICENCE_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003A" Name="LICENCE_NAME" SASColumnName="LICENCE_NAME">
                           <Table>
@@ -4698,7 +4698,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M3" Name="TRANSPORT_MODE">
+                    <FeatureMap Id="A5BUSCO1.C10000RA" Name="TRANSPORT_MODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003B" Name="TRANSPORT_MODE" SASColumnName="TRANSPORT_MODE">
                           <Table>
@@ -4718,7 +4718,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M4" Name="TRAFFIC_REGION">
+                    <FeatureMap Id="A5BUSCO1.C10000RB" Name="TRAFFIC_REGION">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003C" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION">
                           <Table>
@@ -4751,11 +4751,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="02 STG" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C7000011" Name="STG_ROUTES">
+        <TransformationActivity Id="A5BUSCO1.C700001G" Name="STG_ROUTES">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ00000O" Name="Name the lines" TransformRole="Extract">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002J" Name="Name the lines" TransformRole="Extract">
+                <ClassifierMap Id="A5BUSCO1.C200003J" Name="Name the lines" TransformRole="Extract">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000004" Name="ROUTES" SASTableName="ROUTES" Desc="Published routes, one per line (GTFS routes)">
                       <TablePackage>
@@ -4767,7 +4767,7 @@
                     <WorkTable Id="A5BUSCO1.C400000H" Name="W5QIQWC2" SASTableName="W5QIQWC2" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000M5" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RC" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000013" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -4787,7 +4787,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M6" Name="AGENCY_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RD" Name="AGENCY_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000014" Name="AGENCY_ID" SASColumnName="AGENCY_ID">
                           <Table>
@@ -4807,7 +4807,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M7" Name="LINE_NUMBER">
+                    <FeatureMap Id="A5BUSCO1.C10000RE" Name="LINE_NUMBER">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000015" Name="ROUTE_SHORT_NAME" SASColumnName="ROUTE_SHORT_NAME">
                           <Table>
@@ -4827,10 +4827,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002L" Name="LINE_NUMBER expression" StoredText="upcase(strip(ROUTE_SHORT_NAME))" />
+                        <TextStore Id="A5BUSCO1.CE00004D" Name="LINE_NUMBER expression" StoredText="upcase(strip(ROUTE_SHORT_NAME))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M8" Name="LINE_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000RF" Name="LINE_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000016" Name="ROUTE_LONG_NAME" SASColumnName="ROUTE_LONG_NAME">
                           <Table>
@@ -4850,10 +4850,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002M" Name="LINE_NAME expression" StoredText="propcase(strip(ROUTE_LONG_NAME))" />
+                        <TextStore Id="A5BUSCO1.CE00004E" Name="LINE_NAME expression" StoredText="propcase(strip(ROUTE_LONG_NAME))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000M9" Name="ROUTE_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000RG" Name="ROUTE_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK000017" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE">
                           <Table>
@@ -4879,7 +4879,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000P" Name="Load STG.ROUTES" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002K" Name="Load STG.ROUTES" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200003K" Name="Load STG.ROUTES" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000H" Name="W5QIQWC2" SASTableName="W5QIQWC2" />
                   </ClassifierSources>
@@ -4891,7 +4891,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000MA" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RH" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003D" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -4911,7 +4911,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MB" Name="AGENCY_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RI" Name="AGENCY_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003E" Name="AGENCY_ID" SASColumnName="AGENCY_ID">
                           <Table>
@@ -4931,7 +4931,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MC" Name="LINE_NUMBER">
+                    <FeatureMap Id="A5BUSCO1.C10000RJ" Name="LINE_NUMBER">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003F" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER">
                           <Table>
@@ -4951,7 +4951,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MD" Name="LINE_NAME">
+                    <FeatureMap Id="A5BUSCO1.C10000RK" Name="LINE_NAME">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003G" Name="LINE_NAME" SASColumnName="LINE_NAME">
                           <Table>
@@ -4971,7 +4971,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000ME" Name="ROUTE_TYPE">
+                    <FeatureMap Id="A5BUSCO1.C10000RL" Name="ROUTE_TYPE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003H" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE">
                           <Table>
@@ -5004,11 +5004,11 @@
         <Tree Id="A5BUSCO1.CD00003" Name="02 STG" />
       </Trees>
       <JobActivities>
-        <TransformationActivity Id="A5BUSCO1.C7000012" Name="STG_TRIPS">
+        <TransformationActivity Id="A5BUSCO1.C700001H" Name="STG_TRIPS">
           <Steps>
             <TransformationStep Id="A5BUSCO1.BZ00000Q" Name="Join trips to calendar" TransformRole="Join">
               <Transformations>
-                <Select Id="A5BUSCO1.C200002L" Name="Join trips to calendar" TransformRole="Join">
+                <Select Id="A5BUSCO1.C200003L" Name="Join trips to calendar" TransformRole="Join">
                   <ClassifierSources>
                     <PhysicalTable Id="A5BUSCO1.BG000006" Name="TRIPS" SASTableName="TRIPS" Desc="Scheduled trips (GTFS trips)">
                       <TablePackage>
@@ -5025,7 +5025,7 @@
                     <WorkTable Id="A5BUSCO1.C400000I" Name="WHSE5YVU" SASTableName="WHSE5YVU" />
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000MF" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RM" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001G" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -5045,7 +5045,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MG" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RN" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001H" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -5065,7 +5065,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MH" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RO" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001I" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -5085,7 +5085,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MI" Name="TRIP_HEADSIGN">
+                    <FeatureMap Id="A5BUSCO1.C10000RP" Name="TRIP_HEADSIGN">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001J" Name="TRIP_HEADSIGN" SASColumnName="TRIP_HEADSIGN">
                           <Table>
@@ -5105,10 +5105,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002N" Name="TRIP_HEADSIGN expression" StoredText="propcase(strip(t.TRIP_HEADSIGN))" />
+                        <TextStore Id="A5BUSCO1.CE00004F" Name="TRIP_HEADSIGN expression" StoredText="propcase(strip(t.TRIP_HEADSIGN))" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MJ" Name="DIRECTION_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RQ" Name="DIRECTION_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001K" Name="DIRECTION_ID" SASColumnName="DIRECTION_ID">
                           <Table>
@@ -5128,7 +5128,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MK" Name="BLOCK_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RR" Name="BLOCK_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001L" Name="BLOCK_ID" SASColumnName="BLOCK_ID">
                           <Table>
@@ -5148,7 +5148,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000ML" Name="VEHICLE_JOURNEY_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000RS" Name="VEHICLE_JOURNEY_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00001M" Name="VEHICLE_JOURNEY_CODE" SASColumnName="VEHICLE_JOURNEY_CODE">
                           <Table>
@@ -5168,7 +5168,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MM" Name="START_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000RT" Name="START_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002J" Name="START_DATE" SASColumnName="START_DATE">
                           <Table>
@@ -5188,7 +5188,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MN" Name="END_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000RU" Name="END_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002K" Name="END_DATE" SASColumnName="END_DATE">
                           <Table>
@@ -5208,7 +5208,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MO" Name="OPERATING_DAYS">
+                    <FeatureMap Id="A5BUSCO1.C10000RV" Name="OPERATING_DAYS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00002C" Name="MONDAY" SASColumnName="MONDAY">
                           <Table>
@@ -5282,7 +5282,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002O" Name="OPERATING_DAYS expression" StoredText="cats(c.MONDAY, c.TUESDAY, c.WEDNESDAY, c.THURSDAY, c.FRIDAY, c.SATURDAY, c.SUNDAY)" />
+                        <TextStore Id="A5BUSCO1.CE00004G" Name="OPERATING_DAYS expression" StoredText="cats(c.MONDAY, c.TUESDAY, c.WEDNESDAY, c.THURSDAY, c.FRIDAY, c.SATURDAY, c.SUNDAY)" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -5291,7 +5291,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000R" Name="Lookup trip line" TransformRole="Lookup">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002M" Name="Lookup trip line" TransformRole="Lookup">
+                <ClassifierMap Id="A5BUSCO1.C200003M" Name="Lookup trip line" TransformRole="Lookup">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000I" Name="WHSE5YVU" SASTableName="WHSE5YVU" />
                     <PhysicalTable Id="A5BUSCO1.BG00000H" Name="ROUTES" SASTableName="ROUTES" Desc="Published routes, one per line (GTFS routes)">
@@ -5309,7 +5309,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000MP" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RW" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003I" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -5325,7 +5325,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MQ" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RX" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003J" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -5341,7 +5341,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MR" Name="LINE_NUMBER">
+                    <FeatureMap Id="A5BUSCO1.C10000RY" Name="LINE_NUMBER">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.BK00004D" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER">
                           <Table>
@@ -5361,10 +5361,10 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002P" Name="LINE_NUMBER expression" StoredText="strip(LINE_NUMBER)" />
+                        <TextStore Id="A5BUSCO1.CE00004H" Name="LINE_NUMBER expression" StoredText="strip(LINE_NUMBER)" />
                       </SourceCode>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MS" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000RZ" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003K" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -5380,7 +5380,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MT" Name="TRIP_HEADSIGN">
+                    <FeatureMap Id="A5BUSCO1.C10000S0" Name="TRIP_HEADSIGN">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003L" Name="TRIP_HEADSIGN" SASColumnName="TRIP_HEADSIGN">
                           <Table>
@@ -5396,7 +5396,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MU" Name="DIRECTION_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000S1" Name="DIRECTION_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003M" Name="DIRECTION_ID" SASColumnName="DIRECTION_ID">
                           <Table>
@@ -5412,7 +5412,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MV" Name="BLOCK_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000S2" Name="BLOCK_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003N" Name="BLOCK_ID" SASColumnName="BLOCK_ID">
                           <Table>
@@ -5428,7 +5428,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MW" Name="VEHICLE_JOURNEY_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000S3" Name="VEHICLE_JOURNEY_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003O" Name="VEHICLE_JOURNEY_CODE" SASColumnName="VEHICLE_JOURNEY_CODE">
                           <Table>
@@ -5444,7 +5444,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MX" Name="START_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000S4" Name="START_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003P" Name="START_DATE" SASColumnName="START_DATE">
                           <Table>
@@ -5460,7 +5460,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MY" Name="END_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000S5" Name="END_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003Q" Name="END_DATE" SASColumnName="END_DATE">
                           <Table>
@@ -5476,7 +5476,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000MZ" Name="OPERATING_DAYS">
+                    <FeatureMap Id="A5BUSCO1.C10000S6" Name="OPERATING_DAYS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003R" Name="OPERATING_DAYS" SASColumnName="OPERATING_DAYS">
                           <Table>
@@ -5492,7 +5492,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N0" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000S7" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003I" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -5512,7 +5512,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N1" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000S8" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003J" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -5532,7 +5532,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N2" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000S9" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003K" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -5552,7 +5552,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N3" Name="ERROR_REASON">
+                    <FeatureMap Id="A5BUSCO1.C10000SA" Name="ERROR_REASON">
                       <FeatureSources />
                       <FeatureTargets>
                         <Column Id="A5BUSCO1.BK00004J" Name="ERROR_REASON" SASColumnName="ERROR_REASON">
@@ -5566,7 +5566,7 @@
                         </Column>
                       </FeatureTargets>
                       <SourceCode>
-                        <TextStore Id="A5BUSCO1.CE00002Q" Name="ERROR_REASON expression" StoredText="'ROUTE_ID not in the timetable'" />
+                        <TextStore Id="A5BUSCO1.CE00004I" Name="ERROR_REASON expression" StoredText="'ROUTE_ID not in the timetable'" />
                       </SourceCode>
                     </FeatureMap>
                   </FeatureMaps>
@@ -5575,7 +5575,7 @@
             </TransformationStep>
             <TransformationStep Id="A5BUSCO1.BZ00000S" Name="Load STG.TRIPS" TransformRole="Table Loader">
               <Transformations>
-                <ClassifierMap Id="A5BUSCO1.C200002N" Name="Load STG.TRIPS" TransformRole="Table Loader">
+                <ClassifierMap Id="A5BUSCO1.C200003N" Name="Load STG.TRIPS" TransformRole="Table Loader">
                   <ClassifierSources>
                     <WorkTable Id="A5BUSCO1.C400000J" Name="WEZZGC0U" SASTableName="WEZZGC0U" />
                   </ClassifierSources>
@@ -5587,7 +5587,7 @@
                     </PhysicalTable>
                   </ClassifierTargets>
                   <FeatureMaps>
-                    <FeatureMap Id="A5BUSCO1.C10000N4" Name="TRIP_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000SB" Name="TRIP_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003S" Name="TRIP_ID" SASColumnName="TRIP_ID">
                           <Table>
@@ -5607,7 +5607,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N5" Name="ROUTE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000SC" Name="ROUTE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003T" Name="ROUTE_ID" SASColumnName="ROUTE_ID">
                           <Table>
@@ -5627,7 +5627,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N6" Name="LINE_NUMBER">
+                    <FeatureMap Id="A5BUSCO1.C10000SD" Name="LINE_NUMBER">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003U" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER">
                           <Table>
@@ -5647,7 +5647,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N7" Name="SERVICE_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000SE" Name="SERVICE_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003V" Name="SERVICE_ID" SASColumnName="SERVICE_ID">
                           <Table>
@@ -5667,7 +5667,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N8" Name="TRIP_HEADSIGN">
+                    <FeatureMap Id="A5BUSCO1.C10000SF" Name="TRIP_HEADSIGN">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003W" Name="TRIP_HEADSIGN" SASColumnName="TRIP_HEADSIGN">
                           <Table>
@@ -5687,7 +5687,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000N9" Name="DIRECTION_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000SG" Name="DIRECTION_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003X" Name="DIRECTION_ID" SASColumnName="DIRECTION_ID">
                           <Table>
@@ -5707,7 +5707,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000NA" Name="BLOCK_ID">
+                    <FeatureMap Id="A5BUSCO1.C10000SH" Name="BLOCK_ID">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003Y" Name="BLOCK_ID" SASColumnName="BLOCK_ID">
                           <Table>
@@ -5727,7 +5727,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000NB" Name="VEHICLE_JOURNEY_CODE">
+                    <FeatureMap Id="A5BUSCO1.C10000SI" Name="VEHICLE_JOURNEY_CODE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C300003Z" Name="VEHICLE_JOURNEY_CODE" SASColumnName="VEHICLE_JOURNEY_CODE">
                           <Table>
@@ -5747,7 +5747,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000NC" Name="START_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000SJ" Name="START_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000040" Name="START_DATE" SASColumnName="START_DATE">
                           <Table>
@@ -5767,7 +5767,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000ND" Name="END_DATE">
+                    <FeatureMap Id="A5BUSCO1.C10000SK" Name="END_DATE">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000041" Name="END_DATE" SASColumnName="END_DATE">
                           <Table>
@@ -5787,7 +5787,7 @@
                         </Column>
                       </FeatureTargets>
                     </FeatureMap>
-                    <FeatureMap Id="A5BUSCO1.C10000NE" Name="OPERATING_DAYS">
+                    <FeatureMap Id="A5BUSCO1.C10000SL" Name="OPERATING_DAYS">
                       <FeatureSources>
                         <Column Id="A5BUSCO1.C3000042" Name="OPERATING_DAYS" SASColumnName="OPERATING_DAYS">
                           <Table>

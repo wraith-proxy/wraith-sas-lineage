@@ -84,12 +84,14 @@ def test_flow_dependencies_equal_the_keys(tmp_path):
 
 def test_every_job_carries_the_keys_trigger(tmp_path):
     data = _parse(tmp_path)
+    # A hand-written program is in no flow: no trigger.
     found = {j["name"]: j["triggers"] for j in data["jobs"]}
     expected = {
         name: [
             {"type": j["trigger"]["type"], "raw_text": j["trigger"]["text"]}
         ]
         for name, j in _KEY["jobs"].items()
+        if "trigger" in j
     }
     assert found == expected
 

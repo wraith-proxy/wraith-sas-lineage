@@ -1,5 +1,4 @@
-"""
-Stdlib PROC SQL tokeniser.
+"""Stdlib PROC SQL tokeniser.
 
 A flat regex cannot see paren depth, string literals, or comma-joins, so the
 FROM/JOIN table list, subquery boundaries and select-list commas were all
@@ -15,11 +14,14 @@ Ported idiomatically from DATALineage/R/proc_sql.R.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from typing import NamedTuple
 
 # Dotted so a qualified ref (LIB.TBL, a.col) is one token, not three.
 _IDENT = re.compile(r"[A-Za-z_][\w.]*")
 _MACRO = re.compile(r"&\w+")
+# Where a token or a string can begin.
+_MAY_BEGIN = re.compile(r"""['"(),;&A-Za-z_]""")
 
 # Keywords that end a FROM table list.
 # Clause-starters (where/group/order/…) terminate the whole list; JOIN
@@ -55,6 +57,13 @@ TableRef = tuple[str | None, str, str | None]
 
 
 class Token(NamedTuple):
+    """A SAS token with its kind, text, offsets and paren depth.
+
+    Kind is ident, open, close, comma or semi. Value is lowercased for idents
+    and macros, and literal for punctuation. Start and end are offsets into the
+    scanned text.
+    """
+
     kind: str  # ident | open | close | comma | semi
     value: str  # lowercased for idents/macros; literal for punctuation
     start: int
@@ -63,8 +72,20 @@ class Token(NamedTuple):
 
 
 def _skip_string(buf: str, i: int, quote: str) -> int:
-    """Return the index just past the closing quote, treating doubled
-    quotes ('' / "") as an escaped quote, not a terminator."""
+    """Find where a quoted SAS string ends.
+
+    Doubled quotes of either style are an escape, not a terminator, so they
+    stay inside the string.
+
+    Args:
+        buf: The text being scanned.
+        i: Index of the opening quote.
+        quote: The quote character that opens the string.
+
+    Returns:
+        Index just past the closing quote, or the end of buf if the string is
+        unterminated.
+    """
     i += 1  # skip opening quote
     n = len(buf)
     while i < n:
@@ -87,30 +108,57 @@ _LONE_MACRO_CALL = re.compile(r"%\w+\s*(?:\((?:[^()]|\([^()]*\))*\))?")
 _EMPTY_STATEMENTS = re.compile(r"(?:[ \t]*;)*")
 
 
+# Where a string, a comment, a line or a statement can begin or end.
+_MAY_TURN = re.compile(r"""['"*\n;]|/(?=\*)|%(?=\*)""")
+
+
 def _blank_run(text: str) -> str:
+    """Replace text with spaces, keeping its newlines.
+
+    Keeps line numbers and offsets stable for callers that compare positions in
+    the original text.
+
+    Args:
+        text: The text to blank.
+
+    Returns:
+        Text of the same length, with every character except newlines replaced
+        by a space.
+    """
     return re.sub(r"[^\n]", " ", text)
 
 
+# A job's text is blanked again by each of the passes that read it.
+@lru_cache(maxsize=1024)
 def blank_comments(
     text: str,
     *,
     statement_start: bool = False,
     macro_call_ends_statement: bool = False,
 ) -> str:
-    """Same-length copy of ``text`` with every SAS comment blanked.
+    """Blank out SAS comments while keeping text the same length.
 
-    The one comment rule. ``/* */`` comments are recognised anywhere outside
-    a string (an unterminated one runs to the end); ``* ...;`` and
-    ``%* ...;`` comments only where a statement starts: after a ``;``, and
-    at the start of ``text`` when ``statement_start`` (the caller holds
-    whole statements). ``%*`` is also a comment at the start of a line.
-    Comments keep their newlines, so offsets and line numbers are unchanged.
+    The one comment rule. Block comments are recognised anywhere outside a
+    string; an unterminated one runs to the end. Line comments that start with
+    an asterisk, and percent-asterisk comments, count only where a statement
+    starts: after a semicolon, and at the start of text when statement_start is
+    set, since the caller then holds whole statements. A percent-asterisk
+    comment also counts at the start of a line. Comments keep their newlines,
+    so offsets and line numbers are unchanged. The default treats text as a
+    fragment, where a leading asterisk is select * or multiplication.
+    macro_call_ends_statement also starts a statement after a statement that is
+    only a macro call, with no semicolon needed, but not after one inside an
+    open statement. Only whole SAS source may assume that.
 
-    The default treats ``text`` as a fragment, where a leading ``*`` is
-    ``select *`` or multiplication. ``macro_call_ends_statement`` also
-    starts a statement after a statement that is only a macro call (no
-    ``;`` needed), not after one inside an open statement; only whole SAS
-    source (the builder) may assume that.
+    Args:
+        text: The SAS text to clean.
+        statement_start: True when text holds whole statements, so a comment
+            may open at its start.
+        macro_call_ends_statement: True when text is whole SAS source, so a
+            lone macro call ends a statement without a semicolon.
+
+    Returns:
+        The text with every comment blanked, at the same length.
     """
     out: list[str] = []
     i, n = 0, len(text)
@@ -118,6 +166,14 @@ def blank_comments(
     line_start = 0  # index in ``out`` of the current line
     stmt_start = 0  # index in ``out`` just past the last ``;``
     while i < n:
+        turn = _MAY_TURN.search(text, i)
+        plain = text[i : turn.start() if turn else n]
+        if plain:
+            out.append(plain)
+            i += len(plain)
+            if not plain.isspace():
+                at_start = False
+            continue
         c = text[i]
         if c in "'\"":
             end = _skip_string(text, i, c)
@@ -164,13 +220,40 @@ def blank_comments(
 
 
 def scan_tokens(buffer: str, *, statement_start: bool = False) -> list[Token]:
-    """Single L→R scan: skip strings and comments (see ``blank_comments``),
-    track paren depth, emit tokens."""
+    """Split SAS code into tokens with their paren depth.
+
+    Comments and string contents produce no tokens.
+
+    Args:
+        buffer: The SAS code to tokenize.
+        statement_start: True when buffer begins at a statement start.
+
+    Returns:
+        The tokens of buffer, in order of appearance.
+    """
+    return list(_scanned(buffer, statement_start))
+
+
+@lru_cache(maxsize=1024)
+def _scanned(buffer: str, statement_start: bool) -> tuple[Token, ...]:
+    """Scan SAS code once into a cached tuple of tokens.
+
+    Single left-to-right pass that skips strings and comments (see
+    blank_comments), tracks paren depth and emits tokens.
+
+    Args:
+        buffer: The SAS code to scan.
+        statement_start: True when buffer begins at a statement start.
+
+    Returns:
+        The tokens in order of appearance, as a tuple.
+    """
     buffer = blank_comments(buffer, statement_start=statement_start)
     tokens: list[Token] = []
-    i, n, depth = 0, len(buffer), 0
-    while i < n:
-        c = buffer[i]
+    i, depth = 0, 0
+    while found := _MAY_BEGIN.search(buffer, i):
+        i = found.start()
+        c = found[0]
         if c in "'\"":
             i = _skip_string(buffer, i, c)
             continue
@@ -210,14 +293,21 @@ def scan_tokens(buffer: str, *, statement_start: bool = False) -> list[Token]:
             i = m.end()
             continue
         i += 1
-    return tokens
+    return tuple(tokens)
 
 
 def statement_end(text: str) -> int:
-    """Offset of the depth-0 ``;`` that ends the statement, else the length.
+    """Find where the statement that text starts in ends.
 
-    ``text`` begins inside the statement. A ``;`` in a string or a
+    The text begins inside the statement. A semicolon inside a string or a
     parenthesis does not end it.
+
+    Args:
+        text: SAS code starting inside a statement.
+
+    Returns:
+        Offset of the depth-0 semicolon that ends the statement, or the length
+        of text if there is none.
     """
     for t in scan_tokens(text, statement_start=False):
         if t.depth == 0 and t.kind == "semi":
@@ -225,15 +315,102 @@ def statement_end(text: str) -> int:
     return len(text)
 
 
-def _parse_slice(chunk: str) -> TableRef | None:
-    """Parse a harvested ``[libref.]table [as alias]`` slice into a TableRef.
+def split_top_level(text: str) -> list[str]:
+    """Split a SAS list on its top-level commas.
 
-    A slice that starts with ``(`` is a derived table. Skip it; its inner
-    tables were already harvested by their own FROM context (F2).
+    Commas inside parentheses or strings stay within their item.
+
+    Args:
+        text: A comma-separated SAS list.
+
+    Returns:
+        The non-empty items, each stripped of surrounding whitespace.
+    """
+    items: list[str] = []
+    last = 0
+    for t in scan_tokens(text):
+        if t.kind == "comma" and t.depth == 0:
+            items.append(text[last : t.start])
+            last = t.end
+    items.append(text[last:])
+    return [i.strip() for i in items if i.strip()]
+
+
+def statement_spans(text: str) -> list[tuple[int, int]]:
+    """Locate each SAS statement in text by start and end offset.
+
+    Comments are not words, so they never start a statement. Statements holding
+    nothing but whitespace or semicolons are left out.
+
+    Args:
+        text: SAS code made of whole statements.
+
+    Returns:
+        A (start, end) pair for each non-empty statement, from its first word
+        to just past its ending semicolon.
+    """
+    code = blank_comments(text, statement_start=True)
+    spans: list[tuple[int, int]] = []
+    last = 0
+    for t in scan_tokens(code):
+        if t.kind == "semi" and t.depth <= 0:
+            spans.append((last, t.end))
+            last = t.end
+    spans.append((last, len(code)))
+    return [
+        (start + len(code[start:end]) - len(code[start:end].lstrip()), end)
+        for start, end in spans
+        if code[start:end].strip(" \t\r\n;")
+    ]
+
+
+def closing_paren(text: str, open_at: int) -> int | None:
+    """Find the closing parenthesis for the one at a given offset.
+
+    Args:
+        text: The SAS code holding the parenthesis.
+        open_at: Offset of the opening parenthesis to match.
+
+    Returns:
+        Offset of the matching closing parenthesis, or None if the opening one
+        is never closed.
+    """
+    depth = 0
+    for t in scan_tokens(text[open_at:]):
+        depth += (t.kind == "open") - (t.kind == "close")
+        if not depth:
+            return open_at + t.start
+    return None
+
+
+def _parse_slice(chunk: str) -> TableRef | None:
+    """Read one harvested FROM slice as a table reference.
+
+    Data set options pick rows or columns, and only RENAME changes a name, so a
+    slice with a RENAME option is flagged rather than guessed. A three-part
+    name is also flagged as unparseable. A slice that starts with a parenthesis
+    is a derived table and is skipped, since its inner tables were already
+    harvested by their own FROM context (F2).
+
+    Args:
+        chunk: One harvested [libref.]table [as alias] slice.
+
+    Returns:
+        The table reference, None for a derived table, or an unparseable marker
+        when the name cannot be read safely.
     """
     chunk = blank_comments(chunk, statement_start=False).strip()
     if not chunk or chunk.startswith("("):
         return None
+    named = re.match(r"[^\s(]+(?=\s*\()", chunk)
+    if named:
+        # Data set options pick rows or columns; only RENAME changes a name.
+        close = closing_paren(chunk, chunk.index("(", named.end()))
+        if close is None or re.search(
+            r"\brename\s*=", chunk[named.end() : close], re.IGNORECASE
+        ):
+            return ("__UNPARSEABLE__", named.group(), None)
+        chunk = f"{named.group()} {chunk[close + 1 :]}"
     parts = chunk.split()
     ref = parts[0]
     alias = None
@@ -254,11 +431,18 @@ def _parse_slice(chunk: str) -> TableRef | None:
 
 
 def qualified_column_refs(buffer: str) -> dict[str, set[str]]:
-    """Map lowercase column name → qualifier aliases seen as ``alias.col``.
+    """Map each column name to the aliases that qualify it.
 
-    FROM-clause ``lib.table`` refs also land here (they are dotted idents
-    too); callers only consult specific column names, so the collision is
-    harmless unless a column shares its name with a table.
+    Keys are lowercase. FROM-clause lib.table refs also land here, since they
+    are dotted too. Callers only read specific column names, so this collision
+    is harmless unless a column shares its name with a table.
+
+    Args:
+        buffer: The SAS code to search.
+
+    Returns:
+        Map of lowercase column name to the set of qualifier aliases seen with
+        it.
     """
     refs: dict[str, set[str]] = {}
     for kind, value, *_ in scan_tokens(buffer):
@@ -273,7 +457,15 @@ def qualified_column_refs(buffer: str) -> dict[str, set[str]]:
 
 
 def _opens_subquery(tokens: list[Token], i: int) -> bool:
-    """Does the paren token at ``i`` open a ``(select`` subquery?"""
+    """Tell whether a parenthesis opens a select subquery.
+
+    Args:
+        tokens: Tokens from scan_tokens.
+        i: Index of the paren token to check.
+
+    Returns:
+        True when the token after it is the word select.
+    """
     return (
         i + 1 < len(tokens)
         and tokens[i + 1].kind == "ident"
@@ -282,8 +474,15 @@ def _opens_subquery(tokens: list[Token], i: int) -> bool:
 
 
 def subquery_spans(text: str) -> list[tuple[int, int]]:
-    """Outermost ``(select ...)`` spans of ``text``, as the offsets of the
-    text between the parentheses."""
+    """Find the outermost (select ...) spans in text.
+
+    Args:
+        text: The SAS code to search.
+
+    Returns:
+        List of (start, end) offsets of the text between each outermost
+        subquery's parentheses.
+    """
     tokens = scan_tokens(text)
     spans: list[tuple[int, int]] = []
     open_at: int | None = None
@@ -298,11 +497,18 @@ def subquery_spans(text: str) -> list[tuple[int, int]]:
 
 
 def inline_views(text: str) -> list[tuple[int, int, str]]:
-    """Each ``(select ...) [as] alias`` the outermost FROM list of
-    ``text`` names, as (start, end, alias) with the offsets of the query
-    between the parentheses.
+    """Find the subqueries the outermost FROM list names as views.
 
-    A subquery elsewhere (a WHERE ``in (select ...)``) is not a view.
+    A subquery elsewhere, such as a WHERE clause with in (select ...), is not a
+    view and is left out. A word that is a FROM-clause keyword does not count
+    as an alias.
+
+    Args:
+        text: The SAS code to search.
+
+    Returns:
+        List of (start, end, alias) for each view: the offsets of its query
+        between the parentheses, and its alias.
     """
     tokens = scan_tokens(text)
     views: list[tuple[int, int, str]] = []
@@ -336,14 +542,25 @@ _FROM_KEYWORDS = frozenset(
 
 
 def split_set_operations(query: str) -> list[str]:
-    """The SELECT branches of ``query``, split at depth-0 UNION,
-    INTERSECT and EXCEPT (with their ALL / CORRESPONDING modifiers)."""
+    """Split a query into its SELECT branches at set operators.
+
+    An OUTER before UNION stays with that operator. Modifiers after an
+    operator, such as ALL or CORRESPONDING, stay with it too.
+
+    Args:
+        query: The SQL query text.
+
+    Returns:
+        Each branch, stripped of surrounding whitespace, in order.
+    """
     branches: list[str] = []
     last = 0
     tokens = scan_tokens(query)
     for i, t in enumerate(tokens):
         if t.kind == "ident" and t.depth == 0 and t.value in _SET_OPS:
-            branches.append(query[last : t.start])
+            # OUTER comes before its UNION, every other modifier after.
+            outer = i > 0 and tokens[i - 1].value == "outer"
+            branches.append(query[last : tokens[i - outer].start])
             j = i + 1
             while (
                 j < len(tokens)
@@ -363,10 +580,17 @@ _SET_MODIFIERS = frozenset(
 
 
 def _group_inner(chunk: str) -> str | None:
-    """The text inside a parenthesised join group, else None.
+    """Return the inside of a parenthesised join group, or None.
 
-    A group opens a table list with ``(`` that no ``select`` follows; what
-    trails its closing paren (``as x``) is dropped.
+    A group is a parenthesis that opens a table list with no select after it.
+    What trails its closing parenthesis, such as as x, is dropped.
+
+    Args:
+        chunk: One comma-separated slice of a FROM list.
+
+    Returns:
+        The text between the group's parentheses, or None when the chunk is not
+        a join group.
     """
     chunk = blank_comments(chunk, statement_start=False)
     tokens = scan_tokens(chunk, statement_start=False)
@@ -381,19 +605,37 @@ def _group_inner(chunk: str) -> str | None:
 
 
 def extract_sql_tables(buffer: str) -> list[TableRef]:
-    """Harvest every FROM/JOIN table ref: comma-joins and nested included."""
+    """List every table read by FROM or JOIN clauses.
+
+    Comma-joins and nested queries are included.
+
+    Args:
+        buffer: The SQL or SAS code to scan.
+
+    Returns:
+        All table references found, nested ones included.
+    """
     return [ref for ref, _ in extract_scoped_tables(buffer)]
 
 
 def extract_scoped_tables(
     buffer: str, *, group: bool = False, outer: bool = True
 ) -> list[tuple[TableRef, bool]]:
-    """Each FROM/JOIN table ref, flagged True when the outermost query
-    (not a parenthesised subquery) names it.
+    """List FROM and JOIN table refs, flagged by outermost query.
 
-    ``group``: ``buffer`` is the inside of a join group, one table list;
-    only its own refs are returned, as its subqueries are harvested by
-    the enclosing scan.
+    Refs from a parenthesised subquery are flagged False, so callers can tell
+    the outer query's tables apart from nested ones.
+
+    Args:
+        buffer: The SQL or SAS code to scan.
+        group: True when buffer is the inside of a join group, one table list.
+            Only its own refs are returned, since the enclosing scan harvests
+            its subqueries.
+        outer: Whether buffer is in the outermost query; False inside a
+            subquery.
+
+    Returns:
+        Pairs of (table ref, True when the outermost query names it).
     """
     buffer = blank_comments(buffer, statement_start=False)
     if group:
@@ -402,6 +644,16 @@ def extract_scoped_tables(
     stack: list[dict] = []  # each: {kind, depth, list_start, commas}
 
     def close_top(end_idx: int) -> None:
+        """Close the innermost FROM context and record its tables.
+
+        Nothing is recorded when the context has no table list, or when it is
+        nested inside a join group being scanned on its own. Each
+        comma-separated item becomes a table ref, or is expanded when it is a
+        join group.
+
+        Args:
+            end_idx: Offset where the context's table list ends.
+        """
         ctx = stack.pop()
         if ctx["list_start"] is None or (group and ctx["depth"] > 0):
             return

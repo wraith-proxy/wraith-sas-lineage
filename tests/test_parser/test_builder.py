@@ -248,6 +248,7 @@ def test_flag_refs_are_typed_and_point_at_real_entities(tmp_path: Path):
         "proc sort data=WORK.A out=WORK.B; by X; run;\n"
         "proc transpose data=WORK.A out=WORK.T; run;\n"
         "proc sql; create table WORK.C as select &m as v from WORK.A; quit;\n"
+        + _DI
     )
     (log_dir / "J.log").write_text(
         "NOTE: PROCEDURE SORT used (Total process time):\n"
@@ -301,6 +302,19 @@ def test_full_run_raises_each_finding_once_per_ref():
 
     keys = [(f.ref_id, f.reason) for f in p.flags]
     assert len(keys) == len(set(keys))
+
+
+_DI = (
+    "/*****************************************\n"
+    " * Step:   Test step    A5BUSCO1.BZ000001 *\n"
+    " *****************************************/\n"
+)
+
+
+def _di(jobs: dict[str, str]) -> dict[str, str]:
+    """The same programs as DI-generated jobs: a step banner makes the
+    blocks the extractors', whose flag texts these tests pin."""
+    return {name: code + _DI for name, code in jobs.items()}
 
 
 def _estate_edges(
@@ -369,13 +383,15 @@ def test_columns_only_read_elsewhere_leave_the_sort_flagged(tmp_path):
     """A read site names some columns, not the table's whole output."""
     edges, flags = _estate_edges(
         *_make_estate(tmp_path),
-        {
-            "A_READ.sas": (
-                "proc sql;\ncreate table WORK.Y as select K from ODS.T;"
-                "\nquit;\n"
-            ),
-            "B_SORT.sas": _SORT_T,
-        },
+        _di(
+            {
+                "A_READ.sas": (
+                    "proc sql;\ncreate table WORK.Y as select K from ODS.T;"
+                    "\nquit;\n"
+                ),
+                "B_SORT.sas": _SORT_T,
+            },
+        ),
     )
     assert not any(target.startswith("WORK.S.") for _, target in edges)
     assert "PROC SORT input T has no known columns" in flags
@@ -476,13 +492,15 @@ def test_columns_known_only_from_an_insert_list_are_flagged(tmp_path):
     """An INSERT names the columns it fills, not the table's shape."""
     edges, flags = _estate_edges(
         *_make_estate(tmp_path),
-        {
-            "A_SORT.sas": _SORT_T,
-            "B_INSERT.sas": (
-                "proc sql;\ninsert into ODS.T (K) select K from SRC.Y;"
-                "\nquit;\n"
-            ),
-        },
+        _di(
+            {
+                "A_SORT.sas": _SORT_T,
+                "B_INSERT.sas": (
+                    "proc sql;\ninsert into ODS.T (K) select K from SRC.Y;"
+                    "\nquit;\n"
+                ),
+            },
+        ),
     )
     assert ("ODS.T.K", "WORK.S.K") in edges
     assert "PROC SORT input T columns inferred from INSERT lists" in flags

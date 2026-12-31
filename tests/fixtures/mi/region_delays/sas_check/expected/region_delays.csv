@@ -1,0 +1,11 @@
+region,garage,delay_band,trips,passengers
+North,Castle Yard,Early,1,20
+North,Castle Yard,On time,2,43
+North,Harbour,Late,2,58
+North,Harbour,Very late,1,9
+North,Unknown,On time,1,7
+South,Castle Yard,Not recorded,2,20
+South,Castle Yard,On time,2,16
+South,Unknown,Very late,1,55
+East,Castle Yard,Late,2,0
+East,Harbour,Early,2,38

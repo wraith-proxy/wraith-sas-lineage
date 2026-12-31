@@ -193,214 +193,213 @@ NOTE: PROCEDURE DATASETS used (Total process time):
 165                    format = DATETIME20.
 166                    label = 'DEST_AIMED_ARR_TS',
 167              j.OBSERVED_ARR_TS length = 8
-168                    format = DATETIME20.
+168                    format = TOD8.
 169                    label = 'OBSERVED_ARR_TS',
 170              (round((j.OBSERVED_ARR_TS - j.DEST_AIMED_ARR_TS) / 60, 0.1)) as DELAY_MINS length = 8
 171                    format = 8.1
 172                    label = 'DELAY_MINS',
 173              j.DISTANCE_KM length = 8
-174                    format = 8.2
+174                    format = COMMA12.2
 175                    label = 'DISTANCE_KM',
 176              j.PING_COUNT length = 8
-177                    format = 6.
-178                    label = 'PING_COUNT'
-179           from
-180              ODS.JOURNEY as j
-181              left join ODS.TRIP as t
-182                 on j.TRIP_ID = t.TRIP_ID
-183              left join MART.DIM_LINE as l
-184                 on t.ROUTE_ID = l.ROUTE_ID
-185                and j.FIRST_PING_TS between l.VALID_FROM_DTTM and l.VALID_TO_DTTM
-186              left join MART.DIM_OPERATOR as o
-187                 on j.OPERATOR_REF = o.NOC_CODE
-188              left join MART.DIM_STOP as s
-189                 on j.DESTINATION_REF = s.ATCO_CODE
-190              left join MART.DIM_DATE as d
-191                 on j.SERVICE_DT = d.CALENDAR_DT
-192           ;
-193        quit;
+177                    label = 'PING_COUNT'
+178           from
+179              ODS.JOURNEY as j
+180              left join ODS.TRIP as t
+181                 on j.TRIP_ID = t.TRIP_ID
+182              left join MART.DIM_LINE as l
+183                 on t.ROUTE_ID = l.ROUTE_ID
+184                and j.FIRST_PING_TS between l.VALID_FROM_DTTM and l.VALID_TO_DTTM
+185              left join MART.DIM_OPERATOR as o
+186                 on j.OPERATOR_REF = o.NOC_CODE
+187              left join MART.DIM_STOP as s
+188                 on j.DESTINATION_REF = s.ATCO_CODE
+189              left join MART.DIM_DATE as d
+190                 on j.SERVICE_DT = d.CALENDAR_DT
+191           ;
+192        quit;
 NOTE: Table WORK.WDK782HV created, with 2210457 rows and 12 columns.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.97 seconds
+      real time           0.96 seconds
       cpu time            0.32 seconds
 
-194
-195        %let SYSLAST = work.WDK782HV;
-196
-197        %rcSet(&sqlrc);
-198
-199        %perfstop(metrVal6=%sysfunc(max(&etls_recnt,-1)));
-200        %let etls_recnt=-1;
+193
+194        %let SYSLAST = work.WDK782HV;
+195
+196        %rcSet(&sqlrc);
+197
+198        %perfstop(metrVal6=%sysfunc(max(&etls_recnt,-1)));
+199        %let etls_recnt=-1;
+200
 201
-202
-203        /** Step end Join journeys to dimensions **/
-204
-205        /*==========================================================================*
-206         * Step:            Load MART.FACT_JOURNEY                A5BUSCO1.BZ00001R *
-207         * Transform:       Table Loader                                            *
-208         * Description:                                                             *
-209         *                                                                          *
-210         * Source Table:    Join - work.WDK782HV                  A5BUSCO1.C400001A *
-211         * Target Table:    FACT_JOURNEY - MART.FACT_JOURNEY      A5BUSCO1.BG00000W *
-212         *==========================================================================*/
-213
-214        %let transformID = %quote(A5BUSCO1.BZ00001R);
-215        %let trans_rc = 0;
-216        %let etls_stepStartTime = %sysfunc(datetime(), datetime20.);
-217
-218        /* Access the data for Bus Mart  */
-219        LIBNAME MART BASE "/sasdata/bus/mart";
-220        %rcSet(&syslibrc);
-221
-222        %let etls_recnt = 0;
-223        %macro etls_recordCheck;
-224           %let etls_recCheckExist = %eval(%sysfunc(exist(work.WDK782HV, DATA)) or
-225                 %sysfunc(exist(work.WDK782HV, VIEW)));
-226
-227           %if (&etls_recCheckExist) %then
-228           %do;
-229              proc sql noprint;
-230                 select count(*) into :etls_recnt from work.WDK782HV;
-231              quit;
-232           %end;
-233        %mend etls_recordCheck;
-234        %etls_recordCheck;
-235
-236        %let SYSLAST = %nrquote(work.WDK782HV);
-237
-238        /* Runtime statistics macros  */
-239        %etls_setPerfInit;
-240        %perfstrt(txnname=%BQUOTE(_DISARM|&transformID|&syshostname|TableLoader), metrNam6=_DISROWCNT, metrDef6=Count32);
-241
-242        %let _INPUT_count = 1;
-243        %let _INPUT = work.WDK782HV;
-244        %let _INPUT_engine = BASE;
-245        %let _INPUT_memtype = DATA;
-246        %let _INPUT_options = %nrquote();
-247        %let _INPUT_alter = %nrquote();
-248        %let _INPUT_type = 1;
-249        %let _INPUT_label = %nrquote();
-250        %let _INPUT_filetype = WorkTable;
-251
-252        %let _INPUT1 = work.WDK782HV;
-253        %let _INPUT1_engine = BASE;
-254        %let _INPUT1_memtype = DATA;
-255        %let _INPUT1_options = %nrquote();
-256        %let _INPUT1_alter = %nrquote();
-257        %let _INPUT1_type = 1;
-258        %let _INPUT1_label = %nrquote();
-259        %let _INPUT1_filetype = WorkTable;
-260
-261        %let _OUTPUT_count = 1;
-262        %let _OUTPUT = MART.FACT_JOURNEY;
-263        %let _OUTPUT_engine = BASE;
-264        %let _OUTPUT_memtype = DATA;
-265        %let _OUTPUT_options = %nrquote();
-266        %let _OUTPUT_alter = %nrquote();
-267        %let _OUTPUT_type = 1;
-268        %let _OUTPUT_label = %nrquote();
-269        %let _OUTPUT_filetype = PhysicalTable;
-270        %let _OUTPUT_path = %nrquote(/Bus Co/Data/MART/FACT_JOURNEY%(Table%));
-271
-272        %let _OUTPUT1 = MART.FACT_JOURNEY;
-273        %let _OUTPUT1_engine = BASE;
-274        %let _OUTPUT1_memtype = DATA;
-275        %let _OUTPUT1_options = %nrquote();
-276        %let _OUTPUT1_alter = %nrquote();
-277        %let _OUTPUT1_type = 1;
-278        %let _OUTPUT1_label = %nrquote();
-279        %let _OUTPUT1_filetype = PhysicalTable;
-280        %let _OUTPUT1_path = %nrquote(/Bus Co/Data/MART/FACT_JOURNEY%(Table%));
-281
-282        %let etls_lib = MART;
-283        %let etls_table = FACT_JOURNEY;
-284        %let etls_lastTable = &SYSLAST;
-285
-286        /*---- Create the target table if it does not exist  ----*/
-287        %macro etls_createTarget;
-288           %if (%sysfunc(exist(MART.FACT_JOURNEY, DATA)) eq 0) %then
-289           %do;
-290              %put %str(NOTE: Creating table MART.FACT_JOURNEY ...);
-291              data MART.FACT_JOURNEY;
-292              attrib DATE_SK length = 8 format = 8. label = 'DATE_SK';
-293              attrib LINE_SK length = 8 format = 11. label = 'LINE_SK';
-294              attrib OPERATOR_SK length = 8 format = 11. label = 'OPERATOR_SK';
-295              attrib DEST_STOP_SK length = 8 format = 11. label = 'DEST_STOP_SK';
-296              attrib JOURNEY_ID length = $60 format = $60. label = 'JOURNEY_ID';
-297              attrib TRIP_ID length = $40 format = $40. label = 'TRIP_ID';
-298              attrib VEHICLE_REF length = $20 format = $20. label = 'VEHICLE_REF';
-299              attrib DEST_AIMED_ARR_TS length = 8 format = DATETIME20. label = 'DEST_AIMED_ARR_TS';
-300              attrib OBSERVED_ARR_TS length = 8 format = DATETIME20. label = 'OBSERVED_ARR_TS';
-301              attrib DELAY_MINS length = 8 format = 8.1 label = 'DELAY_MINS';
-302              attrib DISTANCE_KM length = 8 format = 8.2 label = 'DISTANCE_KM';
-303              attrib PING_COUNT length = 8 format = 6. label = 'PING_COUNT';
-304                 call missing(of _all_);
-305                 stop;
-306              run;
-307              %rcSet(&syserr);
-308           %end;
-309        %mend etls_createTarget;
-310        %etls_createTarget;
-311
-312        proc sql noprint;
-313           select count(*) into :etls_recordsBefore from MART.FACT_JOURNEY;
-314        quit;
+202        /** Step end Join journeys to dimensions **/
+203
+204        /*==========================================================================*
+205         * Step:            Load MART.FACT_JOURNEY                A5BUSCO1.BZ00001R *
+206         * Transform:       Table Loader                                            *
+207         * Description:                                                             *
+208         *                                                                          *
+209         * Source Table:    Join - work.WDK782HV                  A5BUSCO1.C400001A *
+210         * Target Table:    FACT_JOURNEY - MART.FACT_JOURNEY      A5BUSCO1.BG00000W *
+211         *==========================================================================*/
+212
+213        %let transformID = %quote(A5BUSCO1.BZ00001R);
+214        %let trans_rc = 0;
+215        %let etls_stepStartTime = %sysfunc(datetime(), datetime20.);
+216
+217        /* Access the data for Bus Mart  */
+218        LIBNAME MART BASE "/sasdata/bus/mart";
+219        %rcSet(&syslibrc);
+220
+221        %let etls_recnt = 0;
+222        %macro etls_recordCheck;
+223           %let etls_recCheckExist = %eval(%sysfunc(exist(work.WDK782HV, DATA)) or
+224                 %sysfunc(exist(work.WDK782HV, VIEW)));
+225
+226           %if (&etls_recCheckExist) %then
+227           %do;
+228              proc sql noprint;
+229                 select count(*) into :etls_recnt from work.WDK782HV;
+230              quit;
+231           %end;
+232        %mend etls_recordCheck;
+233        %etls_recordCheck;
+234
+235        %let SYSLAST = %nrquote(work.WDK782HV);
+236
+237        /* Runtime statistics macros  */
+238        %etls_setPerfInit;
+239        %perfstrt(txnname=%BQUOTE(_DISARM|&transformID|&syshostname|TableLoader), metrNam6=_DISROWCNT, metrDef6=Count32);
+240
+241        %let _INPUT_count = 1;
+242        %let _INPUT = work.WDK782HV;
+243        %let _INPUT_engine = BASE;
+244        %let _INPUT_memtype = DATA;
+245        %let _INPUT_options = %nrquote();
+246        %let _INPUT_alter = %nrquote();
+247        %let _INPUT_type = 1;
+248        %let _INPUT_label = %nrquote();
+249        %let _INPUT_filetype = WorkTable;
+250
+251        %let _INPUT1 = work.WDK782HV;
+252        %let _INPUT1_engine = BASE;
+253        %let _INPUT1_memtype = DATA;
+254        %let _INPUT1_options = %nrquote();
+255        %let _INPUT1_alter = %nrquote();
+256        %let _INPUT1_type = 1;
+257        %let _INPUT1_label = %nrquote();
+258        %let _INPUT1_filetype = WorkTable;
+259
+260        %let _OUTPUT_count = 1;
+261        %let _OUTPUT = MART.FACT_JOURNEY;
+262        %let _OUTPUT_engine = BASE;
+263        %let _OUTPUT_memtype = DATA;
+264        %let _OUTPUT_options = %nrquote();
+265        %let _OUTPUT_alter = %nrquote();
+266        %let _OUTPUT_type = 1;
+267        %let _OUTPUT_label = %nrquote();
+268        %let _OUTPUT_filetype = PhysicalTable;
+269        %let _OUTPUT_path = %nrquote(/Bus Co/Data/MART/FACT_JOURNEY%(Table%));
+270
+271        %let _OUTPUT1 = MART.FACT_JOURNEY;
+272        %let _OUTPUT1_engine = BASE;
+273        %let _OUTPUT1_memtype = DATA;
+274        %let _OUTPUT1_options = %nrquote();
+275        %let _OUTPUT1_alter = %nrquote();
+276        %let _OUTPUT1_type = 1;
+277        %let _OUTPUT1_label = %nrquote();
+278        %let _OUTPUT1_filetype = PhysicalTable;
+279        %let _OUTPUT1_path = %nrquote(/Bus Co/Data/MART/FACT_JOURNEY%(Table%));
+280
+281        %let etls_lib = MART;
+282        %let etls_table = FACT_JOURNEY;
+283        %let etls_lastTable = &SYSLAST;
+284
+285        /*---- Create the target table if it does not exist  ----*/
+286        %macro etls_createTarget;
+287           %if (%sysfunc(exist(MART.FACT_JOURNEY, DATA)) eq 0) %then
+288           %do;
+289              %put %str(NOTE: Creating table MART.FACT_JOURNEY ...);
+290              data MART.FACT_JOURNEY;
+291              attrib DATE_SK length = 8 format = 8. label = 'DATE_SK';
+292              attrib LINE_SK length = 8 format = 11. label = 'LINE_SK';
+293              attrib OPERATOR_SK length = 8 format = 11. label = 'OPERATOR_SK';
+294              attrib DEST_STOP_SK length = 8 format = 11. label = 'DEST_STOP_SK';
+295              attrib JOURNEY_ID length = $60 format = $60. label = 'JOURNEY_ID';
+296              attrib TRIP_ID length = $40 format = $40. label = 'TRIP_ID';
+297              attrib VEHICLE_REF length = $20 format = $20. label = 'VEHICLE_REF';
+298              attrib DEST_AIMED_ARR_TS length = 8 format = DATETIME20. label = 'DEST_AIMED_ARR_TS';
+299              attrib OBSERVED_ARR_TS length = 8 format = TOD8. label = 'OBSERVED_ARR_TS';
+300              attrib DELAY_MINS length = 8 format = 8.1 label = 'DELAY_MINS';
+301              attrib DISTANCE_KM length = 8 format = COMMA12.2 label = 'DISTANCE_KM';
+302              attrib PING_COUNT length = 8 label = 'PING_COUNT';
+303                 call missing(of _all_);
+304                 stop;
+305              run;
+306              %rcSet(&syserr);
+307           %end;
+308        %mend etls_createTarget;
+309        %etls_createTarget;
+310
+311        proc sql noprint;
+312           select count(*) into :etls_recordsBefore from MART.FACT_JOURNEY;
+313        quit;
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.24 seconds
+      real time           0.23 seconds
       cpu time            0.08 seconds
 
-315
-316        /*---- Replace: truncate then append  ----*/
-317        proc sql;
-318           delete from MART.FACT_JOURNEY;
-319        quit;
+314
+315        /*---- Replace: truncate then append  ----*/
+316        proc sql;
+317           delete from MART.FACT_JOURNEY;
+318        quit;
 NOTE: 5673 rows were deleted from MART.FACT_JOURNEY.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.29 seconds
-      cpu time            0.10 seconds
+      real time           0.28 seconds
+      cpu time            0.09 seconds
 
-320
-321        proc append base = MART.FACT_JOURNEY
-322                    data = &etls_lastTable (keep = DATE_SK LINE_SK OPERATOR_SK DEST_STOP_SK JOURNEY_ID TRIP_ID VEHICLE_REF DEST_AIMED_ARR_TS OBSERVED_ARR_TS DELAY_MINS DISTANCE_KM PING_COUNT)
-323                    force;
-324        run;
+319
+320        proc append base = MART.FACT_JOURNEY
+321                    data = &etls_lastTable (keep = DATE_SK LINE_SK OPERATOR_SK DEST_STOP_SK JOURNEY_ID TRIP_ID VEHICLE_REF DEST_AIMED_ARR_TS OBSERVED_ARR_TS DELAY_MINS DISTANCE_KM PING_COUNT)
+322                    force;
+323        run;
 NOTE: Appending WORK.WDK782HV to MART.FACT_JOURNEY.
 NOTE: There were 2210457 observations read from the data set WORK.WDK782HV.
 NOTE: 2210457 observations added.
 NOTE: The data set MART.FACT_JOURNEY has 2210457 observations and 12 variables.
 NOTE: PROCEDURE APPEND used (Total process time):
-      real time           0.34 seconds
+      real time           0.33 seconds
       cpu time            0.11 seconds
 
-325
-326        proc sql noprint;
-327           select count(*) into :etls_recordsAfter from MART.FACT_JOURNEY;
-328        quit;
+324
+325        proc sql noprint;
+326           select count(*) into :etls_recordsAfter from MART.FACT_JOURNEY;
+327        quit;
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.38 seconds
-      cpu time            0.13 seconds
+      real time           0.37 seconds
+      cpu time            0.12 seconds
 
-329
-330        %let SYSLAST = MART.FACT_JOURNEY;
-331
-332        %rcSet(&syserr);
-333
-334        %perfstop(metrVal6=%sysfunc(max(&etls_recnt,-1)));
-335        %let etls_recnt=-1;
+328
+329        %let SYSLAST = MART.FACT_JOURNEY;
+330
+331        %rcSet(&syserr);
+332
+333        %perfstop(metrVal6=%sysfunc(max(&etls_recnt,-1)));
+334        %let etls_recnt=-1;
+335
 336
-337
-338        /** Step end Load MART.FACT_JOURNEY **/
-339
-340        %let etls_endTime = %sysfunc(datetime(),datetime.);
-341
-342        /* Turn off performance statistics collection  */
-343        data _null_;
-344           if "&_perfinit" eq "1" then
-345              call execute('%perfend;');
-346        run;
+337        /** Step end Load MART.FACT_JOURNEY **/
+338
+339        %let etls_endTime = %sysfunc(datetime(),datetime.);
+340
+341        /* Turn off performance statistics collection  */
+342        data _null_;
+343           if "&_perfinit" eq "1" then
+344              call execute('%perfend;');
+345        run;
 NOTE: DATA statement used (Total process time):
-      real time           0.56 seconds
-      cpu time            0.19 seconds
+      real time           0.55 seconds
+      cpu time            0.18 seconds
 
 
 NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414

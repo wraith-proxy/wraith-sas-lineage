@@ -15,22 +15,10 @@ from sas_lineage.parser.builder import ProvenanceBuilder
 from sas_lineage.parser.extractors.data_step import DataStepExtractor
 from sas_lineage.parser.log_resolver import LogResolver
 
+from .conftest import data_step_sources as _sources
+
 _STEP = StepRef("j1", position=1)
 _BUS = Path(__file__).parents[1] / "fixtures" / "bus"
-
-
-def _sources(code: str) -> dict[str, set[str]]:
-    """Target column name -> the input column names it is drawn from."""
-    _, cols, lineage, _ = DataStepExtractor().extract(
-        code, LogResolver(None), _STEP, "d1"
-    )
-    names = {c.id: c.name for c in cols}
-    found: dict[str, set[str]] = {}
-    for e in lineage:
-        found.setdefault(names[e.mart_column_id], set()).add(
-            names[e.source_column_id]
-        )
-    return found
 
 
 _JOURNEY_CUT = """data WORK.OUT (keep = ID SEG);
@@ -58,7 +46,7 @@ def test_counter_is_not_a_source_column_its_inputs_are():
 
 
 def test_helper_carries_the_conditions_it_was_set_under():
-    assert _sources(_JOURNEY_CUT)["SEG"] == {"VEH", "SVC", "REF", "TS", "X"}
+    assert _sources(_JOURNEY_CUT)["SEG"] == {"REF", "TS", "X"}
 
 
 def test_keyword_and_accumulator_dense_step_emits_no_phantom():
@@ -77,12 +65,13 @@ run;"""
     }
 
 
-def test_constant_set_under_a_condition_has_no_source():
+def test_a_constant_set_by_a_look_up_has_no_source():
     code = """data WORK.OUT (keep = REASON);
    set WORK.IN;
    rc = h.find(key: ID);
    if rc ne 0 then REASON = 'not found';
 run;"""
+    # A look-up's key chooses a row, as a join's ON does.
     assert _sources(code) == {}
 
 
@@ -110,8 +99,8 @@ def test_conditional_write_leaves_the_input_value_visible():
    Y = AMT;
 run;"""
     found = _sources(code)
-    assert found["Y"] == {"AMT"}
-    assert found["AMT"] == {"AMT"}
+    assert found["Y"] == {"AMT", "X"}
+    assert found["AMT"] == {"AMT", "X"}
 
 
 def test_lookup_data_column_is_never_the_steps_own():
@@ -180,8 +169,8 @@ def test_any_statement_that_reads_a_name_keeps_it_an_input(read):
     code = f"""data WORK.OUT (keep = Y);
    set WORK.IN;
    {read}
-   AMT = 0;
    Y = AMT;
+   AMT = 0;
 run;"""
     assert _sources(code) == {"Y": {"AMT"}}
 
@@ -206,7 +195,7 @@ def test_set_after_a_write_brings_the_input_value_back():
    if AMT > 0 then FLAG = 'Y';
    Y = FLAG;
 run;"""
-    assert _sources(code)["Y"] == {"FLAG"}
+    assert _sources(code)["Y"] == {"FLAG", "AMT"}
 
 
 def test_renamed_input_column_traces_to_its_name_on_the_input():
@@ -244,7 +233,7 @@ def test_then_inside_a_string_does_not_split_the_if():
    set WORK.IN;
    if NOTE = 'paid then refunded' then STATUS = CODE;
 run;"""
-    assert _sources(code) == {"STATUS": {"CODE"}}
+    assert _sources(code) == {"STATUS": {"CODE", "NOTE"}}
 
 
 def test_deep_shared_helper_chain_is_traced_quickly():

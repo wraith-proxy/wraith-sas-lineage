@@ -1,16 +1,6 @@
 """An inline view is its own query: lineage reaches its real sources."""
 
-
-def _column_sources(parsed: dict, target: str, column: str) -> set[str]:
-    cols = {c["id"]: c for c in parsed["columns"]}
-    tabs = {t["id"]: f"{t['libref']}.{t['name']}" for t in parsed["tables"]}
-    out = set()
-    for h in parsed["lineage_chain"]:
-        m = cols[h["mart_column_id"]]
-        if tabs[m["table_id"]] == target and m["name"].upper() == column:
-            s = cols[h["source_column_id"]]
-            out.add(f"{tabs[s['table_id']]}.{s['name'].upper()}")
-    return out
+from .conftest import column_sources as _column_sources
 
 
 def _tables(parsed: dict) -> set[str]:

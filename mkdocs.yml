@@ -23,10 +23,12 @@ extra_css:
 nav:
   - Home: index.md
   - Usage: usage.md
+  - Questions and SQL: questions.md
   - Architecture: architecture.md
   - Technical Reference: reference.md
   - API Reference: api.md
   - Performance: performance.md
+  - Making dbt Faster: dbt-speed.md
   - Security Statement: security.md
   - Viewer Design: viewer-design.md
   - Lineage Viewer: viewer/

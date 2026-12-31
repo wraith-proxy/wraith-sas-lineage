@@ -1,0 +1,5 @@
+run_month,region,complaints,pct_of_complaints,closed,avg_days,worst_days,rating
+202611,East,3,27.272727272727273,3,2,3,OK
+202611,North,3,27.272727272727273,2,7,10,OK
+202611,South,3,27.272727272727273,3,16,21,SLOW
+202611,West,2,18.181818181818183,0,,,OK

@@ -360,7 +360,7 @@ NOTE: PROCEDURE SQL used (Total process time):
 331        %let _OUTPUT1_col11_table = work.WQPGWEP6;
 332        %let _OUTPUT1_col11_length = 8;
 333        %let _OUTPUT1_col11_type = N;
-334        %let _OUTPUT1_col11_format = 8.3;
+334        %let _OUTPUT1_col11_format = BEST12.;
 335        %let _OUTPUT1_col11_input = RECORDED_AT_TS;
 336        %let _OUTPUT1_col11_input1 = RECORDED_AT_TS;
 337        %let _OUTPUT1_col11_input2 = VEHICLE_REF;
@@ -521,7 +521,7 @@ NOTE: DATA statement used (Total process time):
 480              attrib LATITUDE length = 8 format = 11.6 label = 'LATITUDE';
 481              attrib LONGITUDE length = 8 format = 11.6 label = 'LONGITUDE';
 482              attrib BEARING length = 8 format = 5.1 label = 'BEARING';
-483              attrib SEGMENT_KM length = 8 format = 8.3 label = 'SEGMENT_KM';
+483              attrib SEGMENT_KM length = 8 format = BEST12. label = 'SEGMENT_KM';
 484              attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
 485                 call missing(of _all_);
 486                 stop;
@@ -570,7 +570,7 @@ NOTE: PROCEDURE DATASETS used (Total process time):
 521                    format = 5.1
 522                    label = 'BEARING',
 523                 SEGMENT_KM length = 8
-524                    format = 8.3
+524                    format = BEST12.
 525                    label = 'SEGMENT_KM',
 526                 (datetime()) as LOAD_DTTM length = 8
 527                    format = DATETIME20.
@@ -677,253 +677,251 @@ NOTE: PROCEDURE DATASETS used (Total process time):
 607                    format = DATETIME20.
 608                    label = 'DEST_AIMED_ARR_TS',
 609              (min(g.RECORDED_AT_TS)) as FIRST_PING_TS length = 8
-610                    format = DATETIME20.
+610                    format = DTDATE9.
 611                    label = 'FIRST_PING_TS',
 612              (max(g.RECORDED_AT_TS)) as OBSERVED_ARR_TS length = 8
-613                    format = DATETIME20.
+613                    format = TOD8.
 614                    label = 'OBSERVED_ARR_TS',
 615              (sum(g.SEGMENT_KM)) as DISTANCE_KM length = 8
-616                    format = 8.2
+616                    format = COMMA12.2
 617                    label = 'DISTANCE_KM',
 618              (count(g.RECORDED_AT_TS)) as PING_COUNT length = 8
-619                    format = 6.
-620                    label = 'PING_COUNT',
-621              (datetime()) as LOAD_DTTM length = 8
-622                    format = DATETIME20.
-623                    label = 'LOAD_DTTM'
-624           from
-625              work.WQPGWEP6 as g
-626           group by
-627              g.JOURNEY_ID, g.TRIP_ID, g.VEHICLE_REF, g.OPERATOR_REF, g.SERVICE_DT, g.DESTINATION_REF, g.DEST_AIMED_ARR_TS
-628           ;
-629        quit;
+619                    label = 'PING_COUNT',
+620              (datetime()) as LOAD_DTTM length = 8
+621                    format = DATETIME20.
+622                    label = 'LOAD_DTTM'
+623           from
+624              work.WQPGWEP6 as g
+625           group by
+626              g.JOURNEY_ID, g.TRIP_ID, g.VEHICLE_REF, g.OPERATOR_REF, g.SERVICE_DT, g.DESTINATION_REF, g.DEST_AIMED_ARR_TS
+627           ;
+628        quit;
 NOTE: Table WORK.WI49X4PW created, with 495 rows and 12 columns.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.48 seconds
+      real time           0.47 seconds
       cpu time            0.16 seconds
 
-630
-631        %let SYSLAST = work.WI49X4PW;
-632
-633        %rcSet(&sqlrc);
+629
+630        %let SYSLAST = work.WI49X4PW;
+631
+632        %rcSet(&sqlrc);
+633
 634
 635
-636
-637        /** Step end Summarise journeys **/
-638
-639        /*==========================================================================*
-640         * Step:            Upsert ODS.JOURNEY                    A5BUSCO1.BZ000018 *
-641         * Transform:       Table Loader                                            *
-642         * Description:                                                             *
-643         *                                                                          *
-644         * Source Table:    Join - work.WI49X4PW                  A5BUSCO1.C400000V *
-645         * Target Table:    JOURNEY - ODS.JOURNEY                 A5BUSCO1.BG00000P *
-646         *==========================================================================*/
-647
-648        %let transformID = %quote(A5BUSCO1.BZ000018);
-649        %let trans_rc = 0;
-650        %let etls_stepStartTime = %sysfunc(datetime(), datetime20.);
-651
-652        /* Access the data for Bus ODS  */
-653        LIBNAME ODS BASE "/sasdata/bus/ods";
-654        %rcSet(&syslibrc);
-655
-656        %let etls_recnt = 0;
-657        %macro etls_recordCheck;
-658           %let etls_recCheckExist = %eval(%sysfunc(exist(work.WI49X4PW, DATA)) or
-659                 %sysfunc(exist(work.WI49X4PW, VIEW)));
-660
-661           %if (&etls_recCheckExist) %then
-662           %do;
-663              proc sql noprint;
-664                 select count(*) into :etls_recnt from work.WI49X4PW;
-665              quit;
-666           %end;
-667        %mend etls_recordCheck;
-668        %etls_recordCheck;
-669
-670        %let SYSLAST = %nrquote(work.WI49X4PW);
+636        /** Step end Summarise journeys **/
+637
+638        /*==========================================================================*
+639         * Step:            Upsert ODS.JOURNEY                    A5BUSCO1.BZ000018 *
+640         * Transform:       Table Loader                                            *
+641         * Description:                                                             *
+642         *                                                                          *
+643         * Source Table:    Join - work.WI49X4PW                  A5BUSCO1.C400000V *
+644         * Target Table:    JOURNEY - ODS.JOURNEY                 A5BUSCO1.BG00000P *
+645         *==========================================================================*/
+646
+647        %let transformID = %quote(A5BUSCO1.BZ000018);
+648        %let trans_rc = 0;
+649        %let etls_stepStartTime = %sysfunc(datetime(), datetime20.);
+650
+651        /* Access the data for Bus ODS  */
+652        LIBNAME ODS BASE "/sasdata/bus/ods";
+653        %rcSet(&syslibrc);
+654
+655        %let etls_recnt = 0;
+656        %macro etls_recordCheck;
+657           %let etls_recCheckExist = %eval(%sysfunc(exist(work.WI49X4PW, DATA)) or
+658                 %sysfunc(exist(work.WI49X4PW, VIEW)));
+659
+660           %if (&etls_recCheckExist) %then
+661           %do;
+662              proc sql noprint;
+663                 select count(*) into :etls_recnt from work.WI49X4PW;
+664              quit;
+665           %end;
+666        %mend etls_recordCheck;
+667        %etls_recordCheck;
+668
+669        %let SYSLAST = %nrquote(work.WI49X4PW);
+670
 671
-672
-673        %let _INPUT_count = 1;
-674        %let _INPUT = work.WI49X4PW;
-675        %let _INPUT_engine = BASE;
-676        %let _INPUT_memtype = DATA;
-677        %let _INPUT_options = %nrquote();
-678        %let _INPUT_alter = %nrquote();
-679        %let _INPUT_type = 1;
-680        %let _INPUT_label = %nrquote();
-681        %let _INPUT_filetype = WorkTable;
-682
-683        %let _INPUT1 = work.WI49X4PW;
-684        %let _INPUT1_engine = BASE;
-685        %let _INPUT1_memtype = DATA;
-686        %let _INPUT1_options = %nrquote();
-687        %let _INPUT1_alter = %nrquote();
-688        %let _INPUT1_type = 1;
-689        %let _INPUT1_label = %nrquote();
-690        %let _INPUT1_filetype = WorkTable;
-691
-692        %let _OUTPUT_count = 1;
-693        %let _OUTPUT = ODS.JOURNEY;
-694        %let _OUTPUT_engine = BASE;
-695        %let _OUTPUT_memtype = DATA;
-696        %let _OUTPUT_options = %nrquote();
-697        %let _OUTPUT_alter = %nrquote();
-698        %let _OUTPUT_type = 1;
-699        %let _OUTPUT_label = %nrquote();
-700        %let _OUTPUT_filetype = PhysicalTable;
-701        %let _OUTPUT_path = %nrquote(/Bus Co/Data/ODS/JOURNEY%(Table%));
-702
-703        %let _OUTPUT1 = ODS.JOURNEY;
-704        %let _OUTPUT1_engine = BASE;
-705        %let _OUTPUT1_memtype = DATA;
-706        %let _OUTPUT1_options = %nrquote();
-707        %let _OUTPUT1_alter = %nrquote();
-708        %let _OUTPUT1_type = 1;
-709        %let _OUTPUT1_label = %nrquote();
-710        %let _OUTPUT1_filetype = PhysicalTable;
-711        %let _OUTPUT1_path = %nrquote(/Bus Co/Data/ODS/JOURNEY%(Table%));
-712
-713        %let etls_lib = ODS;
-714        %let etls_table = JOURNEY;
-715        %let etls_lastTable = &SYSLAST;
-716
-717        /*---- Create the target table if it does not exist  ----*/
-718        %macro etls_createTarget;
-719           %if (%sysfunc(exist(ODS.JOURNEY, DATA)) eq 0) %then
-720           %do;
-721              %put %str(NOTE: Creating table ODS.JOURNEY ...);
-722              data ODS.JOURNEY;
-723              attrib JOURNEY_ID length = $60 format = $60. label = 'JOURNEY_ID';
-724              attrib TRIP_ID length = $40 format = $40. label = 'TRIP_ID';
-725              attrib VEHICLE_REF length = $20 format = $20. label = 'VEHICLE_REF';
-726              attrib OPERATOR_REF length = $10 format = $10. label = 'OPERATOR_REF';
-727              attrib SERVICE_DT length = 8 format = DATE9. label = 'SERVICE_DT';
-728              attrib DESTINATION_REF length = $12 format = $12. label = 'DESTINATION_REF';
-729              attrib DEST_AIMED_ARR_TS length = 8 format = DATETIME20. label = 'DEST_AIMED_ARR_TS';
-730              attrib FIRST_PING_TS length = 8 format = DATETIME20. label = 'FIRST_PING_TS';
-731              attrib OBSERVED_ARR_TS length = 8 format = DATETIME20. label = 'OBSERVED_ARR_TS';
-732              attrib DISTANCE_KM length = 8 format = 8.2 label = 'DISTANCE_KM';
-733              attrib PING_COUNT length = 8 format = 6. label = 'PING_COUNT';
-734              attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
-735                 call missing(of _all_);
-736                 stop;
-737              run;
-738              %rcSet(&syserr);
-739           %end;
-740        %mend etls_createTarget;
-741        %etls_createTarget;
-742
-743        proc sql noprint;
-744           select count(*) into :etls_recordsBefore from ODS.JOURNEY;
-745        quit;
+672        %let _INPUT_count = 1;
+673        %let _INPUT = work.WI49X4PW;
+674        %let _INPUT_engine = BASE;
+675        %let _INPUT_memtype = DATA;
+676        %let _INPUT_options = %nrquote();
+677        %let _INPUT_alter = %nrquote();
+678        %let _INPUT_type = 1;
+679        %let _INPUT_label = %nrquote();
+680        %let _INPUT_filetype = WorkTable;
+681
+682        %let _INPUT1 = work.WI49X4PW;
+683        %let _INPUT1_engine = BASE;
+684        %let _INPUT1_memtype = DATA;
+685        %let _INPUT1_options = %nrquote();
+686        %let _INPUT1_alter = %nrquote();
+687        %let _INPUT1_type = 1;
+688        %let _INPUT1_label = %nrquote();
+689        %let _INPUT1_filetype = WorkTable;
+690
+691        %let _OUTPUT_count = 1;
+692        %let _OUTPUT = ODS.JOURNEY;
+693        %let _OUTPUT_engine = BASE;
+694        %let _OUTPUT_memtype = DATA;
+695        %let _OUTPUT_options = %nrquote();
+696        %let _OUTPUT_alter = %nrquote();
+697        %let _OUTPUT_type = 1;
+698        %let _OUTPUT_label = %nrquote();
+699        %let _OUTPUT_filetype = PhysicalTable;
+700        %let _OUTPUT_path = %nrquote(/Bus Co/Data/ODS/JOURNEY%(Table%));
+701
+702        %let _OUTPUT1 = ODS.JOURNEY;
+703        %let _OUTPUT1_engine = BASE;
+704        %let _OUTPUT1_memtype = DATA;
+705        %let _OUTPUT1_options = %nrquote();
+706        %let _OUTPUT1_alter = %nrquote();
+707        %let _OUTPUT1_type = 1;
+708        %let _OUTPUT1_label = %nrquote();
+709        %let _OUTPUT1_filetype = PhysicalTable;
+710        %let _OUTPUT1_path = %nrquote(/Bus Co/Data/ODS/JOURNEY%(Table%));
+711
+712        %let etls_lib = ODS;
+713        %let etls_table = JOURNEY;
+714        %let etls_lastTable = &SYSLAST;
+715
+716        /*---- Create the target table if it does not exist  ----*/
+717        %macro etls_createTarget;
+718           %if (%sysfunc(exist(ODS.JOURNEY, DATA)) eq 0) %then
+719           %do;
+720              %put %str(NOTE: Creating table ODS.JOURNEY ...);
+721              data ODS.JOURNEY;
+722              attrib JOURNEY_ID length = $60 format = $60. label = 'JOURNEY_ID';
+723              attrib TRIP_ID length = $40 format = $40. label = 'TRIP_ID';
+724              attrib VEHICLE_REF length = $20 format = $20. label = 'VEHICLE_REF';
+725              attrib OPERATOR_REF length = $10 format = $10. label = 'OPERATOR_REF';
+726              attrib SERVICE_DT length = 8 format = DATE9. label = 'SERVICE_DT';
+727              attrib DESTINATION_REF length = $12 format = $12. label = 'DESTINATION_REF';
+728              attrib DEST_AIMED_ARR_TS length = 8 format = DATETIME20. label = 'DEST_AIMED_ARR_TS';
+729              attrib FIRST_PING_TS length = 8 format = DTDATE9. label = 'FIRST_PING_TS';
+730              attrib OBSERVED_ARR_TS length = 8 format = TOD8. label = 'OBSERVED_ARR_TS';
+731              attrib DISTANCE_KM length = 8 format = COMMA12.2 label = 'DISTANCE_KM';
+732              attrib PING_COUNT length = 8 label = 'PING_COUNT';
+733              attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
+734                 call missing(of _all_);
+735                 stop;
+736              run;
+737              %rcSet(&syserr);
+738           %end;
+739        %mend etls_createTarget;
+740        %etls_createTarget;
+741
+742        proc sql noprint;
+743           select count(*) into :etls_recordsBefore from ODS.JOURNEY;
+744        quit;
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.67 seconds
+      real time           0.66 seconds
       cpu time            0.22 seconds
 
-746
-747        /*---- Map the columns  ----*/
-748        proc datasets lib = work nolist nowarn memtype = (data view);
-749           delete WYDHUZJA;
-750        quit;
+745
+746        /*---- Map the columns  ----*/
+747        proc datasets lib = work nolist nowarn memtype = (data view);
+748           delete WYDHUZJA;
+749        quit;
 NOTE: PROCEDURE DATASETS used (Total process time):
-      real time           0.72 seconds
+      real time           0.71 seconds
       cpu time            0.24 seconds
 
-751
-752        proc sql;
-753           create view work.WYDHUZJA as
-754              select
-755                 JOURNEY_ID length = 60
-756                    format = $60.
-757                    label = 'JOURNEY_ID',
-758                 TRIP_ID length = 40
-759                    format = $40.
-760                    label = 'TRIP_ID',
-761                 VEHICLE_REF length = 20
-762                    format = $20.
-763                    label = 'VEHICLE_REF',
-764                 OPERATOR_REF length = 10
-765                    format = $10.
-766                    label = 'OPERATOR_REF',
-767                 SERVICE_DT length = 8
-768                    format = DATE9.
-769                    label = 'SERVICE_DT',
-770                 DESTINATION_REF length = 12
-771                    format = $12.
-772                    label = 'DESTINATION_REF',
-773                 DEST_AIMED_ARR_TS length = 8
-774                    format = DATETIME20.
-775                    label = 'DEST_AIMED_ARR_TS',
-776                 FIRST_PING_TS length = 8
-777                    format = DATETIME20.
-778                    label = 'FIRST_PING_TS',
-779                 OBSERVED_ARR_TS length = 8
-780                    format = DATETIME20.
-781                    label = 'OBSERVED_ARR_TS',
-782                 DISTANCE_KM length = 8
-783                    format = 8.2
-784                    label = 'DISTANCE_KM',
-785                 PING_COUNT length = 8
-786                    format = 6.
-787                    label = 'PING_COUNT',
-788                 LOAD_DTTM length = 8
-789                    format = DATETIME20.
-790                    label = 'LOAD_DTTM'
-791           from &etls_lastTable
-792           ;
-793        quit;
+750
+751        proc sql;
+752           create view work.WYDHUZJA as
+753              select
+754                 JOURNEY_ID length = 60
+755                    format = $60.
+756                    label = 'JOURNEY_ID',
+757                 TRIP_ID length = 40
+758                    format = $40.
+759                    label = 'TRIP_ID',
+760                 VEHICLE_REF length = 20
+761                    format = $20.
+762                    label = 'VEHICLE_REF',
+763                 OPERATOR_REF length = 10
+764                    format = $10.
+765                    label = 'OPERATOR_REF',
+766                 SERVICE_DT length = 8
+767                    format = DATE9.
+768                    label = 'SERVICE_DT',
+769                 DESTINATION_REF length = 12
+770                    format = $12.
+771                    label = 'DESTINATION_REF',
+772                 DEST_AIMED_ARR_TS length = 8
+773                    format = DATETIME20.
+774                    label = 'DEST_AIMED_ARR_TS',
+775                 FIRST_PING_TS length = 8
+776                    format = DTDATE9.
+777                    label = 'FIRST_PING_TS',
+778                 OBSERVED_ARR_TS length = 8
+779                    format = TOD8.
+780                    label = 'OBSERVED_ARR_TS',
+781                 DISTANCE_KM length = 8
+782                    format = COMMA12.2
+783                    label = 'DISTANCE_KM',
+784                 PING_COUNT length = 8
+785                    label = 'PING_COUNT',
+786                 LOAD_DTTM length = 8
+787                    format = DATETIME20.
+788                    label = 'LOAD_DTTM'
+789           from &etls_lastTable
+790           ;
+791        quit;
 NOTE: SQL view WORK.WYDHUZJA has been defined.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.18 seconds
-      cpu time            0.06 seconds
+      real time           0.16 seconds
+      cpu time            0.05 seconds
 
-794
-795        /*---- Update/Insert by key  ----*/
-796        proc sql;
-797           update ODS.JOURNEY as t
-798              set TRIP_ID = (select s.TRIP_ID from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-799                  VEHICLE_REF = (select s.VEHICLE_REF from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-800                  OPERATOR_REF = (select s.OPERATOR_REF from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-801                  SERVICE_DT = (select s.SERVICE_DT from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-802                  DESTINATION_REF = (select s.DESTINATION_REF from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-803                  DEST_AIMED_ARR_TS = (select s.DEST_AIMED_ARR_TS from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-804                  FIRST_PING_TS = (select s.FIRST_PING_TS from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-805                  OBSERVED_ARR_TS = (select s.OBSERVED_ARR_TS from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-806                  DISTANCE_KM = (select s.DISTANCE_KM from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-807                  PING_COUNT = (select s.PING_COUNT from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
-808                  LOAD_DTTM = (select s.LOAD_DTTM from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID)
-809              where exists (select 1 from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID);
-810           insert into ODS.JOURNEY (JOURNEY_ID, TRIP_ID, VEHICLE_REF, OPERATOR_REF, SERVICE_DT, DESTINATION_REF, DEST_AIMED_ARR_TS, FIRST_PING_TS, OBSERVED_ARR_TS, DISTANCE_KM, PING_COUNT, LOAD_DTTM)
-811              select s.JOURNEY_ID, s.TRIP_ID, s.VEHICLE_REF, s.OPERATOR_REF, s.SERVICE_DT, s.DESTINATION_REF, s.DEST_AIMED_ARR_TS, s.FIRST_PING_TS, s.OBSERVED_ARR_TS, s.DISTANCE_KM, s.PING_COUNT, s.LOAD_DTTM
-812              from work.WYDHUZJA as s
-813              where not exists (select 1 from ODS.JOURNEY as t where s.JOURNEY_ID = t.JOURNEY_ID);
-814        quit;
+792
+793        /*---- Update/Insert by key  ----*/
+794        proc sql;
+795           update ODS.JOURNEY as t
+796              set TRIP_ID = (select s.TRIP_ID from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+797                  VEHICLE_REF = (select s.VEHICLE_REF from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+798                  OPERATOR_REF = (select s.OPERATOR_REF from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+799                  SERVICE_DT = (select s.SERVICE_DT from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+800                  DESTINATION_REF = (select s.DESTINATION_REF from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+801                  DEST_AIMED_ARR_TS = (select s.DEST_AIMED_ARR_TS from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+802                  FIRST_PING_TS = (select s.FIRST_PING_TS from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+803                  OBSERVED_ARR_TS = (select s.OBSERVED_ARR_TS from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+804                  DISTANCE_KM = (select s.DISTANCE_KM from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+805                  PING_COUNT = (select s.PING_COUNT from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID),
+806                  LOAD_DTTM = (select s.LOAD_DTTM from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID)
+807              where exists (select 1 from work.WYDHUZJA as s where s.JOURNEY_ID = t.JOURNEY_ID);
+808           insert into ODS.JOURNEY (JOURNEY_ID, TRIP_ID, VEHICLE_REF, OPERATOR_REF, SERVICE_DT, DESTINATION_REF, DEST_AIMED_ARR_TS, FIRST_PING_TS, OBSERVED_ARR_TS, DISTANCE_KM, PING_COUNT, LOAD_DTTM)
+809              select s.JOURNEY_ID, s.TRIP_ID, s.VEHICLE_REF, s.OPERATOR_REF, s.SERVICE_DT, s.DESTINATION_REF, s.DEST_AIMED_ARR_TS, s.FIRST_PING_TS, s.OBSERVED_ARR_TS, s.DISTANCE_KM, s.PING_COUNT, s.LOAD_DTTM
+810              from work.WYDHUZJA as s
+811              where not exists (select 1 from ODS.JOURNEY as t where s.JOURNEY_ID = t.JOURNEY_ID);
+812        quit;
 NOTE: 44209 rows were updated in ODS.JOURNEY.
 NOTE: 12 rows were inserted into ODS.JOURNEY.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.39 seconds
-      cpu time            0.13 seconds
+      real time           0.37 seconds
+      cpu time            0.12 seconds
 
-815
-816        proc sql noprint;
-817           select count(*) into :etls_recordsAfter from ODS.JOURNEY;
-818        quit;
+813
+814        proc sql noprint;
+815           select count(*) into :etls_recordsAfter from ODS.JOURNEY;
+816        quit;
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.43 seconds
+      real time           0.41 seconds
       cpu time            0.14 seconds
 
+817
+818        %let SYSLAST = ODS.JOURNEY;
 819
-820        %let SYSLAST = ODS.JOURNEY;
+820        %rcSet(&syserr);
 821
-822        %rcSet(&syserr);
+822
 823
-824
+824        /** Step end Upsert ODS.JOURNEY **/
 825
-826        /** Step end Upsert ODS.JOURNEY **/
-827
-828        %let etls_endTime = %sysfunc(datetime(),datetime.);
+826        %let etls_endTime = %sysfunc(datetime(),datetime.);
 
 NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
 NOTE: The SAS System used:

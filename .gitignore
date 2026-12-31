@@ -44,3 +44,4 @@ HANDOFF.md
 inputs/**
 !inputs/*/
 !inputs/*/.gitkeep
+*.duckdb

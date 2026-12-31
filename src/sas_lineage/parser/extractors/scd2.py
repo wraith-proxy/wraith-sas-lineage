@@ -1,5 +1,4 @@
-"""
-SCD Type 2 extractor.
+"""SCD Type 2 extractor.
 
 DI Studio generates SCD2 loader macro calls (%di_scd2_load(...)). The internal
 column mapping is opaque from code alone, so we capture it as a known transform
@@ -23,6 +22,7 @@ from sas_lineage.models import (
 from sas_lineage.parser import patterns
 from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.log_resolver import LogResolver
+from sas_lineage.secrets import cut
 
 _SOURCE_KEYS = {"in", "source", "base", "intable", "src", "source_table"}
 _TARGET_KEYS = {"out", "target", "dim", "outtable", "dim_table", "table"}
@@ -30,9 +30,21 @@ _KWARG = re.compile(r"(\w+)\s*=\s*(?:([A-Za-z]\w{0,7})\.)?(\w+)")
 
 
 class Scd2Extractor:
-    """Detects DI Studio SCD Type 2 macro blocks."""
+    """Detects DI Studio SCD Type 2 macro blocks.
+
+    Emits the source and target tables named in the macro call and raises a
+    flag, because the column mapping inside the macro is not traced.
+    """
 
     def can_extract(self, code_block: str) -> bool:
+        """Tells whether a code block holds an SCD2 macro call.
+
+        Args:
+            code_block: The SAS code of one step.
+
+        Returns:
+            True when the SCD2 macro pattern matches the block.
+        """
         return bool(patterns.SCD2_MACRO.search(code_block))
 
     def extract(
@@ -42,6 +54,18 @@ class Scd2Extractor:
         step: StepRef,
         step_name: str,
     ) -> ExtractResult:
+        """Reads the source and target tables from an SCD2 macro call.
+
+        Args:
+            code_block: The SAS code of one step.
+            resolver: Resolves librefs and mints table identities.
+            step: The step the code belongs to.
+            step_name: The name of the step.
+
+        Returns:
+            The tables found, the target tables as outputs, and one flag
+            asking a person to confirm the columns.
+        """
         tables: list[Table] = []
         outputs: list[Table] = []
         for key, libref, name in _KWARG.findall(code_block):
@@ -59,7 +83,7 @@ class Scd2Extractor:
                 ref_id=step_ref(step),
                 reason=FlagReason.HAND_WRITTEN_CODE,
                 context="SCD2 macro: columns not traced, confirm manually",
-                snippet=code_block[:200],
+                snippet=cut(code_block, 200),
             )
         ]
         return ExtractResult(tables, [], [], flags, outputs=outputs)

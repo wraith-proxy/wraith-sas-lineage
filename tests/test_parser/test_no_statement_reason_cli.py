@@ -12,6 +12,8 @@ from sas_lineage.parser.edge_merge import (
     stitch_chains,
 )
 
+from .conftest import hop_with_logic as _hop
+
 _MACRO = (
     "%macro build;\n"
     "  data STG.T;\n"
@@ -24,17 +26,8 @@ _MACRO = (
 _STEP = "data STG.T;\n  set RAW.S;\n  B = A + 1;\nrun;\n"
 
 
-def _hop(parsed: dict, logic: str) -> dict:
-    (hop,) = [
-        h
-        for h in parsed["lineage_chain"]
-        if h["transformation_logic"].replace(" ", "") == logic
-    ]
-    return hop
-
-
 def test_the_same_step_outside_a_macro_has_a_statement(parse_jobs):
-    hop = _hop(parse_jobs({"J": _STEP}), "A+1")
+    hop = _hop(parse_jobs({"J": _STEP}), "B=A+1;")
     assert hop["statement_id"] and hop["no_statement_reason"] is None
 
 
@@ -45,21 +38,22 @@ def test_a_macro_hop_only_the_log_saw_is_log_origin(parse_jobs):
         "MPRINT(BUILD):   B = A + 1;\n"
         "MPRINT(BUILD):   run;\n"
     )
-    hop = _hop(parse_jobs({"J": _MACRO}, {"J": log}), "A+1")
-    assert hop["no_statement_reason"] == "log_origin"
+    hop = _hop(parse_jobs({"J": _MACRO}, {"J": log}), "B=A+1;")
+    # the call `%build;` is worked out from the code, so the hop has its
+    # Statement (the call) and the log only confirms it
+    assert hop["statement_id"] and hop["no_statement_reason"] is None
 
 
-def test_a_hop_only_the_log_saw_is_log_origin(parse_jobs):
+def test_a_hop_only_the_log_saw_takes_its_statement_there(parse_jobs):
     log = (
         "MPRINT(LOAD):   data STG.T;\n"
         "MPRINT(LOAD):   set RAW.S;\n"
         "MPRINT(LOAD):   B = A + 1;\n"
         "MPRINT(LOAD):   run;\n"
     )
-    hop = _hop(parse_jobs({"J": "%load(in=S);\n"}, {"J": log}), "A+1")
+    hop = _hop(parse_jobs({"J": "%load(in=S);\n"}, {"J": log}), "B=A+1;")
     assert hop["evidence"] == "log_confirmed"
-    assert hop["statement_id"] is None
-    assert hop["no_statement_reason"] == "log_origin"
+    assert hop["statement_id"] and hop["no_statement_reason"] is None
 
 
 def test_a_log_only_hop_is_also_flagged(parse_jobs):
@@ -70,13 +64,17 @@ def test_a_log_only_hop_is_also_flagged(parse_jobs):
         "MPRINT(LOAD):   run;\n"
     )
     parsed = parse_jobs({"J": "%load(in=S);\n"}, {"J": log})
-    hop = _hop(parsed, "A+1")
+    hop = _hop(parsed, "B=A+1;")
     flagged = [
         f["ref_id"]
         for f in parsed["flags"]
         if f["reason"] == "log_only_provenance"
     ]
-    assert flagged == [f"edge:{hop['hop_id']}"]
+    # A is in STG.T too, a second hop that only the log saw
+    assert f"edge:{hop['hop_id']}" in flagged
+    assert sorted(flagged) == sorted(
+        f"edge:{h['hop_id']}" for h in parsed["lineage_chain"]
+    )
 
 
 def test_a_hop_the_log_confirms_keeps_its_statement(parse_jobs):
@@ -86,7 +84,7 @@ def test_a_hop_the_log_confirms_keeps_its_statement(parse_jobs):
         "MPRINT:   B = A + 1;\n"
         "MPRINT:   run;\n"
     )
-    hop = _hop(parse_jobs({"J": _STEP}, {"J": log}), "A+1")
+    hop = _hop(parse_jobs({"J": _STEP}, {"J": log}), "B=A+1;")
     assert hop["statement_id"] and hop["no_statement_reason"] is None
 
 
@@ -150,7 +148,11 @@ _SQL_MACRO = (
 
 def test_a_parameterised_macro_body_mints_no_table_and_no_flag(parse_jobs):
     parsed = parse_jobs({"J": _PARAM_MACRO})
-    assert parsed["tables"] == []
+    # `%build(in=RAW.S, out=STG.T)` runs the body: its tables are real
+    assert {(t["libref"], t["name"]) for t in parsed["tables"]} == {
+        ("RAW", "S"),
+        ("STG", "T"),
+    }
     assert not [
         f for f in parsed["flags"] if f["reason"] == "invariant_violated"
     ]
@@ -160,6 +162,7 @@ def test_a_sql_hop_inside_a_macro_is_one_row_without_a_statement(parse_jobs):
     parsed = parse_jobs({"J": _SQL_MACRO})
     rows = parsed["lineage_chain"]
     assert len(rows) == 1
-    assert rows[0]["statement_id"] is None
-    assert rows[0]["no_statement_reason"] == "macro_unresolved"
-    assert parsed["statements"] == []
+    assert rows[0]["statement_id"]
+    assert rows[0]["no_statement_reason"] is None
+    (statement,) = parsed["statements"]
+    assert "create table STG.T" in statement["text"]

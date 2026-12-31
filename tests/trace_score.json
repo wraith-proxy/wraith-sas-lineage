@@ -1,0 +1,4 @@
+{
+  "code only": {"hops": [294, 4], "fully traced": [135, 33], "right source": [163, 5], "invented": 0},
+  "every input": {"hops": [297, 1], "fully traced": [167, 1], "right source": [168, 0], "invented": 0}
+}

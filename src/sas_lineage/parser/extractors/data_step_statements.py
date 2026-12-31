@@ -14,8 +14,16 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 
+from sas_lineage.parser import patterns
+
 
 class Kind(StrEnum):
+    """The category of a DATA step statement.
+
+    Each row of the closed table maps one leading keyword to one Kind.
+    The structural words are typed by `_classify` itself.
+    """
+
     ASSIGN = "assign"
     ELEMENT_ASSIGN = "element_assign"
     SUM = "sum"
@@ -84,11 +92,15 @@ _MACRO_STATEMENTS = frozenset(
 
 _LEAD = re.compile(r"\s*(%?)([A-Za-z_]\w*)")
 _IF_THEN = re.compile(r"\s*%?if\b(.*?)%?\bthen\b(.*)", re.I | re.S)
-_PARENS = r"\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)"
+_PARENS = patterns.BRACKETS
 _WHEN = re.compile(rf"\s*when\s*({_PARENS})(.*)", re.I | re.S)
 _ASSIGN = re.compile(r"\s*([A-Za-z_]\w*)\s*=(?!=)(.*)", re.S)
 _ELEMENT = re.compile(
     rf"\s*[A-Za-z_]\w*\s*(?:{_PARENS}|\{{[^}}]*\}}|\[[^]]*\])\s*=(.*)", re.S
+)
+# `substr(z, ...) = x` changes part of z: z is read and written.
+_SUBSTR = re.compile(
+    r"\s*substr\s*\(\s*([A-Za-z_]\w*)\s*,(.*)\)\s*=(?!=)(.*)", re.I | re.S
 )
 _SUM = re.compile(r"\s*([A-Za-z_]\w*)\s*\+(.*)", re.S)
 _METHOD = re.compile(r"\s*[A-Za-z_]\w*\.\w+\s*\(", re.S)
@@ -100,10 +112,12 @@ _CALL_ARGS = re.compile(rf"\s*{_PARENS}", re.S)
 
 @dataclass(frozen=True)
 class Statement:
-    """One typed statement. `expr` is the masked text it reads (a right-
-    hand side, condition, loop control or argument list); `logic` keeps an
-    assignment's original text; `then` is the statement an IF, ELSE, WHEN
-    or OTHERWISE guards."""
+    """One typed statement.
+
+    `expr` is the masked text it reads (a right-hand side, condition, loop
+    control or argument list); `logic` keeps an assignment's original text;
+    `then` is the statement an IF, ELSE, WHEN or OTHERWISE guards.
+    """
 
     kind: Kind
     at: int
@@ -114,10 +128,29 @@ class Statement:
     logic: str = ""
     then: Statement | None = None
     macro: bool = False
+    # An array element assigned: the variables it can be.
+    targets: tuple[str, ...] = ()
+    # The array whose assigned element the code does not settle.
+    unsettled: str = ""
+    # The arrays it reads an unsettled element of.
+    unread: tuple[str, ...] = ()
+    # The array, its variables not listed, that it writes an element of.
+    unnamed: str = ""
 
 
 def split(code: str) -> list[Statement]:
-    """Every statement of a step, typed, in order."""
+    """Splits a step into its typed statements, in order.
+
+    The lines after a DATALINES statement are not SAS code. They are kept
+    as one DATALINES statement, up to the line that closes them.
+
+    Args:
+        code: The SAS code of one step.
+
+    Returns:
+        Every statement of the step, typed, with the inline data lines
+        among them.
+    """
     masked = _mask(code)
     found: list[Statement] = []
     start = 0
@@ -139,12 +172,35 @@ def split(code: str) -> list[Statement]:
 
 
 def _data_lines_end(masked: str, start: int, close: str) -> int:
+    """Finds where the inline data lines of a DATALINES statement end.
+
+    Args:
+        masked: The step with comments and strings blanked.
+        start: The offset where the data lines begin.
+        close: The text that closes them on a line of its own.
+
+    Returns:
+        The offset of that closing text, or the length of the step when
+        no line closes them.
+    """
     for m in re.finditer(r"^[ \t]*" + re.escape(close), masked[start:], re.M):
         return start + m.start() + m.group().index(close)
     return len(masked)
 
 
 def _classify(code: str, masked: str, s: int, e: int, at: int) -> Statement:
+    """Types the statement that spans one slice of the step.
+
+    Args:
+        code: The SAS code of the step, as written.
+        masked: The step with comments and strings blanked, same offsets.
+        s: The offset where the statement starts.
+        e: The offset where the statement ends, at its `;`.
+        at: The offset that the statement reports as its own position.
+
+    Returns:
+        The statement, typed by its leading keyword.
+    """
     t = masked[s:e]
     text = code[s:e]
     if not t.strip():
@@ -158,6 +214,14 @@ def _classify(code: str, masked: str, s: int, e: int, at: int) -> Statement:
     rest = s + lead.end()
 
     def part(start: int) -> Statement:
+        """Types the rest of the statement from an offset on.
+
+        Args:
+            start: The offset where the rest begins.
+
+        Returns:
+            The statement that begins there, typed.
+        """
         return _classify(code, masked, start, e, at)
 
     if macro and word not in ("if", "else", "do", "end"):
@@ -188,9 +252,8 @@ def _classify(code: str, masked: str, s: int, e: int, at: int) -> Statement:
         )
     if word == "do":
         return _do(t, text, masked[rest:e], at, macro)
-    if word == "end":
-        kind = Kind.END if not masked[rest:e].strip() else Kind.UNKNOWN
-        return Statement(kind, at, text, word, macro=macro)
+    if word == "end" and not masked[rest:e].strip():
+        return Statement(Kind.END, at, text, word, macro=macro)
     if word == "select":
         return Statement(Kind.SELECT, at, text, word, expr=masked[rest:e])
     if word == "when" and (m := _WHEN.match(t)):
@@ -221,6 +284,16 @@ def _classify(code: str, masked: str, s: int, e: int, at: int) -> Statement:
         kind = Kind.CONTROL
     if kind is not None:
         return Statement(kind, at, text, word, expr=masked[rest:e])
+    if m := _SUBSTR.match(t):
+        return Statement(
+            Kind.ASSIGN,
+            at,
+            text,
+            word,
+            target=m.group(1).upper(),
+            expr=" , ".join(m.groups()),
+            logic=text.strip(),
+        )
     if m := _ELEMENT.match(t):
         return Statement(Kind.ELEMENT_ASSIGN, at, text, word, expr=t)
     if m := _SUM.match(t):
@@ -241,8 +314,21 @@ def _classify(code: str, masked: str, s: int, e: int, at: int) -> Statement:
 
 
 def _do(t: str, text: str, rest: str, at: int, macro: bool) -> Statement:
-    """`do;` opens a block; `do i = ...`, `do while(...)` and `do until(...)`
-    open a loop, whose control (bounds or whole condition) it reads."""
+    """Types a DO statement as a block or as a loop.
+
+    `do;` opens a block; `do i = ...`, `do while(...)` and `do until(...)`
+    open a loop, whose control (bounds or whole condition) it reads.
+
+    Args:
+        t: The masked text of the statement.
+        text: The statement as written.
+        rest: The masked text after the word DO.
+        at: The offset that the statement reports as its own position.
+        macro: Whether the DO is a macro statement.
+
+    Returns:
+        A DO statement for a block, or a LOOP statement for a loop.
+    """
     if macro:
         return Statement(Kind.DO, at, text, "do", macro=True)
     if not rest.strip():
@@ -260,8 +346,16 @@ def _do(t: str, text: str, rest: str, at: int, macro: bool) -> Statement:
 
 
 def _mask(code: str) -> str:
-    """Blank comment bodies and string contents, keeping every position:
-    a `;`, `then` or `*` inside either cannot shape a statement."""
+    """Blanks comment bodies and string contents, keeping every position.
+
+    A `;`, `then` or `*` inside either cannot shape a statement.
+
+    Args:
+        code: The SAS code of one step, as written.
+
+    Returns:
+        The code with the same length, its comments and strings blanked.
+    """
     out = list(code)
     i, n = 0, len(code)
     starts = True

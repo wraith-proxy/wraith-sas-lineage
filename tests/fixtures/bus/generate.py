@@ -13,12 +13,21 @@ import io
 import json
 import re
 import shutil
+import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from hashlib import sha1
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import combine_jobs  # noqa: E402
+import forms_jobs  # noqa: E402
+import history_jobs  # noqa: E402
+import sql_jobs  # noqa: E402
+
+# Modules holding a group of transforms: see combine_jobs.
+GROUPS = [combine_jobs, sql_jobs, history_jobs, forms_jobs]
 HERE = Path(__file__).resolve().parent
 ESTATE = "bus"
 ORG = "Bus Co"
@@ -48,7 +57,8 @@ def oid(kind: str) -> str:
 # Columns, libraries, tables
 # --------------------------------------------------------------------------
 COLS: dict[str, tuple[str, int, str]] = {}
-for _line in """
+for _line in (
+    """
 VEHICLE_REF C 20
 RECORDED_AT_TS N 8 DATETIME20.
 LINE_REF C 30
@@ -70,7 +80,7 @@ ROUTE_ID C 20
 AGENCY_ID C 10
 ROUTE_SHORT_NAME C 30
 ROUTE_LONG_NAME C 120
-ROUTE_TYPE N 8 3.
+ROUTE_TYPE N 8 ROUTETYPE.
 LINE_NUMBER C 30
 LINE_NAME C 120
 TRIP_ID C 40
@@ -116,13 +126,13 @@ STOP_VERSION_ID N 8 11.
 LINE_VERSION_ID N 8 11.
 SCHED_DEP_TIME C 8
 SCHED_ARR_TIME C 8
-CALL_COUNT N 8 4.
+CALL_COUNT N 8 -
 JOURNEY_ID C 60
-SEGMENT_KM N 8 8.3
-FIRST_PING_TS N 8 DATETIME20.
-OBSERVED_ARR_TS N 8 DATETIME20.
-DISTANCE_KM N 8 8.2
-PING_COUNT N 8 6.
+SEGMENT_KM N 8 BEST12.
+FIRST_PING_TS N 8 DTDATE9.
+OBSERVED_ARR_TS N 8 TOD8.
+DISTANCE_KM N 8 COMMA12.2
+PING_COUNT N 8 -
 DATE_SK N 8 8.
 CALENDAR_DT N 8 DATE9.
 CAL_YEAR N 8 4.
@@ -141,9 +151,40 @@ VEHICLE_COUNT N 8 6.
 ON_TIME_JOURNEYS N 8 8.
 ON_TIME_PCT N 8 5.1
 AVG_DELAY_MINS N 8 8.1
-""".strip().splitlines():
+""".strip().splitlines()
+    + [line for g in GROUPS for line in g.COLS.strip().splitlines()]
+):
     _n, _t, _l, *_f = _line.split()
-    COLS[_n] = (_t, int(_l), _f[0] if _f else f"${_l}.")
+    assert _n not in COLS, ("defined twice", _n)
+    # "-" is a column with no format at all
+    _fmt = _f[0] if _f else f"${_l}."
+    COLS[_n] = (_t, int(_l), "" if _fmt == "-" else _fmt)
+
+# What each numeric format above means, written by hand from the table of
+# #209. A CHAR column is text whatever its format; "" and any format not
+# named here (BEST12., TOD8., a user format) give no kind.
+NUMERIC_KINDS = {
+    "DATE9.": "date",
+    "date9.": "date",
+    "DATETIME20.": "datetime",
+    "DTDATE9.": "datetime",
+    "1.": "number",
+    "2.": "number",
+    "4.": "number",
+    "5.1": "number",
+    "6.": "number",
+    "8.": "number",
+    "8.1": "number",
+    "11.": "number",
+    "11.6": "number",
+    "COMMA12.2": "number",
+}
+
+
+def kind_of(col: str) -> str | None:
+    typ, _, fmt = COLS[col]
+    return "text" if typ == "C" else NUMERIC_KINDS.get(fmt)
+
 
 LIBS = {
     "VEHSRC": (
@@ -177,6 +218,12 @@ LIBS = {
         "Bus Mart",
         'LIBNAME MART BASE "/sasdata/bus/mart";',
         f"/{ORG}/Data/MART",
+    ),
+    "MARTDB": (
+        "Bus Reporting",
+        "LIBNAME MARTDB ORACLE  PATH=busrpt  SCHEMA=RPT  "
+        'AUTHDOMAIN="BusRptAuth" ;',
+        f"/{ORG}/Data/Reporting",
     ),
 }
 
@@ -322,6 +369,9 @@ table(
     "VEHICLE_COUNT ON_TIME_JOURNEYS ON_TIME_PCT AVG_DELAY_MINS",
 )
 table("MART.DIM_DAY_TYPE", "DAY_TYPE IS_WEEKEND")
+for _g in GROUPS:
+    for _r, _c in _g.TABLES.items():
+        table(_r, _c)
 
 # --------------------------------------------------------------------------
 # Job spec
@@ -1342,6 +1392,9 @@ JOBS = [
         ],
     ),
 ]
+JOBS += [spec for g in GROUPS for spec in g.jobs(step)]
+BODIES = {k: f for g in GROUPS for k, f in g.BODIES.items()}
+STATEMENTS = {k: p for g in GROUPS for k, p in g.STATEMENTS.items()}
 LAYER = {"RAW": "01 RAW", "STG": "02 STG", "ODS": "03 ODS", "MART": "04 MART"}
 
 # --------------------------------------------------------------------------
@@ -1409,7 +1462,9 @@ def tlines(label, entries):
 def attrib(col, informat=False):
     t, ln, fmt = COLS[col]
     dollar = "$" if t == "C" else ""
-    s = f"attrib {col} length = {dollar}{ln} format = {fmt}"
+    s = f"attrib {col} length = {dollar}{ln}"
+    if fmt:
+        s += f" format = {fmt}"
     if informat:
         inf = (
             "ANYDTDTM19."
@@ -1427,8 +1482,9 @@ def attrib(col, informat=False):
 def sel(col, expr):
     _, ln, fmt = COLS[col]
     tail = (
-        f"length = {ln}\n            format = {fmt}\n"
-        f"            label = '{col}'"
+        f"length = {ln}\n            "
+        + (f"format = {fmt}\n            " if fmt else "")
+        + f"label = '{col}'"
     )
     if expr == col or expr.endswith("." + col):
         return f"{expr} {tail}"
@@ -1442,6 +1498,7 @@ class Job:
         self.layer = self.name.split("_")[0]
         self.id = oid("BY")
         self.work: dict[str, dict] = {}
+        self.scratch: dict[str, int] = {}
         self.edges: list[dict] = []  # step-level column edges
         self.reads: list[str] = []
         self.writes: list[str] = []
@@ -1497,7 +1554,7 @@ class Job:
     def maps_for(self, st, tgt, srcs):
         given = st["maps"].get(tgt)
         base = srcs[0] if srcs else None
-        if tgt.startswith("@"):
+        if tgt.startswith("@") or st.get("partial"):
             if given is None:
                 given = list(self.cols(base))
         else:
@@ -1510,6 +1567,9 @@ class Job:
     def resolve(self, st, srcs, aliases, maps, sname):
         done: dict[str, list] = {}
         for col, expr in maps:
+            if "feeds" in st:
+                done[col] = st["feeds"][col]
+                continue
             ins = []
             for a, c, calc in reads(st, col, expr):
                 if calc:
@@ -1542,6 +1602,8 @@ class Job:
     # ---- rendering --------------------------------------------------------
     def render(self, when: datetime) -> str:
         sp = self.spec
+        if sp.get("program"):
+            return self.render_program()
         steps_txt = []
         for st in sp["steps"]:
             steps_txt.append(self.render_step(st))
@@ -1616,6 +1678,43 @@ class Job:
                 r"\n%perfstop\(.*?\n%let etls_recnt=-1;\n", "\n", body
             )
         return "\n".join(hdr) + "\n\n" + pre + "\n" + body + tail
+
+    def render_program(self) -> str:
+        """A hand-written program: its code as it is, and the hops and
+        Statements its spec gives."""
+        out = [f"/* {self.spec['desc']}. Written by hand. */"]
+        for n, (code, writes) in enumerate(self.spec["steps"], 1):
+            out.append(code)
+            name = f"Step {n}"
+            for tgt, feeds in writes.items():
+                self.writes.append(tgt)
+                for col, used in feeds.items():
+                    self.reads += [r for r, _ in used]
+                    self.edges.append(
+                        {
+                            "step": name,
+                            "to": f"{tgt}.{col}",
+                            "from": [f"{r}.{c}" for r, c in used],
+                            "expr": col,
+                        }
+                    )
+                self.step_kind[name] = "Program"
+                # The Statement is the statement, without what leads to it.
+                (text,) = re.findall(
+                    r"(?ms)^data .*?^run;|create table [^;]*;", code
+                )
+                self.statement_text.append(
+                    {
+                        "step": name,
+                        "text": text,
+                        "table": tgt,
+                        "query_aliases": {},
+                    }
+                )
+        self.reads += self.spec.get("also_reads", [])
+        self.reads = list(dict.fromkeys(self.reads))
+        self.writes = list(dict.fromkeys(self.writes))
+        return "\n\n".join(out) + "\n"
 
     def render_step(self, st) -> str:
         kind = st["kind"]
@@ -1728,9 +1827,14 @@ class Job:
             "metrNam6=_DISROWCNT, metrDef6=Count32);",
             "",
         ]
-        body, rc = getattr(
-            self, "b_" + kind.replace(" ", "_").replace("/", "_").lower()
-        )(st, srcs, mapsets)
+        if kind in BODIES:
+            body, rc = BODIES[kind](
+                self, st, srcs, mapsets[st["tgt"][0]], COLS
+            )
+        else:
+            body, rc = getattr(
+                self, "b_" + kind.replace(" ", "_").replace("/", "_").lower()
+            )(st, srcs, mapsets)
         out.append(body)
         data = data_statement(kind, body)
         if kind == "User Written" and srcs:
@@ -1766,6 +1870,15 @@ class Job:
                     "text": block,
                     "table": self.sas(st["tgt"][0]),
                     "query_aliases": {},
+                }
+            )
+        for text in re.findall(STATEMENTS.get(kind, "(?!)"), body, re.S):
+            self.statement_text.append(
+                {
+                    "step": st["name"],
+                    "text": text,
+                    "table": self.sas(st["tgt"][0]),
+                    "query_aliases": st.get("query_aliases", {}),
                 }
             )
         for text, query_aliases in self.sql_statements(st, body, aliases):
@@ -2163,6 +2276,17 @@ class Job:
             )
         ]
         attrs = "\n      ".join(attrib(c) for c in cols)
+        # The loader's staging tables are not in the metadata; their
+        # column counts, for the log, follow from the code below.
+        self.scratch.update(
+            {
+                "WORK.ETLS_INCOMING": len(load) + 1,
+                "WORK.ETLS_CURRENT": 3,
+                "WORK.ETLS_NEW": len(load) + 3,
+                "WORK.ETLS_CLOSE": 1,
+                "WORK.ETLS_INSERT": len(cols),
+            }
+        )
         out = self.io_macros("_INPUT", srcs) + self.io_macros("_OUTPUT", [tgt])
         out += [
             "/*---- SCD Type 2 Loader  ----*/",
@@ -2252,6 +2376,7 @@ class Job:
         t = self.sas(st["tgt"][0])
         dim = self.sas(srcs[1])
         sk, bk = st["skey"], st["bk"]
+        self.scratch["WORK.ETLS_KEYED"] = len(ms[st["tgt"][0]])
         return (
             "\n".join(
                 [
@@ -2616,6 +2741,7 @@ def flow_xml(jobs: list[Job], deps: dict[str, list[str]]) -> tuple[str, str]:
 # Data dictionary text
 # --------------------------------------------------------------------------
 TABLE_DESC = {
+    **{k: v for g in GROUPS for k, v in g.TABLE_DESC.items()},
     "VEHICLE_ACTIVITY": "Vehicle positions from the SIRI-VM feed",
     "ROUTES": "Published routes, one per line (GTFS routes)",
     "TRIPS": "Scheduled trips (GTFS trips)",
@@ -2645,6 +2771,7 @@ TABLE_DESC = {
     "line and day",
 }
 COL_DESC = {
+    **{k: v for g in GROUPS for k, v in g.COL_DESC.items()},
     "VEHICLE_REF": "Vehicle identifier as the operator reports it",
     "RECORDED_AT_TS": "When the vehicle recorded its position",
     "LINE_REF": "Line as the vehicle reports it",
@@ -2913,10 +3040,33 @@ TABLES_REQUEST = f"""\
 """
 
 
+def _feature_map(fms, j, col, sources, target, expr):
+    fm = _el(fms, "FeatureMap", Id=oid("C1"), Name=col)
+    fs = _el(fm, "FeatureSources")
+    for p in sources:
+        _col(fs, j, p)
+    _col(_el(fm, "FeatureTargets"), j, target)
+    if expr and expr != col and not expr.endswith("." + col):
+        _el(
+            _el(fm, "SourceCode"),
+            "TextStore",
+            Id=oid("CE"),
+            Name=f"{col} expression",
+            StoredText=expr,
+        )
+
+
 def jobs_xml(jobs: list[Job], when: datetime) -> str:
     root, objs = _envelope("Job")
     ts = when.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     for j in jobs:
+        if j.name == forms_jobs.FIRST_JOB:
+            # An older column no job names got its ID from the dictionary:
+            # hand those out before these jobs take any, so none moves.
+            for ref, t in TABLES.items():
+                if ref not in forms_jobs.TABLES:
+                    for c in t["cols"]:
+                        col_id(f"{ref}.{c}")
         je = _el(
             objs,
             "Job",
@@ -2968,23 +3118,22 @@ def jobs_xml(jobs: list[Job], when: datetime) -> str:
             fms = _el(cm, "FeatureMaps")
             for e in (e for e in j.edges if e["step"] == st["name"]):
                 col = e["to"].rsplit(".", 1)[1]
-                fm = _el(fms, "FeatureMap", Id=oid("C1"), Name=col)
-                fs = _el(fm, "FeatureSources")
-                for p in e["from"]:
-                    _col(fs, j, p)
-                _col(_el(fm, "FeatureTargets"), j, e["to"])
-                if (
-                    e["expr"]
-                    and e["expr"] != col
-                    and not e["expr"].endswith("." + col)
-                ):
-                    _el(
-                        _el(fm, "SourceCode"),
-                        "TextStore",
-                        Id=oid("CE"),
-                        Name=f"{col} expression",
-                        StoredText=e["expr"],
-                    )
+                if "feeds" in st:
+                    # One mapping per input column, none sharing a rule
+                    # unless the step computes: a union has no one rule.
+                    for p in e["from"]:
+                        read = p.rsplit(".", 1)[1]
+                        if st.get("partial"):
+                            # The expression as the code has it.
+                            rules = st.get("rules", {})
+                            rule = rules.get((col, read), e["expr"])
+                        elif "(" in (e["expr"] or ""):
+                            rule = e["expr"]
+                        else:
+                            rule = read
+                        _feature_map(fms, j, col, [p], e["to"], rule)
+                    continue
+                _feature_map(fms, j, col, e["from"], e["to"], e["expr"])
             if st.get("code"):
                 _el(
                     _el(cm, "SourceCode"),
@@ -3116,6 +3265,20 @@ def tables_xml(when: datetime) -> str:
     return _tail(root)
 
 
+def columns_export(path: Path) -> None:
+    """Every table of the data dictionary as `dictionary.columns` lists it,
+    for `sas-parse --columns`."""
+    rows = []
+    for ref, t in TABLES.items():
+        lib, name = ref.split(".")
+        for n, c in enumerate(t["cols"], 1):
+            typ, ln, fmt = COLS[c]
+            kind = "char" if typ == "C" else "num"
+            rows.append([lib, name, "DATA", c, kind, ln, n, fmt, COL_DESC[c]])
+    header = "libname memname memtype name type length varnum format label"
+    _csv(path, header.split(), rows)
+
+
 # --------------------------------------------------------------------------
 # Logs (simulated batch run of each deployed job)
 # --------------------------------------------------------------------------
@@ -3197,6 +3360,8 @@ def _times(rng: int) -> list[str]:
 
 def _ncols(job, name):
     up = name.upper()
+    if up in job.scratch:
+        return job.scratch[up]
     for r, w in job.work.items():
         if w["name"].upper() == up and w["cols"]:
             return len(w["cols"])
@@ -3212,6 +3377,8 @@ def _step_notes(job, block: list[str], counts: dict, n: int) -> list[str]:
     if low.startswith("proc sql"):
         for stmt in text.split(";"):
             s = " ".join(stmt.split())
+            if s.lower().startswith(("connect ", "execute ", "disconnect ")):
+                continue  # a database gives no row counts back
             m = re.search(r"create view (\S+)", s, re.I)
             if m:
                 src = re.search(r"\bfrom (\S+)", s, re.I)
@@ -3360,6 +3527,10 @@ def _step_notes(job, block: list[str], counts: dict, n: int) -> list[str]:
             ):
                 k = read // 250
             counts[name] = k
+            # SAS states no column count for a table changed in place
+            if re.search(rf"\bmodify\s+{re.escape(o)}\b", text, re.I):
+                out.append(f"NOTE: The data set {name} has been updated.")
+                continue
             out.append(
                 f"NOTE: The data set {name} has {k} observations "
                 f"and {_ncols(job, name)} variables."
@@ -3428,6 +3599,9 @@ def sim_log(job: Job, code: str) -> str:
         if m:
             mv[m[1].upper()] = _evalmv(m[2], mv)
             continue
+        m = re.search(r'select "([\w.]+)" into :(\w+)', s, re.I)
+        if m:
+            mv[m[2].upper()] = m[1]
         m = re.match(r"%put\s+(.*);$", s, re.I)
         if m:
             msg = re.sub(r"%str\((.*)\)", r"\1", m[1])
@@ -3759,6 +3933,9 @@ KIND_FLOOR = {
     "Surrogate Key Generator": 1,
     "User Written": 2,
 }
+for _g in GROUPS:
+    LINEAGE_CHECKS.update(_g.LINEAGE_CHECKS)
+    KIND_FLOOR.update(_g.KIND_FLOOR)
 APPEND_FLOOR = 3
 
 
@@ -3834,6 +4011,63 @@ def _clean(text: str) -> str:
     return "\n".join(x.rstrip() for x in text.splitlines()) + "\n"
 
 
+# What one row of each mart table stands for, worked out by hand from the
+# code that writes it: the columns no two rows share, or None where the code
+# does not show them.
+GRAINS = {
+    # DI jobs
+    "MART.DIM_DATE": ["CALENDAR_DT"],
+    "MART.DIM_OPERATOR": ["NOC_CODE"],
+    "MART.DIM_LINE": ["LINE_SK"],
+    "MART.DIM_LINE_OPERATOR": None,
+    "MART.DIM_STOP": ["ATCO_CODE"],  # the loader's business key
+    "MART.DIM_DAY_TYPE": ["DAY_TYPE"],
+    "MART.FACT_JOURNEY": ["JOURNEY_ID"],
+    # its `group by`
+    "MART.LINE_PUNCTUALITY_DAILY": [
+        "CALENDAR_DT",
+        "DAY_TYPE",
+        "LINE_NUMBER",
+        "OPERATOR_NAME",
+    ],
+    "MART.PING_AUDIT": None,
+    "MART.SEARCH_NAME": None,
+    "MART.LINE_DAY_TYPE_SUMMARY": ["LINE_NUMBER", "DAY_TYPE"],  # nway
+    "MART.LINE_DAY_TYPE_PROFILE": ["LINE_NUMBER"],  # transposed by line
+    "MART.OPERATOR_DIRECTORY": ["NOC_CODE"],  # inserts only new codes
+    "MART.OPERATOR_AREAS": ["NOC_CODE"],  # one per operator
+    "MART.OPERATOR_CHECKED": ["NOC_CODE"],  # operators, filtered
+    "MART.OPERATOR_CURRENT": ["NOC_CODE"],  # the SCD 1 business key
+    "MART.LINE_ON_TIME_PERIOD": None,  # two operators can share a line
+    "MART.LINE_LOAD_PROFILE": None,
+    "MART.LINE_RUNNING": None,
+    "MART.JOURNEY_BOARD": ["JOURNEY_ID"],
+    "MART.OPERATOR_SEEN": ["OPERATOR_REF"],  # a hash keeps one of each
+    "MARTDB.LINE_DAY_STAGE": None,
+    "MARTDB.LINE_BOARD": ["LINE_NUMBER"],  # merged on it
+    "MARTDB.LINE_BOARD_HISTORY": None,
+    # Programs written by hand
+    "MART.TRIP_LOADS": None,  # a merge shows no unique column
+    "MART.DAY_COUNTS": None,
+    "MART.DAY_RUNNING": None,
+    "MART.LINE_BRANDS": None,
+    "MART.BRAND_LIST": ["NOC_CODE"],
+    "MART.STOPS_SEEN": ["SEEN_ATCO"],
+    "MART.STOPS_UNSEEN": ["UNSEEN_ATCO"],
+    "MART.OPERATORS_RUNNING": ["RUNNING_NOC"],
+    "MART.OPERATORS_IDLE": ["IDLE_NOC"],
+    "MART.LINE_OPERATOR_KEYS": None,
+    "MART.PICKED_STOPS": None,
+    "MART.PICKED_OPERATORS": None,
+    "MART.PICKED_TRIPS": None,
+    "MART.STOP_AREAS": None,
+    "MART.STOP_LABELS": None,
+    "MART.OPERATOR_LABELS": None,
+    "MART.JOURNEY_VEHICLES": None,
+    "MART.LOAD_CONTROL": None,
+}
+
+
 def main() -> None:
     (HERE / "jobs").mkdir(exist_ok=True)
     (HERE / "flow").mkdir(exist_ok=True)
@@ -3850,15 +4084,22 @@ def main() -> None:
         j.statements = locate_statements(j, j.code)
         jobs.append(j)
 
+    includes = HERE / "jobs" / "includes"
+    includes.mkdir(exist_ok=True)
+    for name, text in forms_jobs.INCLUDES.items():
+        (includes / name).write_text(text)
+
+    # Only DI jobs are deployed: metadata, the flow and logs know no other.
+    di = [j for j in jobs if not j.spec.get("program")]
     writer = {}
-    for j in jobs:
+    for j in di:
         for t in j.writes:
             writer.setdefault(t, j.name)
     deps = {
         j.name: sorted(
             {writer[t] for t in j.reads if t in writer and writer[t] != j.name}
         )
-        for j in jobs
+        for j in di
     }
 
     lineage = {
@@ -3872,12 +4113,32 @@ def main() -> None:
             ),
             "reads": j.reads,
             "writes": j.writes,
-            "trigger": dict(
-                zip(("text", "type"), trigger_of(deps[j.name]), strict=True)
+            **(
+                {
+                    "trigger": dict(
+                        zip(
+                            ("text", "type"),
+                            trigger_of(deps[j.name]),
+                            strict=True,
+                        )
+                    )
+                }
+                if j.name in deps
+                else {}
             ),
             "columns": collapse(j),
             "steps": j.edges,
             "statements": j.statements,
+            **(
+                {
+                    "gaps": [
+                        {"to": to, "variable": v}
+                        for to, v in j.spec["gaps"].items()
+                    ]
+                }
+                if "gaps" in j.spec
+                else {}
+            ),
             **(
                 {
                     "log_only": [
@@ -3889,23 +4150,34 @@ def main() -> None:
                 else {}
             ),
         }
+    lineage["grains"] = GRAINS
+    lineage["column_formats"] = {
+        f"{ref}.{c}": {"length": COLS[c][1]}
+        | ({"format": COLS[c][2]} if COLS[c][2] else {})
+        | ({"kind": kind_of(c)} if kind_of(c) else {})
+        # The column's `Desc` in the metadata; no code gives a better one.
+        | {"label": COL_DESC[c]}
+        for ref, t in TABLES.items()
+        for c in t["cols"]
+    }
     (HERE / "expected_lineage.json").write_text(
         json.dumps(lineage, indent=2) + "\n"
     )
-    req, resp = flow_xml(jobs, deps)
+    req, resp = flow_xml(di, deps)
     (HERE / "flow" / f"{FLOW}.request.xml").write_text(req)
     (HERE / "flow" / f"{FLOW}.response.xml").write_text(resp)
 
     md = HERE / "metadata"
     md.mkdir(exist_ok=True)
     (md / "jobs.request.xml").write_text(JOBS_REQUEST)
-    (md / "jobs.response.xml").write_text(jobs_xml(jobs, base))
+    (md / "jobs.response.xml").write_text(jobs_xml(di, base))
     (md / "tables.request.xml").write_text(TABLES_REQUEST)
     (md / "tables.response.xml").write_text(tables_xml(base))
-    run_folder(jobs, deps, base)
+    run_folder(di, deps, base)
+    columns_export(HERE / f"{ESTATE}_columns_export.csv")
     logs = HERE / "logs"
     logs.mkdir(exist_ok=True)
-    for j in jobs:
+    for j in di:
         stamp = (RUN + timedelta(minutes=j.n)).strftime("%Y.%m.%d_%H.%M.%S")
         (logs / f"{j.name}_{stamp}.log").write_text(_clean(sim_log(j, j.code)))
     mapping_xlsx(jobs, DRIFT, HERE / f"{ESTATE}_mapping_spec.xlsx")
@@ -3932,7 +4204,9 @@ def main() -> None:
         assert want <= up(node), (node, up(node))
     for name, want in DEPENDENCY_CHECKS.items():
         assert deps[name] == want, (name, deps[name])
-    steps = [st for spec in JOBS for st in spec["steps"]]
+    steps = [
+        st for spec in JOBS if not spec.get("program") for st in spec["steps"]
+    ]
     for kind, floor in KIND_FLOOR.items():
         used = sum(st["kind"] == kind for st in steps)
         assert used >= floor, (kind, used, floor)

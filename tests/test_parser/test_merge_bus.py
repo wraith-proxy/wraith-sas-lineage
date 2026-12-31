@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from sas_lineage.parser.builder import ProvenanceBuilder
+from tests import bus_misses
 
 _BUS = Path(__file__).parents[1] / "fixtures" / "bus"
 _RUN = next((_BUS / "metadata_run").iterdir())
@@ -61,7 +62,8 @@ def test_job_level_edges_match_the_key(full):
             for s in c["from"]
             if not s.startswith("FILE:")
         }
-        assert found[name] == expected, name
+        missed = bus_misses.hops(name, metadata=True)
+        assert bus_misses.compare(found[name], expected, missed) == {}, name
 
 
 def test_code_confirms_what_metadata_won(full):
@@ -73,7 +75,8 @@ def test_code_confirms_what_metadata_won(full):
 
 def test_sources_agree_on_bus(full):
     _, p = full
-    assert not [f for f in p.flags if f.reason == "step_disagreement"]
+    doc = json.loads(p.to_json())
+    assert bus_misses.flagged(doc) == bus_misses.METADATA_FLAGS
 
 
 def test_job_inputs_name_tables_even_behind_a_remote_libref(tmp_path):

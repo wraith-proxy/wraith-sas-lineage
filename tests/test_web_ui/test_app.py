@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from sas_lineage.schema_mapper.loader import _DEFAULT_DDL
 from sas_lineage.web_ui.app import create_app
 
 _SEED = """
@@ -14,7 +15,7 @@ VALUES
     ('tbl_src', 'CUSTOMER', 'RAWLIB', 'V9', '/raw', 'RAW', 0, 0),
     ('tbl_mart', 'CUST_MART', 'MARTLIB', 'V9', '/mart', 'MART', 0, 0),
     ('tbl_int', 'W99STAGE', 'work', 'BASE', '', 'RAW', 0, 1);
-INSERT INTO columns VALUES
+INSERT INTO columns (id, table_id, name, layer, data_type, nullable) VALUES
     ('col_src', 'tbl_src', 'CUST_ID', 'RAW', 'num', 1),
     ('col_mart', 'tbl_mart', 'CUST_ID', 'MART', 'num', 1),
     ('col_int', 'tbl_int', 'CUST_ID', 'RAW', 'num', 1);
@@ -32,9 +33,7 @@ VALUES
 def db_path(tmp_path: Path) -> Path:
     db = tmp_path / "test.db"
     conn = sqlite3.connect(db)
-    ddl_path = Path(__file__).parent.parent.parent / "schema" / "turso.sql"
-    if ddl_path.exists():
-        conn.executescript(ddl_path.read_text())
+    conn.executescript(_DEFAULT_DDL.read_text())
     conn.executescript(_SEED)
     conn.commit()
     conn.close()

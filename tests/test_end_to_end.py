@@ -106,9 +106,11 @@ def test_full_pipeline_emits_and_renders(tmp_path: Path):
 
     mart_contract = next(contracts.glob("MART.SALES_FACT.yml"))
     contract = yaml.safe_load(mart_contract.read_text())
-    assert contract["schema"]["columns"], "contract should carry columns"
-    assert contract["owner"] == "Sales Team"
-    assert contract["quality"], "quality rules should attach to the contract"
+    (table,) = contract["schema"]
+    assert table["properties"], "contract should carry columns"
+    assert contract["team"] == {"name": "Sales Team"}
+    (rule,) = (r for p in table["properties"] for r in p.get("quality", []))
+    assert rule["description"] == "FINAL_AMT >= 0"
 
     # Tool 3: the provenance page renders the real chain.
     app = create_app(db)

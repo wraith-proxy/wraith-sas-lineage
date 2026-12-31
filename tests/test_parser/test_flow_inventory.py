@@ -152,8 +152,12 @@ def test_bus_inventory_groups_the_estate_into_two_flows(tmp_path):
     assert jobs["STG_TRIPS"]["flow_names"] == ["FL_BUS_LOAD", "FL_BUS_MART"]
     inv = report["flow_inventory"]
     assert inv["jobs_without_code"] == ["MART_DIM_DAY_TYPE"]
-    assert inv["code_files_in_no_flow"] == []
-    assert inv["flows"]["FL_BUS_MART"] == {"jobs": 13, "with_code": 12}
+    # Hand-written programs are in no flow.
+    key = json.loads((_BUS / "expected_lineage.json").read_text())
+    assert inv["code_files_in_no_flow"] == sorted(
+        f"{name}.sas" for name, j in key["jobs"].items() if "trigger" not in j
+    )
+    assert inv["flows"]["FL_BUS_MART"] == {"jobs": 28, "with_code": 27}
 
 
 def test_inventory_merges_with_the_metadata_run(tmp_path):

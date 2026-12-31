@@ -61,7 +61,7 @@
         <Column Id="A5BUSCO1.BK00000Z" Name="AGENCY_ID" SASColumnName="AGENCY_ID" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Timetable agency identifier" />
         <Column Id="A5BUSCO1.BK000010" Name="ROUTE_SHORT_NAME" SASColumnName="ROUTE_SHORT_NAME" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Route short name as published" />
         <Column Id="A5BUSCO1.BK000011" Name="ROUTE_LONG_NAME" SASColumnName="ROUTE_LONG_NAME" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Route long name as published" />
-        <Column Id="A5BUSCO1.BK000012" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="3." Desc="GTFS route type; 3 is bus" />
+        <Column Id="A5BUSCO1.BK000012" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="ROUTETYPE." Desc="GTFS route type; 3 is bus" />
       </Columns>
       <TablePackage>
         <SASLibrary Id="A5BUSCO1.B6000001" Name="Bus Timetable" Libref="TTSRC" Engine="ORACLE" />
@@ -76,7 +76,7 @@
         <Column Id="A5BUSCO1.BK000014" Name="AGENCY_ID" SASColumnName="AGENCY_ID" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Timetable agency identifier" />
         <Column Id="A5BUSCO1.BK000015" Name="ROUTE_SHORT_NAME" SASColumnName="ROUTE_SHORT_NAME" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Route short name as published" />
         <Column Id="A5BUSCO1.BK000016" Name="ROUTE_LONG_NAME" SASColumnName="ROUTE_LONG_NAME" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Route long name as published" />
-        <Column Id="A5BUSCO1.BK000017" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="3." Desc="GTFS route type; 3 is bus" />
+        <Column Id="A5BUSCO1.BK000017" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="ROUTETYPE." Desc="GTFS route type; 3 is bus" />
         <Column Id="A5BUSCO1.BK000018" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
       </Columns>
       <TablePackage>
@@ -309,7 +309,7 @@
         <Column Id="A5BUSCO1.BK00004C" Name="AGENCY_ID" SASColumnName="AGENCY_ID" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Timetable agency identifier" />
         <Column Id="A5BUSCO1.BK00004D" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
         <Column Id="A5BUSCO1.BK00004E" Name="LINE_NAME" SASColumnName="LINE_NAME" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Line name, proper case" />
-        <Column Id="A5BUSCO1.BK00004F" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="3." Desc="GTFS route type; 3 is bus" />
+        <Column Id="A5BUSCO1.BK00004F" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="ROUTETYPE." Desc="GTFS route type; 3 is bus" />
       </Columns>
       <TablePackage>
         <SASLibrary Id="A5BUSCO1.B8000001" Name="Bus Staging" Libref="STG" Engine="BASE" />
@@ -414,7 +414,7 @@
         <Column Id="A5BUSCO1.BK00005L" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
         <Column Id="A5BUSCO1.BK00005M" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
         <Column Id="A5BUSCO1.BK00005N" Name="LINE_NAME" SASColumnName="LINE_NAME" SASColumnType="C" SASColumnLength="120" SASFormat="$120." Desc="Line name, proper case" />
-        <Column Id="A5BUSCO1.BK00005O" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="3." Desc="GTFS route type; 3 is bus" />
+        <Column Id="A5BUSCO1.BK00005O" Name="ROUTE_TYPE" SASColumnName="ROUTE_TYPE" SASColumnType="N" SASColumnLength="8" SASFormat="ROUTETYPE." Desc="GTFS route type; 3 is bus" />
         <Column Id="A5BUSCO1.BK00005P" Name="RECORD_DIGEST" SASColumnName="RECORD_DIGEST" SASColumnType="C" SASColumnLength="32" SASFormat="$32." Desc="MD5 of the tracked columns, for change detection" />
         <Column Id="A5BUSCO1.BK00005Q" Name="VALID_FROM_DTTM" SASColumnName="VALID_FROM_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid from" />
         <Column Id="A5BUSCO1.BK00005R" Name="VALID_TO_DTTM" SASColumnName="VALID_TO_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Version valid to; 31DEC9999 for the current version" />
@@ -441,7 +441,7 @@
         <Column Id="A5BUSCO1.BK000062" Name="OPERATING_DAYS" SASColumnName="OPERATING_DAYS" SASColumnType="C" SASColumnLength="7" SASFormat="$7." Desc="Seven 0/1 flags, Monday first" />
         <Column Id="A5BUSCO1.BK000063" Name="SCHED_DEP_TIME" SASColumnName="SCHED_DEP_TIME" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Scheduled departure from the first stop, HH:MM:SS" />
         <Column Id="A5BUSCO1.BK000064" Name="SCHED_ARR_TIME" SASColumnName="SCHED_ARR_TIME" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Scheduled arrival at the last stop, HH:MM:SS" />
-        <Column Id="A5BUSCO1.BK000065" Name="CALL_COUNT" SASColumnName="CALL_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="4." Desc="Number of scheduled calls on the trip" />
+        <Column Id="A5BUSCO1.BK000065" Name="CALL_COUNT" SASColumnName="CALL_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="" Desc="Number of scheduled calls on the trip" />
         <Column Id="A5BUSCO1.BK000066" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
       </Columns>
       <TablePackage>
@@ -460,10 +460,10 @@
         <Column Id="A5BUSCO1.BK00006J" Name="SERVICE_DT" SASColumnName="SERVICE_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Operating day of the journey" />
         <Column Id="A5BUSCO1.BK00006K" Name="DESTINATION_REF" SASColumnName="DESTINATION_REF" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="ATCO code of the journey's last stop" />
         <Column Id="A5BUSCO1.BK00006L" Name="DEST_AIMED_ARR_TS" SASColumnName="DEST_AIMED_ARR_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Scheduled arrival at the last stop" />
-        <Column Id="A5BUSCO1.BK00006M" Name="FIRST_PING_TS" SASColumnName="FIRST_PING_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="First position recorded on the journey" />
-        <Column Id="A5BUSCO1.BK00006N" Name="OBSERVED_ARR_TS" SASColumnName="OBSERVED_ARR_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Last position recorded on the journey" />
-        <Column Id="A5BUSCO1.BK00006O" Name="DISTANCE_KM" SASColumnName="DISTANCE_KM" SASColumnType="N" SASColumnLength="8" SASFormat="8.2" Desc="Distance travelled on the journey, km" />
-        <Column Id="A5BUSCO1.BK00006P" Name="PING_COUNT" SASColumnName="PING_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Positions recorded on the journey" />
+        <Column Id="A5BUSCO1.BK00006M" Name="FIRST_PING_TS" SASColumnName="FIRST_PING_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DTDATE9." Desc="First position recorded on the journey" />
+        <Column Id="A5BUSCO1.BK00006N" Name="OBSERVED_ARR_TS" SASColumnName="OBSERVED_ARR_TS" SASColumnType="N" SASColumnLength="8" SASFormat="TOD8." Desc="Last position recorded on the journey" />
+        <Column Id="A5BUSCO1.BK00006O" Name="DISTANCE_KM" SASColumnName="DISTANCE_KM" SASColumnType="N" SASColumnLength="8" SASFormat="COMMA12.2" Desc="Distance travelled on the journey, km" />
+        <Column Id="A5BUSCO1.BK00006P" Name="PING_COUNT" SASColumnName="PING_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="" Desc="Positions recorded on the journey" />
         <Column Id="A5BUSCO1.BK00006Q" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
       </Columns>
       <TablePackage>
@@ -481,7 +481,7 @@
         <Column Id="A5BUSCO1.BK00006A" Name="LATITUDE" SASColumnName="LATITUDE" SASColumnType="N" SASColumnLength="8" SASFormat="11.6" Desc="Latitude, WGS84 degrees" />
         <Column Id="A5BUSCO1.BK00006B" Name="LONGITUDE" SASColumnName="LONGITUDE" SASColumnType="N" SASColumnLength="8" SASFormat="11.6" Desc="Longitude, WGS84 degrees" />
         <Column Id="A5BUSCO1.BK00006C" Name="BEARING" SASColumnName="BEARING" SASColumnType="N" SASColumnLength="8" SASFormat="5.1" Desc="Heading in degrees clockwise from north" />
-        <Column Id="A5BUSCO1.BK00006D" Name="SEGMENT_KM" SASColumnName="SEGMENT_KM" SASColumnType="N" SASColumnLength="8" SASFormat="8.3" Desc="Haversine km from the journey's previous ping" />
+        <Column Id="A5BUSCO1.BK00006D" Name="SEGMENT_KM" SASColumnName="SEGMENT_KM" SASColumnType="N" SASColumnLength="8" SASFormat="BEST12." Desc="Haversine km from the journey's previous ping" />
         <Column Id="A5BUSCO1.BK00006E" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
       </Columns>
       <TablePackage>
@@ -584,10 +584,10 @@
         <Column Id="A5BUSCO1.BK00007T" Name="TRIP_ID" SASColumnName="TRIP_ID" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Timetable trip identifier" />
         <Column Id="A5BUSCO1.BK00007U" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Vehicle identifier as the operator reports it" />
         <Column Id="A5BUSCO1.BK00007V" Name="DEST_AIMED_ARR_TS" SASColumnName="DEST_AIMED_ARR_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Scheduled arrival at the last stop" />
-        <Column Id="A5BUSCO1.BK00007W" Name="OBSERVED_ARR_TS" SASColumnName="OBSERVED_ARR_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="Last position recorded on the journey" />
+        <Column Id="A5BUSCO1.BK00007W" Name="OBSERVED_ARR_TS" SASColumnName="OBSERVED_ARR_TS" SASColumnType="N" SASColumnLength="8" SASFormat="TOD8." Desc="Last position recorded on the journey" />
         <Column Id="A5BUSCO1.BK00007X" Name="DELAY_MINS" SASColumnName="DELAY_MINS" SASColumnType="N" SASColumnLength="8" SASFormat="8.1" Desc="Minutes late at the destination; negative is early" />
-        <Column Id="A5BUSCO1.BK00007Y" Name="DISTANCE_KM" SASColumnName="DISTANCE_KM" SASColumnType="N" SASColumnLength="8" SASFormat="8.2" Desc="Distance travelled on the journey, km" />
-        <Column Id="A5BUSCO1.BK00007Z" Name="PING_COUNT" SASColumnName="PING_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Positions recorded on the journey" />
+        <Column Id="A5BUSCO1.BK00007Y" Name="DISTANCE_KM" SASColumnName="DISTANCE_KM" SASColumnType="N" SASColumnLength="8" SASFormat="COMMA12.2" Desc="Distance travelled on the journey, km" />
+        <Column Id="A5BUSCO1.BK00007Z" Name="PING_COUNT" SASColumnName="PING_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="" Desc="Positions recorded on the journey" />
       </Columns>
       <TablePackage>
         <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
@@ -619,6 +619,459 @@
       <Columns>
         <Column Id="A5BUSCO1.BK000089" Name="DAY_TYPE" SASColumnName="DAY_TYPE" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Timetable day type: Weekday, Saturday or Sunday" />
         <Column Id="A5BUSCO1.BK00008A" Name="IS_WEEKEND" SASColumnName="IS_WEEKEND" SASColumnType="C" SASColumnLength="1" SASFormat="$1." Desc="Y on Saturday and Sunday" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00000Z" Name="PING_AUDIT" SASTableName="PING_AUDIT" Desc="Every ping received, accepted or rejected" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00008B" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Vehicle identifier as the operator reports it" />
+        <Column Id="A5BUSCO1.BK00008C" Name="RECORDED_AT_TS" SASColumnName="RECORDED_AT_TS" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the vehicle recorded its position" />
+        <Column Id="A5BUSCO1.BK00008D" Name="LATITUDE" SASColumnName="LATITUDE" SASColumnType="N" SASColumnLength="8" SASFormat="11.6" Desc="Latitude, WGS84 degrees" />
+        <Column Id="A5BUSCO1.BK00008E" Name="LONGITUDE" SASColumnName="LONGITUDE" SASColumnType="N" SASColumnLength="8" SASFormat="11.6" Desc="Longitude, WGS84 degrees" />
+        <Column Id="A5BUSCO1.BK00008F" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code of the running operator" />
+        <Column Id="A5BUSCO1.BK00008G" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000010" Name="SEARCH_NAME" SASTableName="SEARCH_NAME" Desc="Stops, operators and lines by name, for search" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00008H" Name="SEARCH_CODE" SASColumnName="SEARCH_CODE" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Stop, operator or line code" />
+        <Column Id="A5BUSCO1.BK00008I" Name="SEARCH_NAME" SASColumnName="SEARCH_NAME" SASColumnType="C" SASColumnLength="100" SASFormat="$100." Desc="Name to search on" />
+        <Column Id="A5BUSCO1.BK00008J" Name="SEARCH_AREA" SASColumnName="SEARCH_AREA" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Locality or traffic region" />
+        <Column Id="A5BUSCO1.BK00008K" Name="ROUTE_ID" SASColumnName="ROUTE_ID" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Timetable route identifier" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000011" Name="LINE_DAY_TYPE_SUMMARY" SASTableName="LINE_DAY_TYPE_SUMMARY" Desc="Average day of each line by day type" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00008L" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK00008M" Name="DAY_TYPE" SASColumnName="DAY_TYPE" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Timetable day type: Weekday, Saturday or Sunday" />
+        <Column Id="A5BUSCO1.BK00008N" Name="AVG_JOURNEYS" SASColumnName="AVG_JOURNEYS" SASColumnType="N" SASColumnLength="8" SASFormat="8.1" Desc="Journeys on an average day" />
+        <Column Id="A5BUSCO1.BK00008O" Name="AVG_VEHICLES" SASColumnName="AVG_VEHICLES" SASColumnType="N" SASColumnLength="8" SASFormat="8.1" Desc="Vehicles on an average day" />
+        <Column Id="A5BUSCO1.BK00008P" Name="BEST_ON_TIME_PCT" SASColumnName="BEST_ON_TIME_PCT" SASColumnType="N" SASColumnLength="8" SASFormat="5.1" Desc="Best daily on-time share" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000012" Name="LINE_DAY_TYPE_PROFILE" SASTableName="LINE_DAY_TYPE_PROFILE" Desc="Day types side by side for each line" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00008Q" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK00008R" Name="MEASURE_NAME" SASColumnName="MEASURE_NAME" SASColumnType="C" SASColumnLength="32" SASFormat="$32." Desc="Which measure the row holds" />
+        <Column Id="A5BUSCO1.BK00008S" Name="ON_SATURDAY" SASColumnName="ON_SATURDAY" SASColumnType="N" SASColumnLength="8" SASFormat="8.1" Desc="Value on Saturdays" />
+        <Column Id="A5BUSCO1.BK00008T" Name="ON_SUNDAY" SASColumnName="ON_SUNDAY" SASColumnType="N" SASColumnLength="8" SASFormat="8.1" Desc="Value on Sundays" />
+        <Column Id="A5BUSCO1.BK00008U" Name="ON_WEEKDAY" SASColumnName="ON_WEEKDAY" SASColumnType="N" SASColumnLength="8" SASFormat="8.1" Desc="Value on weekdays" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000013" Name="LINE_DAY_STAGE" SASTableName="LINE_DAY_STAGE" Desc="Daily line figures, staged in the database" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00008Z" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK000090" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+        <Column Id="A5BUSCO1.BK000091" Name="CALENDAR_DT" SASColumnName="CALENDAR_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Calendar date" />
+        <Column Id="A5BUSCO1.BK000092" Name="JOURNEY_COUNT" SASColumnName="JOURNEY_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Distinct observed journeys" />
+        <Column Id="A5BUSCO1.BK000093" Name="LATE_JOURNEYS" SASColumnName="LATE_JOURNEYS" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys outside the on-time window" />
+        <Column Id="A5BUSCO1.BK000094" Name="ON_TIME_PCT" SASColumnName="ON_TIME_PCT" SASColumnType="N" SASColumnLength="8" SASFormat="5.1" Desc="On-time journeys as a percentage of all journeys" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B11000001" Name="Bus Reporting" Libref="MARTDB" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00006" Name="Reporting" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000014" Name="LINE_BOARD" SASTableName="LINE_BOARD" Desc="One row per line for the reporting board" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK000095" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK000096" Name="LINE_LABEL" SASColumnName="LINE_LABEL" SASColumnType="C" SASColumnLength="100" SASFormat="$100." Desc="Name the board shows for the line" />
+        <Column Id="A5BUSCO1.BK000097" Name="FIRST_SERVICE_DT" SASColumnName="FIRST_SERVICE_DT" SASColumnType="N" SASColumnLength="8" SASFormat="date9." Desc="First service day on the board" />
+        <Column Id="A5BUSCO1.BK000098" Name="LAST_SERVICE_DT" SASColumnName="LAST_SERVICE_DT" SASColumnType="N" SASColumnLength="8" SASFormat="date9." Desc="Latest service day on the board" />
+        <Column Id="A5BUSCO1.BK000099" Name="TOTAL_JOURNEYS" SASColumnName="TOTAL_JOURNEYS" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys since the line joined the board" />
+        <Column Id="A5BUSCO1.BK00009A" Name="LATE_JOURNEYS" SASColumnName="LATE_JOURNEYS" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys outside the on-time window" />
+        <Column Id="A5BUSCO1.BK00009B" Name="BEST_ON_TIME_PCT" SASColumnName="BEST_ON_TIME_PCT" SASColumnType="N" SASColumnLength="8" SASFormat="5.1" Desc="Best daily on-time share" />
+        <Column Id="A5BUSCO1.BK00009R" Name="BOARD_STATUS" SASColumnName="BOARD_STATUS" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Whether the last load added or updated the row" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B11000001" Name="Bus Reporting" Libref="MARTDB" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00006" Name="Reporting" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000015" Name="LINE_BOARD_HISTORY" SASTableName="LINE_BOARD_HISTORY" Desc="The board as it stood after each load" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00009S" Name="SNAPSHOT_DT" SASColumnName="SNAPSHOT_DT" SASColumnType="N" SASColumnLength="8" SASFormat="date9." Desc="Day the board was copied" />
+        <Column Id="A5BUSCO1.BK00009C" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK00009D" Name="LINE_LABEL" SASColumnName="LINE_LABEL" SASColumnType="C" SASColumnLength="100" SASFormat="$100." Desc="Name the board shows for the line" />
+        <Column Id="A5BUSCO1.BK00009E" Name="TOTAL_JOURNEYS" SASColumnName="TOTAL_JOURNEYS" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys since the line joined the board" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B11000001" Name="Bus Reporting" Libref="MARTDB" Engine="ORACLE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00006" Name="Reporting" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000016" Name="OPERATOR_DIRECTORY" SASTableName="OPERATOR_DIRECTORY" Desc="Every operator ever seen, kept up to date" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00008V" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK00008W" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+        <Column Id="A5BUSCO1.BK00008X" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Traffic commissioner region of the licence" />
+        <Column Id="A5BUSCO1.BK00008Y" Name="LINE_COUNT" SASColumnName="LINE_COUNT" SASColumnType="N" SASColumnLength="8" SASFormat="6." Desc="Lines the operator runs" />
+        <Column Id="A5BUSCO1.BK00009T" Name="DIRECTORY_STATUS" SASColumnName="DIRECTORY_STATUS" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Whether the operator is listed today" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000017" Name="OPERATOR_CURRENT" SASTableName="OPERATOR_CURRENT" Desc="Operators as they are now (type 1)" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00009F" Name="OPERATOR_KEY" SASColumnName="OPERATOR_KEY" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Generated key of the operator" />
+        <Column Id="A5BUSCO1.BK00009G" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK00009H" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+        <Column Id="A5BUSCO1.BK00009I" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Traffic commissioner region of the licence" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000018" Name="LINE_ON_TIME_PERIOD" SASTableName="LINE_ON_TIME_PERIOD" Desc="When each on-time figure of a line applied" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00009J" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK00009K" Name="ON_TIME_PCT" SASColumnName="ON_TIME_PCT" SASColumnType="N" SASColumnLength="8" SASFormat="5.1" Desc="On-time journeys as a percentage of all journeys" />
+        <Column Id="A5BUSCO1.BK00009L" Name="EFF_FROM_DT" SASColumnName="EFF_FROM_DT" SASColumnType="N" SASColumnLength="8" SASFormat="date9." Desc="First day the figure applies" />
+        <Column Id="A5BUSCO1.BK00009M" Name="EFF_TO_DT" SASColumnName="EFF_TO_DT" SASColumnType="N" SASColumnLength="8" SASFormat="date9." Desc="Last day the figure applies" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG000019" Name="OPERATOR_CHECKED" SASTableName="OPERATOR_CHECKED" Desc="Operators after the quality checks" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00009N" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK00009O" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+        <Column Id="A5BUSCO1.BK00009P" Name="TRAFFIC_REGION" SASColumnName="TRAFFIC_REGION" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Traffic commissioner region of the licence" />
+        <Column Id="A5BUSCO1.BK00009Q" Name="DQ_STATUS" SASColumnName="DQ_STATUS" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Whether a check replaced a value" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001A" Name="LINE_LOAD_PROFILE" SASTableName="LINE_LOAD_PROFILE" Desc="Daily counts of each line, side by side" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK00009U" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK00009V" Name="DAY_TYPE" SASColumnName="DAY_TYPE" SASColumnType="C" SASColumnLength="8" SASFormat="$8." Desc="Timetable day type: Weekday, Saturday or Sunday" />
+        <Column Id="A5BUSCO1.BK00009W" Name="COUNT1" SASColumnName="COUNT1" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys" />
+        <Column Id="A5BUSCO1.BK00009X" Name="COUNT2" SASColumnName="COUNT2" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Vehicles" />
+        <Column Id="A5BUSCO1.BK00009Y" Name="COUNT3" SASColumnName="COUNT3" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys on time" />
+        <Column Id="A5BUSCO1.BK00009Z" Name="LOAD_TOTAL" SASColumnName="LOAD_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Sum of the three counts" />
+        <Column Id="A5BUSCO1.BK0000A0" Name="LEG_TOTAL" SASColumnName="LEG_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Sum of the three counts" />
+        <Column Id="A5BUSCO1.BK0000A1" Name="LINE_CODE" SASColumnName="LINE_CODE" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="Line number and day type" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001B" Name="LINE_RUNNING" SASTableName="LINE_RUNNING" Desc="Journeys of each line to date" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000A2" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK0000A3" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+        <Column Id="A5BUSCO1.BK0000A4" Name="RUN_TOTAL" SASColumnName="RUN_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys to date" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001C" Name="JOURNEY_BOARD" SASTableName="JOURNEY_BOARD" Desc="Journeys with operator name and headsign" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000A5" Name="JOURNEY_ID" SASColumnName="JOURNEY_ID" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Observed journey: vehicle, day, journey ref, sequence" />
+        <Column Id="A5BUSCO1.BK0000A6" Name="TRIP_ID" SASColumnName="TRIP_ID" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Timetable trip identifier" />
+        <Column Id="A5BUSCO1.BK0000A7" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code of the running operator" />
+        <Column Id="A5BUSCO1.BK0000A8" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+        <Column Id="A5BUSCO1.BK0000A9" Name="TRIP_HEADSIGN" SASColumnName="TRIP_HEADSIGN" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Destination shown on the vehicle" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001D" Name="OPERATOR_SEEN" SASTableName="OPERATOR_SEEN" Desc="Operators with a journey" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AA" Name="OPERATOR_REF" SASColumnName="OPERATOR_REF" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code of the running operator" />
+        <Column Id="A5BUSCO1.BK0000AB" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001E" Name="STOP_LABELS" SASTableName="STOP_LABELS" Desc="Stop names for labels" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AC" Name="ATCO_CODE" SASColumnName="ATCO_CODE" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="NaPTAN ATCO stop code, upper case" />
+        <Column Id="A5BUSCO1.BK0000AD" Name="STOP_NAME" SASColumnName="STOP_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Stop name, proper case" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001F" Name="OPERATOR_LABELS" SASTableName="OPERATOR_LABELS" Desc="Operator names for labels" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AE" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK0000AF" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001G" Name="JOURNEY_VEHICLES" SASTableName="JOURNEY_VEHICLES" Desc="Vehicle of each journey" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AG" Name="JOURNEY_ID" SASColumnName="JOURNEY_ID" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Observed journey: vehicle, day, journey ref, sequence" />
+        <Column Id="A5BUSCO1.BK0000AH" Name="VEHICLE_REF" SASColumnName="VEHICLE_REF" SASColumnType="C" SASColumnLength="20" SASFormat="$20." Desc="Vehicle identifier as the operator reports it" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001H" Name="OPERATORS_RUNNING" SASTableName="OPERATORS_RUNNING" Desc="Operators that run a line" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AI" Name="RUNNING_NOC" SASColumnName="RUNNING_NOC" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Operator that runs a line" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001I" Name="OPERATORS_IDLE" SASTableName="OPERATORS_IDLE" Desc="Operators that run no line" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AJ" Name="IDLE_NOC" SASColumnName="IDLE_NOC" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="Operator that runs no line" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001J" Name="LINE_OPERATOR_KEYS" SASTableName="LINE_OPERATOR_KEYS" Desc="Key of each line with its operator" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AK" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK0000AL" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK0000AM" Name="LINE_KEY" SASColumnName="LINE_KEY" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Operator and line" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001K" Name="OPERATOR_AREAS" SASTableName="OPERATOR_AREAS" Desc="Area each operator is listed under" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AN" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK0000AO" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+        <Column Id="A5BUSCO1.BK0000AP" Name="AREA_LABEL" SASColumnName="AREA_LABEL" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Traffic region of the operator" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001L" Name="DAY_COUNTS" SASTableName="DAY_COUNTS" Desc="Daily counts for an ad hoc question" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AQ" Name="CALENDAR_DT" SASColumnName="CALENDAR_DT" SASColumnType="N" SASColumnLength="8" SASFormat="DATE9." Desc="Calendar date" />
+        <Column Id="A5BUSCO1.BK0000AR" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK0000AS" Name="STAT1" SASColumnName="STAT1" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys" />
+        <Column Id="A5BUSCO1.BK0000AT" Name="STAT2" SASColumnName="STAT2" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Vehicles" />
+        <Column Id="A5BUSCO1.BK0000AU" Name="STAT_TOTAL" SASColumnName="STAT_TOTAL" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Sum of the two counts" />
+        <Column Id="A5BUSCO1.BK0000AV" Name="STAT_SPAN" SASColumnName="STAT_SPAN" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Sum of the two counts" />
+        <Column Id="A5BUSCO1.BK0000AW" Name="STAT_CODE" SASColumnName="STAT_CODE" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="Line number and day type" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001M" Name="DAY_RUNNING" SASTableName="DAY_RUNNING" Desc="Running count for an ad hoc question" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AX" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK0000AY" Name="STAT_RUN" SASColumnName="STAT_RUN" SASColumnType="N" SASColumnLength="8" SASFormat="8." Desc="Journeys to date" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001N" Name="LINE_BRANDS" SASTableName="LINE_BRANDS" Desc="Operator name of each line" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000AZ" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK0000B0" Name="LINE_NUMBER" SASColumnName="LINE_NUMBER" SASColumnType="C" SASColumnLength="30" SASFormat="$30." Desc="Line number shown to passengers, upper case" />
+        <Column Id="A5BUSCO1.BK0000B1" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001O" Name="BRAND_LIST" SASTableName="BRAND_LIST" Desc="Operator codes and names" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000B2" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+        <Column Id="A5BUSCO1.BK0000B3" Name="OPERATOR_NAME" SASColumnName="OPERATOR_NAME" SASColumnType="C" SASColumnLength="80" SASFormat="$80." Desc="Operator public name" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001P" Name="STOPS_SEEN" SASTableName="STOPS_SEEN" Desc="Stops a journey ends at" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000B4" Name="SEEN_ATCO" SASColumnName="SEEN_ATCO" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="Stop a journey ends at" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001Q" Name="STOPS_UNSEEN" SASTableName="STOPS_UNSEEN" Desc="Stops no journey ends at" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000B5" Name="UNSEEN_ATCO" SASColumnName="UNSEEN_ATCO" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="Stop no journey ends at" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001R" Name="LOAD_CONTROL" SASTableName="LOAD_CONTROL" Desc="Which table the next load reads" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000B6" Name="SRC_TABLE" SASColumnName="SRC_TABLE" SASColumnType="C" SASColumnLength="41" SASFormat="$41." Desc="Table the next load reads" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001S" Name="PICKED_STOPS" SASTableName="PICKED_STOPS" Desc="Stops from the table named in the control table" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000B7" Name="ATCO_CODE" SASColumnName="ATCO_CODE" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="NaPTAN ATCO stop code, upper case" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001T" Name="PICKED_OPERATORS" SASTableName="PICKED_OPERATORS" Desc="Operator codes for an ad hoc load" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000B8" Name="NOC_CODE" SASColumnName="NOC_CODE" SASColumnType="C" SASColumnLength="10" SASFormat="$10." Desc="National Operator Code" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001U" Name="PICKED_TRIPS" SASTableName="PICKED_TRIPS" Desc="Trip ids for an ad hoc load" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000B9" Name="TRIP_ID" SASColumnName="TRIP_ID" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Timetable trip identifier" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001V" Name="STOP_AREAS" SASTableName="STOP_AREAS" Desc="Area of each stop" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000BA" Name="ATCO_CODE" SASColumnName="ATCO_CODE" SASColumnType="C" SASColumnLength="12" SASFormat="$12." Desc="NaPTAN ATCO stop code, upper case" />
+        <Column Id="A5BUSCO1.BK0000BB" Name="LOCALITY_NAME" SASColumnName="LOCALITY_NAME" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Town or locality of the stop" />
+        <Column Id="A5BUSCO1.BK0000BC" Name="HOME_AREA" SASColumnName="HOME_AREA" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Locality of the stop" />
+      </Columns>
+      <TablePackage>
+        <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />
+      </TablePackage>
+      <Trees>
+        <Tree Id="A5BUSCO1.CF00004" Name="MART" />
+      </Trees>
+    </PhysicalTable>
+    <PhysicalTable Id="A5BUSCO1.BG00001W" Name="TRIP_LOADS" SASTableName="TRIP_LOADS" Desc="When each trip and its journeys were last loaded" MemberType="DATA">
+      <Columns>
+        <Column Id="A5BUSCO1.BK0000BD" Name="TRIP_ID" SASColumnName="TRIP_ID" SASColumnType="C" SASColumnLength="40" SASFormat="$40." Desc="Timetable trip identifier" />
+        <Column Id="A5BUSCO1.BK0000BE" Name="JOURNEY_ID" SASColumnName="JOURNEY_ID" SASColumnType="C" SASColumnLength="60" SASFormat="$60." Desc="Observed journey: vehicle, day, journey ref, sequence" />
+        <Column Id="A5BUSCO1.BK0000BF" Name="LOAD_DTTM" SASColumnName="LOAD_DTTM" SASColumnType="N" SASColumnLength="8" SASFormat="DATETIME20." Desc="When the row was loaded" />
       </Columns>
       <TablePackage>
         <SASLibrary Id="A5BUSCO1.B10000001" Name="Bus Mart" Libref="MART" Engine="BASE" />

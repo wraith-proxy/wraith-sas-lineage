@@ -1,5 +1,9 @@
 """PROC SQL hops carry their own Statement and Query aliases."""
 
+import pytest
+
+from .conftest import table_id as _table_id
+
 _TWO = (
     "%let a = 1;\n"
     "proc sql;\n"
@@ -16,15 +20,6 @@ _TWO = (
 
 def _sql_hops(parsed: dict) -> list[dict]:
     return [r for r in parsed["lineage_chain"] if r["step_type"] == "PROC_SQL"]
-
-
-def _table_id(parsed: dict, libref: str, name: str) -> str:
-    (found,) = [
-        t["id"]
-        for t in parsed["tables"]
-        if (t["libref"], t["name"]) == (libref, name)
-    ]
-    return found
 
 
 def test_each_sql_statement_is_its_own_statement(parse_jobs):
@@ -138,3 +133,33 @@ def test_rebound_alias_keeps_the_outermost_table(parse_jobs):
         (a["alias"], a["table_id"]) for a in statement["query_aliases"]
     ] == [("j", _table_id(parsed, "SRC", "A"))]
     assert "query_alias_rebound" in [f["reason"] for f in parsed["flags"]]
+
+
+def test_a_format_with_no_equals_changes_no_hop(parse_jobs):
+    code = (
+        "proc sql;\n"
+        "   create table MART.LATEST as\n"
+        "   select j.ID, max(j.DAY) as LAST_DAY format date9.,\n"
+        "          j.CODE format $8.\n"
+        "   from SRC.JOURNEY as j group by j.ID;\n"
+        "quit;\n"
+    )
+    parsed = parse_jobs({"JOB_A": code})
+    name = {c["id"]: c["name"] for c in parsed["columns"]}
+    assert {
+        (name[r["source_column_id"]], name[r["mart_column_id"]])
+        for r in _sql_hops(parsed)
+    } >= {("ID", "ID"), ("DAY", "LAST_DAY"), ("CODE", "CODE")}
+    assert not parsed["gaps"]
+
+
+@pytest.mark.parametrize("sign", ["|", "!", "\u00a6"])
+def test_each_sign_for_or_is_read(parse_jobs, sign):
+    parsed = parse_jobs(
+        {
+            "JOB_A": "proc sql; create table work.o as select x, y "
+            f"from r.a where x=1 {sign} y=2; quit;\n"
+        }
+    )
+    assert len(_sql_hops(parsed)) == 2
+    assert parsed["gaps"] == []

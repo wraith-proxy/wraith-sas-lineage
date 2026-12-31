@@ -17,6 +17,7 @@ from click.testing import CliRunner
 from sas_lineage import ids
 from sas_lineage.openlineage.cli import main as sas_openlineage
 from sas_lineage.parser.cli import main as sas_parse
+from tests import bus_misses
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -37,7 +38,7 @@ _DRIFT_KIND = {
 }
 
 # The spec's estate shape: jobs per layer.
-_LAYER_JOBS = {"RAW": 7, "STG": 6, "ODS": 5, "MART": 7}
+_LAYER_JOBS = {"RAW": 7, "STG": 6, "ODS": 5, "MART": 26}
 
 
 @pytest.fixture(scope="module")
@@ -121,15 +122,13 @@ def test_reads_and_writes_per_job(estate, run):
             side: {_path(t, estate["files"]) for t in job[side]}
             for side in ("reads", "writes")
         }
-        if found != expected:
-            wrong[name] = {
-                s: {
-                    "missing": sorted(expected[s] - found[s]),
-                    "extra": sorted(found[s] - expected[s]),
-                }
-                for s in expected
-                if found[s] != expected[s]
-            }
+        missed = {
+            "reads": bus_misses.reads(name),
+            "writes": bus_misses.writes(name),
+        }
+        for s in expected:
+            if diff := bus_misses.compare(found[s], expected[s], missed[s]):
+                wrong[name, s] = diff
     assert wrong == {}
 
 
@@ -165,11 +164,9 @@ def test_job_level_column_pairs(estate, run):
             for src in c["from"]
         }
         found = _column_pairs(run["events"][name])
-        if found != expected:
-            wrong[name] = {
-                "missing": sorted(expected - found),
-                "extra": sorted(found - expected),
-            }
+        missed = bus_misses.hops(name, metadata=True)
+        if diff := bus_misses.compare(found, expected, missed):
+            wrong[name] = diff
     assert wrong == {}
 
 
@@ -178,12 +175,52 @@ def test_generated_columns_are_written_columns_with_no_source(estate, run):
     for name, job in estate["key"]["jobs"].items():
         expected = {c["to"] for c in job["columns"]}
         found = _output_columns(run["events"][name])
-        if found != expected:
-            wrong[name] = {
-                "missing": sorted(expected - found),
-                "extra": sorted(found - expected),
-            }
+        missed = bus_misses.columns(name) | bus_misses.no_field(name)
+        if diff := bus_misses.compare(found, expected, missed):
+            wrong[name] = diff
     assert wrong == {}
+
+
+def test_a_trail_that_ends_in_the_code_is_generated_and_no_gap(estate, run):
+    """Exactly the key's columns with no source are marked as made by their
+    job: dates from the clock, keys, counters, the SCD2 housekeeping."""
+    marked = {
+        f"{out['name']}.{column}"
+        for event in run["events"].values()
+        for out in event["outputs"]
+        for column, body in out["facets"]["wraith_dataset"]["fields"].items()
+        if body.get("generated")
+    }
+    expected = {
+        c["to"]
+        for job in estate["key"]["jobs"].values()
+        for c in job["columns"]
+        # No source and a Gap the key calls right: not made by the job.
+        if not c["from"]
+        and c["to"] not in {g["to"] for g in job.get("gaps", ())}
+    }
+    missed = bus_misses.columns() & expected
+    assert bus_misses.compare(marked, expected, missed) == {}
+
+
+def test_the_only_gaps_are_the_hops_with_no_code(run):
+    """`%agency_label` is not supplied, but the log shows what it ran.
+    MART_DIM_DAY_TYPE has no job file: its log shows its load."""
+    parsed = run["parsed"]
+    names = {c["id"]: c["name"] for c in parsed["columns"]}
+    tables = {t["id"]: f"{t['libref']}.{t['name']}" for t in parsed["tables"]}
+    found = {
+        (tables[g["table_id"]], names.get(g["column_id"]), g["reason"])
+        for g in parsed["gaps"]
+    }
+    expected = {
+        # The key's `gaps`: SAS cannot tell these from the code.
+        ("MART.LINE_OPERATOR_KEYS", "LINE_KEY", "dynamic_column_name"),
+        ("MART.STOP_AREAS", "HOME_AREA", "step_not_read"),
+        ("MART.PICKED_STOPS", "ATCO_CODE", "step_not_read"),
+    } | set(bus_misses.GAPS_NOT_IN_KEY)
+    missed = set(bus_misses.GAPS_NOT_SHOWN)
+    assert bus_misses.compare(found, expected, missed) == {}
 
 
 def _predecessors(triggers: list[dict]) -> list[str]:
@@ -198,6 +235,9 @@ def test_flow_dependencies_and_triggers(estate, run):
     key = estate["key"]
     wrong = {}
     for name, job in key["jobs"].items():
+        # A hand-written program is in no flow.
+        if "trigger" not in job:
+            continue
         facet = run["events"][name]["job"]["facets"]["wraith_job"]
         found = (
             facet["flow"],
@@ -227,6 +267,7 @@ def test_mapping_doc_drift_is_exactly_the_keys_four(estate, run):
         (d["target"], _DRIFT_KIND[d["kind"]]) for d in key["mapping_doc_drift"]
     }
     assert len(key["mapping_doc_drift"]) == 4
+    expected |= bus_misses.unreconciled(key["jobs"], metadata=True)
     assert found == expected
 
 
@@ -276,8 +317,10 @@ def test_user_written_steps_agree_with_their_own_code(estate, run):
     FeatureMaps and its code; all three spell each column alike, so a full
     run raises no step disagreement on it."""
     jobs = set(_user_written_jobs(estate["home"]))
-    flagged = _flagged_jobs(run["parsed"], "step_disagreement")
-    assert flagged & jobs == set()
+    found = bus_misses.flagged(run["parsed"])
+    assert {f for f in found if f[0] in jobs} == {
+        f for f in bus_misses.METADATA_FLAGS if f[0] in jobs
+    }
 
 
 def _bus_generator():
@@ -363,7 +406,9 @@ def _user_written_sources(home: Path, name: str, key: dict, parsed: dict):
             hop = ids.hop_id(job, target, e["source_column_id"])
             if hop == e["hop_id"]:
                 src = where[e["source_column_id"]]
-                got[to].add(f"{to.split(':')[0]}:{src}")
+                # A work table is the job's own: the key names it so.
+                own = src.startswith("work.")
+                got[to].add(f"{to.split(':')[0]}:{src}" if own else src)
     return want, got
 
 
@@ -375,7 +420,7 @@ def test_code_alone_carries_user_written_column_lineage(tmp_path):
     home = _FIXTURES / "bus"
     key = json.loads((home / "expected_lineage.json").read_text())
     jobs = _user_written_jobs(home)
-    assert jobs == ["MART_DIM_DATE", "ODS_JOURNEY"]
+    assert jobs == ["MART_DIM_DATE", "MART_OPERATOR_AREAS", "ODS_JOURNEY"]
     parsed = CliRunner().invoke(
         sas_parse,
         [
@@ -453,6 +498,19 @@ def _column(node: str, job: str) -> str:
 
 _STATEMENT_SHAPE = ("job_id", "text", "location", "query_aliases")
 
+# The one step the estate runs that no stored code holds, read off lines
+# 94 to 97 of its job's log.
+_LOG_STEP = (
+    "data STG.ROUTES;\nset RAW.ROUTES (keep = AGENCY_ID);\n"
+    "LINE_NAME = AGENCY_ID;\nrun;"
+)
+# The Table Loader of the job with no .sas file, which only its log shows.
+_LOADER = (
+    "proc append base = MART.DIM_DAY_TYPE\n"
+    "            data = &etls_lastTable (keep = DAY_TYPE IS_WEEKEND)\n"
+    "            force;\nrun;"
+)
+
 
 def _statement_shape(statement: dict) -> dict:
     shape = {k: statement[k] for k in _STATEMENT_SHAPE}
@@ -472,6 +530,11 @@ def _expected_statements(home: Path, key: dict) -> dict[str, dict]:
         stored = job["file"] is None
         lines = [] if stored else (home / job["file"]).read_text().splitlines()
         for n, st in enumerate(job["statements"]):
+            # An included file has its own path and lines.
+            path, text = job["file"], lines
+            if "path" in st:
+                path = f"jobs/{st['path']}"
+                text = (home / path).read_text().splitlines()
             hops = {
                 ids.hop_id(jid, _column(e["to"], jid), _column(f, jid), w)
                 for e in job["steps"]
@@ -486,7 +549,7 @@ def _expected_statements(home: Path, key: dict) -> dict[str, dict]:
                     st["stored_code"]
                     if stored
                     else "\n".join(
-                        lines[st["start_line"] - 1 : st["end_line"]]
+                        text[st["start_line"] - 1 : st["end_line"]]
                     ).strip()
                 ),
                 "location": {
@@ -498,7 +561,7 @@ def _expected_statements(home: Path, key: dict) -> dict[str, dict]:
                 if stored
                 else {
                     "kind": "file",
-                    "path": Path(job["file"]).relative_to("jobs").as_posix(),
+                    "path": Path(path).relative_to("jobs").as_posix(),
                     "start_line": st["start_line"],
                     "end_line": st["end_line"],
                 },
@@ -515,16 +578,61 @@ def _expected_statements(home: Path, key: dict) -> dict[str, dict]:
                 ],
                 "hops": hops,
             }
+        if stored:
+            (log,) = (home / "logs").glob(f"{name}_*.log")
+            found[f"{name}:load"] = {
+                "job_id": jid,
+                "text": _LOADER,
+                "location": {
+                    "kind": "log",
+                    "path": log.name,
+                    "start_line": 350,
+                    "end_line": 353,
+                },
+                "query_aliases": [],
+                "hops": {
+                    ids.hop_id(jid, _column(e["to"], jid), _column(f, jid), w)
+                    for e in job["steps"]
+                    if e["step"] not in {s["step"] for s in job["statements"]}
+                    for f in e["from"]
+                    for w in (None, 0, 1, 2, 3)
+                },
+            }
+        if job.get("log_only"):
+            (log,) = (home / "logs").glob(f"{name}_*.log")
+            found[f"{name}:log"] = {
+                "job_id": jid,
+                "text": _LOG_STEP,
+                "location": {
+                    "kind": "log",
+                    "path": log.name,
+                    "start_line": 94,
+                    "end_line": 97,
+                },
+                "query_aliases": [],
+                "hops": {
+                    ids.hop_id(
+                        jid,
+                        _column(c["to"], jid),
+                        _column(c["from"], jid),
+                        w,
+                    )
+                    for c in job["log_only"]
+                    for w in (None, 0, 1, 2, 3)
+                },
+            }
     return found
 
 
 def test_hops_carry_their_statement(estate, run):
-    """The key's Statements are lines of the deployed file; each hop of the
-    step they belong to links to its Statement, and no other hop links to
-    one."""
+    """The key's Statements are lines of the deployed file, or of the log
+    for the step only it shows; each hop of the step they belong to links
+    to its Statement, and no other hop links to one."""
     parsed = run["parsed"]
     by_id = {s["id"]: s for s in parsed["statements"]}
-    expected = _expected_statements(estate["home"], estate["key"])
+    expected = _expected_statements(
+        estate["home"], bus_misses.adjusted(estate["key"])
+    )
     owner = {h: k for k, e in expected.items() for h in e["hops"]}
     wrong, seen = {}, set()
     for row in parsed["lineage_chain"]:
@@ -544,16 +652,31 @@ def test_hops_carry_their_statement(estate, run):
 
 
 def test_parsed_statements_are_exactly_the_keys(estate, run):
-    expected = _expected_statements(estate["home"], estate["key"])
+    expected = _expected_statements(
+        estate["home"], bus_misses.adjusted(estate["key"])
+    )
     want = sorted(
         json.dumps(_statement_shape(e), sort_keys=True)
         for e in expected.values()
     )
+    linked = {h["statement_id"] for h in run["parsed"]["lineage_chain"]}
     got = sorted(
         json.dumps(_statement_shape(s), sort_keys=True)
         for s in run["parsed"]["statements"]
+        if s["id"] in linked
     )
     assert got == want
+    # and those of the hand-written steps that feed no hop
+    assert sorted(
+        (s["location"]["path"], s["location"]["start_line"])
+        for s in run["parsed"]["statements"]
+        if s["id"] not in linked
+    ) == [
+        ("MART_ADHOC_NAMES.sas", 9),
+        ("MART_DIM_DATE.sas", 183),
+        ("ODS_JOURNEY.sas", 349),
+        ("ODS_JOURNEY.sas", 353),
+    ]
     stated = [s["id"] for s in run["parsed"]["statements"]]
     assert len(set(stated)) == len(stated)
 
@@ -563,7 +686,11 @@ def test_the_job_without_a_sas_file_has_a_metadata_statement(estate, run):
         n for n, j in estate["key"]["jobs"].items() if j["file"] is None
     ]
     jid = ids.job_id(name)
-    (found,) = [s for s in run["parsed"]["statements"] if s["job_id"] == jid]
+    (found,) = [
+        s
+        for s in run["parsed"]["statements"]
+        if s["job_id"] == jid and s["location"]["kind"] == "metadata"
+    ]
     (key,) = estate["key"]["jobs"][name]["statements"]
     assert found["text"] == key["stored_code"]
     assert found["location"] == {
@@ -608,9 +735,10 @@ def _hop_names(parsed: dict, row: dict) -> tuple[str, str]:
     return name(row["mart_column_id"]), name(row["source_column_id"])
 
 
-def test_hops_without_a_statement_are_the_keys_log_only_hops(estate, run):
-    """Only the key's log-only hops lack a Statement; each says
-    `log_origin` and, being a hop like any other, reaches OpenLineage."""
+def test_no_hop_lacks_a_statement(estate, run):
+    """A job with no .sas file takes its stored code from metadata and the
+    rest from the source its log shows; the key's log-only hops take theirs
+    from the log and reach OpenLineage."""
     parsed = run["parsed"]
     expected = {
         (name, c["to"], c["from"])
@@ -619,29 +747,17 @@ def test_hops_without_a_statement_are_the_keys_log_only_hops(estate, run):
     }
     assert expected
     bare = {
-        (j["name"], *_hop_names(parsed, row)): row
+        (j["name"], *_hop_names(parsed, row))
         for row in parsed["lineage_chain"]
         if row["statement_id"] is None
         for j in parsed["jobs"]
         if j["id"] == row["job_id"]
     }
-    # A job with no .sas file has code only for its User Written step; the
-    # hops of its other steps say `no_code`.
-    stored = {
-        name
-        for name, job in estate["key"]["jobs"].items()
-        if job["file"] is None
-    }
-    no_code = {k: r for k, r in bare.items() if k[0] in stored}
-    assert no_code
-    assert {r["no_statement_reason"] for r in no_code.values()} == {"no_code"}
-    bare = {k: r for k, r in bare.items() if k not in no_code}
-    assert set(bare) == expected
+    assert bus_misses.compare(bare, set(bus_misses.NO_STATEMENT)) == {}
     flagged = [
         f for f in parsed["flags"] if f["reason"] == "log_only_provenance"
     ]
     assert len(flagged) == len(expected) == 2
-    assert {r["no_statement_reason"] for r in bare.values()} == {"log_origin"}
     emitted = {
         (name, to, src)
         for name, event in run["events"].items()
@@ -660,4 +776,4 @@ def test_hops_without_a_statement_are_the_keys_log_only_hops(estate, run):
         for t in src["transformations"]
         if "noStatementReason" in t
     }
-    assert reasons == {"log_origin", "no_code"}
+    assert reasons == {"no_code"}

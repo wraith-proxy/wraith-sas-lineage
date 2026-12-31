@@ -99,9 +99,10 @@ def H(**kw) -> str:
 
 
 def open_hop(page, job):
-    """Click the hop node or job chip of a job on the canvas."""
-    loc = page.locator(".lin-hopn, .lin-chipn").filter(has_text=job)
-    loc.first.click()
+    """Click the first row of a job on the canvas, or else its name."""
+    row = page.locator(f'.lin-jobrow[aria-label^="Hop {job}:"]')
+    name = page.locator(f'.lin-job[aria-label^="Job {job}."]')
+    (row if row.count() else name).first.click()
     page.wait_for_selector("#lin-drawer:not([hidden])")
 
 

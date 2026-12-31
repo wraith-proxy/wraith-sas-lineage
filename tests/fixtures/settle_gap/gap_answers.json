@@ -1,0 +1,19 @@
+{"answers": [
+  {
+    "job": "random_projections", "table": "WORK.NAMES", "column": null,
+    "reason": "step_not_read", "macro": null,
+    "verdict": "accepted",
+    "hops": [{"to": "name", "made_in_step": true,
+              "line": "\t\tout=names(keep=name)"}],
+    "fingerprint": "b72e895143f1-91fecdc42924-44136fa355b3-cd48c74a2cea",
+    "date": "2026-12-22"
+  },
+  {
+    "job": "random_projections", "table": "WORK.RANDOM_FEATURES",
+    "column": null,
+    "reason": "step_not_read", "macro": null,
+    "verdict": "rejected",
+    "fingerprint": "2da78864e3d4-44136fa355b3-44136fa355b3",
+    "date": "2026-12-22"
+  }
+]}

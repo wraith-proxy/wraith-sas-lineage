@@ -172,256 +172,254 @@ NOTE: PROCEDURE DATASETS used (Total process time):
 148                    format = $8.
 149                    label = 'SCHED_ARR_TIME',
 150              (count(s.STOP_SEQUENCE)) as CALL_COUNT length = 8
-151                    format = 4.
-152                    label = 'CALL_COUNT',
-153              (datetime()) as LOAD_DTTM length = 8
-154                    format = DATETIME20.
-155                    label = 'LOAD_DTTM'
-156           from
-157              STG.TRIPS as t
-158              inner join STG.STOP_TIMES as s
-159                 on t.TRIP_ID = s.TRIP_ID
-160           group by
-161              t.TRIP_ID, t.ROUTE_ID, t.SERVICE_ID, t.TRIP_HEADSIGN, t.DIRECTION_ID, t.BLOCK_ID, t.VEHICLE_JOURNEY_CODE, t.START_DATE, t.END_DATE, t.OPERATING_DAYS
-162           ;
-163        quit;
+151                    label = 'CALL_COUNT',
+152              (datetime()) as LOAD_DTTM length = 8
+153                    format = DATETIME20.
+154                    label = 'LOAD_DTTM'
+155           from
+156              STG.TRIPS as t
+157              inner join STG.STOP_TIMES as s
+158                 on t.TRIP_ID = s.TRIP_ID
+159           group by
+160              t.TRIP_ID, t.ROUTE_ID, t.SERVICE_ID, t.TRIP_HEADSIGN, t.DIRECTION_ID, t.BLOCK_ID, t.VEHICLE_JOURNEY_CODE, t.START_DATE, t.END_DATE, t.OPERATING_DAYS
+161           ;
+162        quit;
 NOTE: Table WORK.W1TZRQBQ created, with 55 rows and 14 columns.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.67 seconds
+      real time           0.66 seconds
       cpu time            0.22 seconds
 
-164
-165        %let SYSLAST = work.W1TZRQBQ;
-166
-167        %rcSet(&sqlrc);
+163
+164        %let SYSLAST = work.W1TZRQBQ;
+165
+166        %rcSet(&sqlrc);
+167
 168
 169
-170
-171        /** Step end Attach calls to trips **/
-172
-173        /*==========================================================================*
-174         * Step:            Upsert ODS.TRIP                       A5BUSCO1.BZ000013 *
-175         * Transform:       Table Loader                                            *
-176         * Description:                                                             *
-177         *                                                                          *
-178         * Source Table:    Join - work.W1TZRQBQ                  A5BUSCO1.C400000Q *
-179         * Target Table:    TRIP - ODS.TRIP                       A5BUSCO1.BG00000O *
-180         *==========================================================================*/
-181
-182        %let transformID = %quote(A5BUSCO1.BZ000013);
-183        %let trans_rc = 0;
-184        %let etls_stepStartTime = %sysfunc(datetime(), datetime20.);
-185
-186        /* Access the data for Bus ODS  */
-187        LIBNAME ODS BASE "/sasdata/bus/ods";
-188        %rcSet(&syslibrc);
-189
-190        %let etls_recnt = 0;
-191        %macro etls_recordCheck;
-192           %let etls_recCheckExist = %eval(%sysfunc(exist(work.W1TZRQBQ, DATA)) or
-193                 %sysfunc(exist(work.W1TZRQBQ, VIEW)));
-194
-195           %if (&etls_recCheckExist) %then
-196           %do;
-197              proc sql noprint;
-198                 select count(*) into :etls_recnt from work.W1TZRQBQ;
-199              quit;
-200           %end;
-201        %mend etls_recordCheck;
-202        %etls_recordCheck;
-203
-204        %let SYSLAST = %nrquote(work.W1TZRQBQ);
+170        /** Step end Attach calls to trips **/
+171
+172        /*==========================================================================*
+173         * Step:            Upsert ODS.TRIP                       A5BUSCO1.BZ000013 *
+174         * Transform:       Table Loader                                            *
+175         * Description:                                                             *
+176         *                                                                          *
+177         * Source Table:    Join - work.W1TZRQBQ                  A5BUSCO1.C400000Q *
+178         * Target Table:    TRIP - ODS.TRIP                       A5BUSCO1.BG00000O *
+179         *==========================================================================*/
+180
+181        %let transformID = %quote(A5BUSCO1.BZ000013);
+182        %let trans_rc = 0;
+183        %let etls_stepStartTime = %sysfunc(datetime(), datetime20.);
+184
+185        /* Access the data for Bus ODS  */
+186        LIBNAME ODS BASE "/sasdata/bus/ods";
+187        %rcSet(&syslibrc);
+188
+189        %let etls_recnt = 0;
+190        %macro etls_recordCheck;
+191           %let etls_recCheckExist = %eval(%sysfunc(exist(work.W1TZRQBQ, DATA)) or
+192                 %sysfunc(exist(work.W1TZRQBQ, VIEW)));
+193
+194           %if (&etls_recCheckExist) %then
+195           %do;
+196              proc sql noprint;
+197                 select count(*) into :etls_recnt from work.W1TZRQBQ;
+198              quit;
+199           %end;
+200        %mend etls_recordCheck;
+201        %etls_recordCheck;
+202
+203        %let SYSLAST = %nrquote(work.W1TZRQBQ);
+204
 205
-206
-207        %let _INPUT_count = 1;
-208        %let _INPUT = work.W1TZRQBQ;
-209        %let _INPUT_engine = BASE;
-210        %let _INPUT_memtype = DATA;
-211        %let _INPUT_options = %nrquote();
-212        %let _INPUT_alter = %nrquote();
-213        %let _INPUT_type = 1;
-214        %let _INPUT_label = %nrquote();
-215        %let _INPUT_filetype = WorkTable;
-216
-217        %let _INPUT1 = work.W1TZRQBQ;
-218        %let _INPUT1_engine = BASE;
-219        %let _INPUT1_memtype = DATA;
-220        %let _INPUT1_options = %nrquote();
-221        %let _INPUT1_alter = %nrquote();
-222        %let _INPUT1_type = 1;
-223        %let _INPUT1_label = %nrquote();
-224        %let _INPUT1_filetype = WorkTable;
-225
-226        %let _OUTPUT_count = 1;
-227        %let _OUTPUT = ODS.TRIP;
-228        %let _OUTPUT_engine = BASE;
-229        %let _OUTPUT_memtype = DATA;
-230        %let _OUTPUT_options = %nrquote();
-231        %let _OUTPUT_alter = %nrquote();
-232        %let _OUTPUT_type = 1;
-233        %let _OUTPUT_label = %nrquote();
-234        %let _OUTPUT_filetype = PhysicalTable;
-235        %let _OUTPUT_path = %nrquote(/Bus Co/Data/ODS/TRIP%(Table%));
-236
-237        %let _OUTPUT1 = ODS.TRIP;
-238        %let _OUTPUT1_engine = BASE;
-239        %let _OUTPUT1_memtype = DATA;
-240        %let _OUTPUT1_options = %nrquote();
-241        %let _OUTPUT1_alter = %nrquote();
-242        %let _OUTPUT1_type = 1;
-243        %let _OUTPUT1_label = %nrquote();
-244        %let _OUTPUT1_filetype = PhysicalTable;
-245        %let _OUTPUT1_path = %nrquote(/Bus Co/Data/ODS/TRIP%(Table%));
-246
-247        %let etls_lib = ODS;
-248        %let etls_table = TRIP;
-249        %let etls_lastTable = &SYSLAST;
-250
-251        /*---- Create the target table if it does not exist  ----*/
-252        %macro etls_createTarget;
-253           %if (%sysfunc(exist(ODS.TRIP, DATA)) eq 0) %then
-254           %do;
-255              %put %str(NOTE: Creating table ODS.TRIP ...);
-256              data ODS.TRIP;
-257              attrib TRIP_ID length = $40 format = $40. label = 'TRIP_ID';
-258              attrib ROUTE_ID length = $20 format = $20. label = 'ROUTE_ID';
-259              attrib SERVICE_ID length = $20 format = $20. label = 'SERVICE_ID';
-260              attrib TRIP_HEADSIGN length = $80 format = $80. label = 'TRIP_HEADSIGN';
-261              attrib DIRECTION_ID length = 8 format = 1. label = 'DIRECTION_ID';
-262              attrib BLOCK_ID length = $20 format = $20. label = 'BLOCK_ID';
-263              attrib VEHICLE_JOURNEY_CODE length = $20 format = $20. label = 'VEHICLE_JOURNEY_CODE';
-264              attrib START_DATE length = 8 format = DATE9. label = 'START_DATE';
-265              attrib END_DATE length = 8 format = DATE9. label = 'END_DATE';
-266              attrib OPERATING_DAYS length = $7 format = $7. label = 'OPERATING_DAYS';
-267              attrib SCHED_DEP_TIME length = $8 format = $8. label = 'SCHED_DEP_TIME';
-268              attrib SCHED_ARR_TIME length = $8 format = $8. label = 'SCHED_ARR_TIME';
-269              attrib CALL_COUNT length = 8 format = 4. label = 'CALL_COUNT';
-270              attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
-271                 call missing(of _all_);
-272                 stop;
-273              run;
-274              %rcSet(&syserr);
-275           %end;
-276        %mend etls_createTarget;
-277        %etls_createTarget;
-278
-279        proc sql noprint;
-280           select count(*) into :etls_recordsBefore from ODS.TRIP;
-281        quit;
+206        %let _INPUT_count = 1;
+207        %let _INPUT = work.W1TZRQBQ;
+208        %let _INPUT_engine = BASE;
+209        %let _INPUT_memtype = DATA;
+210        %let _INPUT_options = %nrquote();
+211        %let _INPUT_alter = %nrquote();
+212        %let _INPUT_type = 1;
+213        %let _INPUT_label = %nrquote();
+214        %let _INPUT_filetype = WorkTable;
+215
+216        %let _INPUT1 = work.W1TZRQBQ;
+217        %let _INPUT1_engine = BASE;
+218        %let _INPUT1_memtype = DATA;
+219        %let _INPUT1_options = %nrquote();
+220        %let _INPUT1_alter = %nrquote();
+221        %let _INPUT1_type = 1;
+222        %let _INPUT1_label = %nrquote();
+223        %let _INPUT1_filetype = WorkTable;
+224
+225        %let _OUTPUT_count = 1;
+226        %let _OUTPUT = ODS.TRIP;
+227        %let _OUTPUT_engine = BASE;
+228        %let _OUTPUT_memtype = DATA;
+229        %let _OUTPUT_options = %nrquote();
+230        %let _OUTPUT_alter = %nrquote();
+231        %let _OUTPUT_type = 1;
+232        %let _OUTPUT_label = %nrquote();
+233        %let _OUTPUT_filetype = PhysicalTable;
+234        %let _OUTPUT_path = %nrquote(/Bus Co/Data/ODS/TRIP%(Table%));
+235
+236        %let _OUTPUT1 = ODS.TRIP;
+237        %let _OUTPUT1_engine = BASE;
+238        %let _OUTPUT1_memtype = DATA;
+239        %let _OUTPUT1_options = %nrquote();
+240        %let _OUTPUT1_alter = %nrquote();
+241        %let _OUTPUT1_type = 1;
+242        %let _OUTPUT1_label = %nrquote();
+243        %let _OUTPUT1_filetype = PhysicalTable;
+244        %let _OUTPUT1_path = %nrquote(/Bus Co/Data/ODS/TRIP%(Table%));
+245
+246        %let etls_lib = ODS;
+247        %let etls_table = TRIP;
+248        %let etls_lastTable = &SYSLAST;
+249
+250        /*---- Create the target table if it does not exist  ----*/
+251        %macro etls_createTarget;
+252           %if (%sysfunc(exist(ODS.TRIP, DATA)) eq 0) %then
+253           %do;
+254              %put %str(NOTE: Creating table ODS.TRIP ...);
+255              data ODS.TRIP;
+256              attrib TRIP_ID length = $40 format = $40. label = 'TRIP_ID';
+257              attrib ROUTE_ID length = $20 format = $20. label = 'ROUTE_ID';
+258              attrib SERVICE_ID length = $20 format = $20. label = 'SERVICE_ID';
+259              attrib TRIP_HEADSIGN length = $80 format = $80. label = 'TRIP_HEADSIGN';
+260              attrib DIRECTION_ID length = 8 format = 1. label = 'DIRECTION_ID';
+261              attrib BLOCK_ID length = $20 format = $20. label = 'BLOCK_ID';
+262              attrib VEHICLE_JOURNEY_CODE length = $20 format = $20. label = 'VEHICLE_JOURNEY_CODE';
+263              attrib START_DATE length = 8 format = DATE9. label = 'START_DATE';
+264              attrib END_DATE length = 8 format = DATE9. label = 'END_DATE';
+265              attrib OPERATING_DAYS length = $7 format = $7. label = 'OPERATING_DAYS';
+266              attrib SCHED_DEP_TIME length = $8 format = $8. label = 'SCHED_DEP_TIME';
+267              attrib SCHED_ARR_TIME length = $8 format = $8. label = 'SCHED_ARR_TIME';
+268              attrib CALL_COUNT length = 8 label = 'CALL_COUNT';
+269              attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
+270                 call missing(of _all_);
+271                 stop;
+272              run;
+273              %rcSet(&syserr);
+274           %end;
+275        %mend etls_createTarget;
+276        %etls_createTarget;
+277
+278        proc sql noprint;
+279           select count(*) into :etls_recordsBefore from ODS.TRIP;
+280        quit;
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.88 seconds
+      real time           0.87 seconds
       cpu time            0.29 seconds
 
-282
-283        /*---- Map the columns  ----*/
-284        proc datasets lib = work nolist nowarn memtype = (data view);
-285           delete W4NFE0F8;
-286        quit;
+281
+282        /*---- Map the columns  ----*/
+283        proc datasets lib = work nolist nowarn memtype = (data view);
+284           delete W4NFE0F8;
+285        quit;
 NOTE: PROCEDURE DATASETS used (Total process time):
-      real time           0.93 seconds
+      real time           0.92 seconds
       cpu time            0.31 seconds
 
-287
-288        proc sql;
-289           create view work.W4NFE0F8 as
-290              select
-291                 TRIP_ID length = 40
-292                    format = $40.
-293                    label = 'TRIP_ID',
-294                 ROUTE_ID length = 20
-295                    format = $20.
-296                    label = 'ROUTE_ID',
-297                 SERVICE_ID length = 20
-298                    format = $20.
-299                    label = 'SERVICE_ID',
-300                 TRIP_HEADSIGN length = 80
-301                    format = $80.
-302                    label = 'TRIP_HEADSIGN',
-303                 DIRECTION_ID length = 8
-304                    format = 1.
-305                    label = 'DIRECTION_ID',
-306                 BLOCK_ID length = 20
-307                    format = $20.
-308                    label = 'BLOCK_ID',
-309                 VEHICLE_JOURNEY_CODE length = 20
-310                    format = $20.
-311                    label = 'VEHICLE_JOURNEY_CODE',
-312                 START_DATE length = 8
-313                    format = DATE9.
-314                    label = 'START_DATE',
-315                 END_DATE length = 8
-316                    format = DATE9.
-317                    label = 'END_DATE',
-318                 OPERATING_DAYS length = 7
-319                    format = $7.
-320                    label = 'OPERATING_DAYS',
-321                 SCHED_DEP_TIME length = 8
-322                    format = $8.
-323                    label = 'SCHED_DEP_TIME',
-324                 SCHED_ARR_TIME length = 8
-325                    format = $8.
-326                    label = 'SCHED_ARR_TIME',
-327                 CALL_COUNT length = 8
-328                    format = 4.
-329                    label = 'CALL_COUNT',
-330                 LOAD_DTTM length = 8
-331                    format = DATETIME20.
-332                    label = 'LOAD_DTTM'
-333           from &etls_lastTable
-334           ;
-335        quit;
+286
+287        proc sql;
+288           create view work.W4NFE0F8 as
+289              select
+290                 TRIP_ID length = 40
+291                    format = $40.
+292                    label = 'TRIP_ID',
+293                 ROUTE_ID length = 20
+294                    format = $20.
+295                    label = 'ROUTE_ID',
+296                 SERVICE_ID length = 20
+297                    format = $20.
+298                    label = 'SERVICE_ID',
+299                 TRIP_HEADSIGN length = 80
+300                    format = $80.
+301                    label = 'TRIP_HEADSIGN',
+302                 DIRECTION_ID length = 8
+303                    format = 1.
+304                    label = 'DIRECTION_ID',
+305                 BLOCK_ID length = 20
+306                    format = $20.
+307                    label = 'BLOCK_ID',
+308                 VEHICLE_JOURNEY_CODE length = 20
+309                    format = $20.
+310                    label = 'VEHICLE_JOURNEY_CODE',
+311                 START_DATE length = 8
+312                    format = DATE9.
+313                    label = 'START_DATE',
+314                 END_DATE length = 8
+315                    format = DATE9.
+316                    label = 'END_DATE',
+317                 OPERATING_DAYS length = 7
+318                    format = $7.
+319                    label = 'OPERATING_DAYS',
+320                 SCHED_DEP_TIME length = 8
+321                    format = $8.
+322                    label = 'SCHED_DEP_TIME',
+323                 SCHED_ARR_TIME length = 8
+324                    format = $8.
+325                    label = 'SCHED_ARR_TIME',
+326                 CALL_COUNT length = 8
+327                    label = 'CALL_COUNT',
+328                 LOAD_DTTM length = 8
+329                    format = DATETIME20.
+330                    label = 'LOAD_DTTM'
+331           from &etls_lastTable
+332           ;
+333        quit;
 NOTE: SQL view WORK.W4NFE0F8 has been defined.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.45 seconds
-      cpu time            0.15 seconds
+      real time           0.43 seconds
+      cpu time            0.14 seconds
 
-336
-337        /*---- Update/Insert by key  ----*/
-338        proc sql;
-339           update ODS.TRIP as t
-340              set ROUTE_ID = (select s.ROUTE_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-341                  SERVICE_ID = (select s.SERVICE_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-342                  TRIP_HEADSIGN = (select s.TRIP_HEADSIGN from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-343                  DIRECTION_ID = (select s.DIRECTION_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-344                  BLOCK_ID = (select s.BLOCK_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-345                  VEHICLE_JOURNEY_CODE = (select s.VEHICLE_JOURNEY_CODE from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-346                  START_DATE = (select s.START_DATE from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-347                  END_DATE = (select s.END_DATE from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-348                  OPERATING_DAYS = (select s.OPERATING_DAYS from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-349                  SCHED_DEP_TIME = (select s.SCHED_DEP_TIME from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-350                  SCHED_ARR_TIME = (select s.SCHED_ARR_TIME from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-351                  CALL_COUNT = (select s.CALL_COUNT from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
-352                  LOAD_DTTM = (select s.LOAD_DTTM from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID)
-353              where exists (select 1 from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID);
-354           insert into ODS.TRIP (TRIP_ID, ROUTE_ID, SERVICE_ID, TRIP_HEADSIGN, DIRECTION_ID, BLOCK_ID, VEHICLE_JOURNEY_CODE, START_DATE, END_DATE, OPERATING_DAYS, SCHED_DEP_TIME, SCHED_ARR_TIME, CALL_COUNT, LOAD_DTTM)
-355              select s.TRIP_ID, s.ROUTE_ID, s.SERVICE_ID, s.TRIP_HEADSIGN, s.DIRECTION_ID, s.BLOCK_ID, s.VEHICLE_JOURNEY_CODE, s.START_DATE, s.END_DATE, s.OPERATING_DAYS, s.SCHED_DEP_TIME, s.SCHED_ARR_TIME, s.CALL_COUNT, s.LOAD_DTTM
-356              from work.W4NFE0F8 as s
-357              where not exists (select 1 from ODS.TRIP as t where s.TRIP_ID = t.TRIP_ID);
-358        quit;
+334
+335        /*---- Update/Insert by key  ----*/
+336        proc sql;
+337           update ODS.TRIP as t
+338              set ROUTE_ID = (select s.ROUTE_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+339                  SERVICE_ID = (select s.SERVICE_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+340                  TRIP_HEADSIGN = (select s.TRIP_HEADSIGN from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+341                  DIRECTION_ID = (select s.DIRECTION_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+342                  BLOCK_ID = (select s.BLOCK_ID from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+343                  VEHICLE_JOURNEY_CODE = (select s.VEHICLE_JOURNEY_CODE from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+344                  START_DATE = (select s.START_DATE from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+345                  END_DATE = (select s.END_DATE from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+346                  OPERATING_DAYS = (select s.OPERATING_DAYS from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+347                  SCHED_DEP_TIME = (select s.SCHED_DEP_TIME from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+348                  SCHED_ARR_TIME = (select s.SCHED_ARR_TIME from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+349                  CALL_COUNT = (select s.CALL_COUNT from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID),
+350                  LOAD_DTTM = (select s.LOAD_DTTM from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID)
+351              where exists (select 1 from work.W4NFE0F8 as s where s.TRIP_ID = t.TRIP_ID);
+352           insert into ODS.TRIP (TRIP_ID, ROUTE_ID, SERVICE_ID, TRIP_HEADSIGN, DIRECTION_ID, BLOCK_ID, VEHICLE_JOURNEY_CODE, START_DATE, END_DATE, OPERATING_DAYS, SCHED_DEP_TIME, SCHED_ARR_TIME, CALL_COUNT, LOAD_DTTM)
+353              select s.TRIP_ID, s.ROUTE_ID, s.SERVICE_ID, s.TRIP_HEADSIGN, s.DIRECTION_ID, s.BLOCK_ID, s.VEHICLE_JOURNEY_CODE, s.START_DATE, s.END_DATE, s.OPERATING_DAYS, s.SCHED_DEP_TIME, s.SCHED_ARR_TIME, s.CALL_COUNT, s.LOAD_DTTM
+354              from work.W4NFE0F8 as s
+355              where not exists (select 1 from ODS.TRIP as t where s.TRIP_ID = t.TRIP_ID);
+356        quit;
 NOTE: 366 rows were updated in ODS.TRIP.
 NOTE: 1 rows were inserted into ODS.TRIP.
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.68 seconds
+      real time           0.66 seconds
+      cpu time            0.22 seconds
+
+357
+358        proc sql noprint;
+359           select count(*) into :etls_recordsAfter from ODS.TRIP;
+360        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.70 seconds
       cpu time            0.23 seconds
 
-359
-360        proc sql noprint;
-361           select count(*) into :etls_recordsAfter from ODS.TRIP;
-362        quit;
-NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.72 seconds
-      cpu time            0.24 seconds
-
+361
+362        %let SYSLAST = ODS.TRIP;
 363
-364        %let SYSLAST = ODS.TRIP;
+364        %rcSet(&syserr);
 365
-366        %rcSet(&syserr);
+366
 367
-368
+368        /** Step end Upsert ODS.TRIP **/
 369
-370        /** Step end Upsert ODS.TRIP **/
-371
-372        %let etls_endTime = %sysfunc(datetime(),datetime.);
+370        %let etls_endTime = %sysfunc(datetime(),datetime.);
 
 NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
 NOTE: The SAS System used:

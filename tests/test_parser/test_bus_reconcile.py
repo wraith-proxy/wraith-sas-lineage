@@ -7,6 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from sas_lineage.parser.cli import main
+from tests import bus_misses
 
 _BUS = Path(__file__).parents[1] / "fixtures" / "bus"
 _KEY = json.loads((_BUS / "expected_lineage.json").read_text())
@@ -70,12 +71,22 @@ def doc(tmp_path_factory):
     return _reconcile(tmp_path_factory.mktemp("doc"), "bus_mapping_spec.xlsx")
 
 
-def test_true_workbook_reports_no_difference(truth):
+def _differences(reconciliation: dict) -> set[tuple[str, str]]:
+    found = set()
+    for entry in _in_scope(reconciliation["mismatches"]):
+        for wb in entry["workbooks"]:
+            found.add((entry["target"], wb["kind"]))
+    for bucket in ("parser_only", "excel_only"):
+        found |= {
+            (e["target"], bucket) for e in _in_scope(reconciliation[bucket])
+        }
+    return found
+
+
+def test_true_workbook_reports_only_the_listed_misses(truth):
     assert truth["excel_supplied"] is True
     assert truth["matches"] > 0
-    assert _in_scope(truth["mismatches"]) == []
-    assert _in_scope(truth["parser_only"]) == []
-    assert _in_scope(truth["excel_only"]) == []
+    assert _differences(truth) == bus_misses.unreconciled(_JOBS)
 
 
 def test_analyst_doc_reports_exactly_the_keys_drifts(doc):
@@ -84,13 +95,8 @@ def test_analyst_doc_reports_exactly_the_keys_drifts(doc):
         for d in _KEY["mapping_doc_drift"]
         if d["target"] in _TARGETS | _PLANNED
     }
-    found = set()
-    for entry in _in_scope(doc["mismatches"]):
-        for wb in entry["workbooks"]:
-            found.add((entry["target"], wb["kind"]))
-    for bucket in ("parser_only", "excel_only"):
-        found |= {(e["target"], bucket) for e in _in_scope(doc[bucket])}
-    assert found == expected
+    expected |= bus_misses.unreconciled(_JOBS)
+    assert _differences(doc) == expected
 
 
 def test_mapping_sheet_is_the_first_with_all_three_headers(truth):

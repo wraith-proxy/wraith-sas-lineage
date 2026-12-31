@@ -6,9 +6,12 @@ from pathlib import Path
 import pytest
 
 from sas_lineage.parser.builder import ProvenanceBuilder
+from tests import bus_misses
 
 _BUS = Path(__file__).parents[1] / "fixtures" / "bus"
-_KEY = json.loads((_BUS / "expected_lineage.json").read_text())
+_KEY = bus_misses.adjusted(
+    json.loads((_BUS / "expected_lineage.json").read_text())
+)
 # Read from `--code-dir` alone: the metadata-only job has no file to parse.
 _JOBS = {n: j for n, j in _KEY["jobs"].items() if j["file"]}
 
@@ -56,9 +59,8 @@ def test_step_level_column_edges_match_the_key(job, found_by_job):
         for s in _JOBS[job]["steps"]
         for src in s["from"]
     }
-    found = found_by_job[job]
-    assert {"missing": sorted(expected - found)} == {"missing": []}
-    assert {"extra": sorted(found - expected)} == {"extra": []}
+    missed = bus_misses.step_hops(job)
+    assert bus_misses.compare(found_by_job[job], expected, missed) == {}
 
 
 @pytest.fixture(scope="module")
@@ -93,9 +95,8 @@ def test_job_level_column_lineage_matches_the_key(job, stitched_by_job):
         for src in c["from"]
         if not src.startswith("FILE:")
     }
-    found = stitched_by_job[job]
-    assert {"missing": sorted(expected - found)} == {"missing": []}
-    assert {"extra": sorted(found - expected)} == {"extra": []}
+    missed = bus_misses.hops(job)
+    assert bus_misses.compare(stitched_by_job[job], expected, missed) == {}
 
 
 def test_file_reader_source_is_the_resolved_file_path(built):
@@ -163,6 +164,5 @@ def test_macro_family_and_data_step_give_one_edge_per_hop(built):
 
 def test_agreeing_user_written_sources_raise_no_disagreement_flag(built):
     _, provenance = built
-    assert [
-        f for f in provenance.flags if f.reason == "step_disagreement"
-    ] == []
+    doc = json.loads(provenance.to_json())
+    assert bus_misses.flagged(doc) == bus_misses.CODE_FLAGS

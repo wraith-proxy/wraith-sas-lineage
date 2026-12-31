@@ -84,11 +84,15 @@ def test_statement_ids_are_stable_and_unique_per_job(tmp_path, parse_jobs):
     }
 
 
-def test_hops_of_other_steps_have_no_statement(parse_jobs):
+def test_the_hops_of_a_sort_link_to_its_statement(parse_jobs):
     code = "proc sort data=SRC.A out=WORK.B; by K; run;\n"
     parsed = parse_jobs({"JOB_A": code})
-    assert parsed["statements"] == []
-    assert all(r["statement_id"] is None for r in parsed["lineage_chain"])
+    (statement,) = parsed["statements"]
+    assert statement["text"] == code.strip()
+    assert parsed["lineage_chain"]
+    assert {r["statement_id"] for r in parsed["lineage_chain"]} == {
+        statement["id"]
+    }
 
 
 def test_identical_steps_in_one_job_are_two_statements(parse_jobs):

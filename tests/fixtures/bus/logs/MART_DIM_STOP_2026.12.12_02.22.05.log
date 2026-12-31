@@ -257,7 +257,7 @@ NOTE: PROCEDURE SQL used (Total process time):
 223                 on s.ATCO_CODE = k.ATCO_CODE
 224           order by s.ATCO_CODE;
 225        quit;
-NOTE: Table WORK.ETLS_KEYED created, with 45798 rows and 12 columns.
+NOTE: Table WORK.ETLS_KEYED created, with 45798 rows and 8 columns.
 NOTE: PROCEDURE SQL used (Total process time):
       real time           0.32 seconds
       cpu time            0.11 seconds

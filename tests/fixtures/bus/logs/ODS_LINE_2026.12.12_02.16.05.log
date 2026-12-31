@@ -150,7 +150,7 @@ NOTE: Mapping columns ...
 125                    format = $120.
 126                    label = 'LINE_NAME',
 127                 ROUTE_TYPE length = 8
-128                    format = 3.
+128                    format = ROUTETYPE.
 129                    label = 'ROUTE_TYPE'
 130           from &SYSLAST
 131           ;
@@ -331,7 +331,7 @@ NOTE: DATA statement used (Total process time):
 294              attrib NOC_CODE length = $10 format = $10. label = 'NOC_CODE';
 295              attrib LINE_NUMBER length = $30 format = $30. label = 'LINE_NUMBER';
 296              attrib LINE_NAME length = $120 format = $120. label = 'LINE_NAME';
-297              attrib ROUTE_TYPE length = 8 format = 3. label = 'ROUTE_TYPE';
+297              attrib ROUTE_TYPE length = 8 format = ROUTETYPE. label = 'ROUTE_TYPE';
 298              attrib RECORD_DIGEST length = $32 format = $32. label = 'RECORD_DIGEST';
 299              attrib VALID_FROM_DTTM length = 8 format = DATETIME20. label = 'VALID_FROM_DTTM';
 300              attrib VALID_TO_DTTM length = 8 format = DATETIME20. label = 'VALID_TO_DTTM';
@@ -350,7 +350,7 @@ NOTE: DATA statement used (Total process time):
 313           RECORD_DIGEST = put(md5(catx('|', NOC_CODE, LINE_NUMBER, LINE_NAME, ROUTE_TYPE)), $hex32.);
 314        run;
 NOTE: There were 9178 observations read from the data set WORK.W805WAS9.
-NOTE: The data set WORK.ETLS_INCOMING has 9178 observations and 12 variables.
+NOTE: The data set WORK.ETLS_INCOMING has 9178 observations and 6 variables.
 NOTE: DATA statement used (Total process time):
       real time           0.24 seconds
       cpu time            0.08 seconds
@@ -358,7 +358,7 @@ NOTE: DATA statement used (Total process time):
 315
 316        proc sort data = work.etls_incoming; by ROUTE_ID; run;
 NOTE: There were 9178 observations read from the data set WORK.ETLS_INCOMING.
-NOTE: The data set WORK.ETLS_INCOMING has 9178 observations and 12 variables.
+NOTE: The data set WORK.ETLS_INCOMING has 9178 observations and 6 variables.
 NOTE: PROCEDURE SORT used (Total process time):
       real time           0.26 seconds
       cpu time            0.09 seconds
@@ -372,7 +372,7 @@ NOTE: PROCEDURE SORT used (Total process time):
 323           where CURRENT_IND = 'Y'
 324           order by ROUTE_ID;
 325        quit;
-NOTE: Table WORK.ETLS_CURRENT created, with 251 rows and 12 columns.
+NOTE: Table WORK.ETLS_CURRENT created, with 251 rows and 3 columns.
 NOTE: PROCEDURE SQL used (Total process time):
       real time           0.35 seconds
       cpu time            0.12 seconds
@@ -390,8 +390,8 @@ NOTE: PROCEDURE SQL used (Total process time):
 336           end;
 337        run;
 NOTE: There were 9178 observations read from the data set WORK.ETLS_INCOMING.
-NOTE: The data set WORK.ETLS_NEW has 9178 observations and 12 variables.
-NOTE: The data set WORK.ETLS_CLOSE has 367 observations and 12 variables.
+NOTE: The data set WORK.ETLS_NEW has 9178 observations and 8 variables.
+NOTE: The data set WORK.ETLS_CLOSE has 367 observations and 1 variables.
 NOTE: DATA statement used (Total process time):
       real time           0.47 seconds
       cpu time            0.16 seconds
@@ -431,7 +431,7 @@ NOTE: PROCEDURE SQL used (Total process time):
 361           drop etls_key;
 362        run;
 NOTE: There were 9178 observations read from the data set WORK.ETLS_NEW.
-NOTE: The data set WORK.ETLS_INSERT has 9178 observations and 12 variables.
+NOTE: The data set WORK.ETLS_INSERT has 9178 observations and 10 variables.
 NOTE: DATA statement used (Total process time):
       real time           0.72 seconds
       cpu time            0.24 seconds

@@ -1,0 +1,41 @@
+[sqlfluff]
+dialect = duckdb
+templater = jinja
+max_line_length = 80
+# These follow the SAS, not a style choice: column counts and tables the SAS
+# does not say, names with spaces, its spelling of names and aliases, and
+# names such as Name and Date that the SAS chose.
+#
+# Four more are off because their fix changes what the query gives, which a
+# formatter must never do: structure.column_order moves calculated columns
+# after plain ones, and SAS keeps the order written, which anything that
+# stacks or inserts by position depends on; structure.using turns USING into
+# ON, so a `select *` gets the key twice; convention.left_join swaps the two
+# tables of a RIGHT JOIN, and with them the columns of a `select *`. The
+# other fixes in the structure, convention and ambiguous groups rewrite
+# SQL into the same SQL: unused CTE, nested CASE, UNION to UNION DISTINCT,
+# count(1) to count(*), an explicit ASC, and the like.
+#
+# aliasing.unique.table is the fourth: a subquery may read the same working
+# table as the query around it, so a CTE name can appear in two scopes. That
+# is valid SQL, and renaming one side would hide which table the SAS read.
+exclude_rules = ambiguous.column_count, references.qualification,
+    references.special_chars, references.keywords,
+    aliasing.self_alias.column, capitalisation.identifiers,
+    structure.column_order, structure.using, convention.left_join,
+    aliasing.unique.table
+
+[sqlfluff:templater:jinja]
+load_macros_from_path = macros
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower

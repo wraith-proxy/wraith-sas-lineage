@@ -331,7 +331,7 @@ quit;
 %let _OUTPUT1_col11_table = work.WQPGWEP6;
 %let _OUTPUT1_col11_length = 8;
 %let _OUTPUT1_col11_type = N;
-%let _OUTPUT1_col11_format = 8.3;
+%let _OUTPUT1_col11_format = BEST12.;
 %let _OUTPUT1_col11_input = RECORDED_AT_TS;
 %let _OUTPUT1_col11_input1 = RECORDED_AT_TS;
 %let _OUTPUT1_col11_input2 = VEHICLE_REF;
@@ -480,7 +480,7 @@ LIBNAME ODS BASE "/sasdata/bus/ods";
       attrib LATITUDE length = 8 format = 11.6 label = 'LATITUDE';
       attrib LONGITUDE length = 8 format = 11.6 label = 'LONGITUDE';
       attrib BEARING length = 8 format = 5.1 label = 'BEARING';
-      attrib SEGMENT_KM length = 8 format = 8.3 label = 'SEGMENT_KM';
+      attrib SEGMENT_KM length = 8 format = BEST12. label = 'SEGMENT_KM';
       attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
          call missing(of _all_);
          stop;
@@ -521,7 +521,7 @@ proc sql;
             format = 5.1
             label = 'BEARING',
          SEGMENT_KM length = 8
-            format = 8.3
+            format = BEST12.
             label = 'SEGMENT_KM',
          (datetime()) as LOAD_DTTM length = 8
             format = DATETIME20.
@@ -607,16 +607,15 @@ proc sql;
             format = DATETIME20.
             label = 'DEST_AIMED_ARR_TS',
       (min(g.RECORDED_AT_TS)) as FIRST_PING_TS length = 8
-            format = DATETIME20.
+            format = DTDATE9.
             label = 'FIRST_PING_TS',
       (max(g.RECORDED_AT_TS)) as OBSERVED_ARR_TS length = 8
-            format = DATETIME20.
+            format = TOD8.
             label = 'OBSERVED_ARR_TS',
       (sum(g.SEGMENT_KM)) as DISTANCE_KM length = 8
-            format = 8.2
+            format = COMMA12.2
             label = 'DISTANCE_KM',
       (count(g.RECORDED_AT_TS)) as PING_COUNT length = 8
-            format = 6.
             label = 'PING_COUNT',
       (datetime()) as LOAD_DTTM length = 8
             format = DATETIME20.
@@ -727,10 +726,10 @@ LIBNAME ODS BASE "/sasdata/bus/ods";
       attrib SERVICE_DT length = 8 format = DATE9. label = 'SERVICE_DT';
       attrib DESTINATION_REF length = $12 format = $12. label = 'DESTINATION_REF';
       attrib DEST_AIMED_ARR_TS length = 8 format = DATETIME20. label = 'DEST_AIMED_ARR_TS';
-      attrib FIRST_PING_TS length = 8 format = DATETIME20. label = 'FIRST_PING_TS';
-      attrib OBSERVED_ARR_TS length = 8 format = DATETIME20. label = 'OBSERVED_ARR_TS';
-      attrib DISTANCE_KM length = 8 format = 8.2 label = 'DISTANCE_KM';
-      attrib PING_COUNT length = 8 format = 6. label = 'PING_COUNT';
+      attrib FIRST_PING_TS length = 8 format = DTDATE9. label = 'FIRST_PING_TS';
+      attrib OBSERVED_ARR_TS length = 8 format = TOD8. label = 'OBSERVED_ARR_TS';
+      attrib DISTANCE_KM length = 8 format = COMMA12.2 label = 'DISTANCE_KM';
+      attrib PING_COUNT length = 8 label = 'PING_COUNT';
       attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
          call missing(of _all_);
          stop;
@@ -774,16 +773,15 @@ proc sql;
             format = DATETIME20.
             label = 'DEST_AIMED_ARR_TS',
          FIRST_PING_TS length = 8
-            format = DATETIME20.
+            format = DTDATE9.
             label = 'FIRST_PING_TS',
          OBSERVED_ARR_TS length = 8
-            format = DATETIME20.
+            format = TOD8.
             label = 'OBSERVED_ARR_TS',
          DISTANCE_KM length = 8
-            format = 8.2
+            format = COMMA12.2
             label = 'DISTANCE_KM',
          PING_COUNT length = 8
-            format = 6.
             label = 'PING_COUNT',
          LOAD_DTTM length = 8
             format = DATETIME20.

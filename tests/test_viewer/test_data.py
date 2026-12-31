@@ -108,7 +108,8 @@ def test_cli_converts_the_bus_events(tmp_path):
     assert result.exit_code == 0, result.output
     data = json.loads(out.read_text())
     jobs = [n for n in data["nodes"] if n["kind"] == "job"]
-    assert len(jobs) == 24
+    key = json.loads((bus / "expected_lineage.json").read_text())
+    assert len(jobs) == sum(1 for j in key["jobs"].values() if j["file"])
     assert any(
         n["name"] == "MART.LINE_PUNCTUALITY_DAILY" for n in data["nodes"]
     )
@@ -432,7 +433,12 @@ def test_bus_statements_reach_the_viewer_data(bus_events):
         bool(inp["statement_id"]) != bool(inp["no_statement_reason"])
         for inp in inputs
     )
-    assert any(inp["no_statement_reason"] == "log_origin" for inp in inputs)
+    logged = {
+        sid
+        for sid, s in data["statements"].items()
+        if s["location"]["kind"] == "log"
+    }
+    assert any(inp["statement_id"] in logged for inp in inputs)
 
 
 def test_a_logic_containing_the_arrow_keeps_hops_aligned():
@@ -634,3 +640,35 @@ def test_every_field_has_the_type_key_and_unknown_is_null(
         ]
         assert all("type" in f for f in fields)
         assert all(f["type"] in (None, "CHAR", "NUM") for f in fields)
+
+
+def test_an_input_on_many_paths_says_so():
+    event = _linked_event("stmt_1")
+    (output,) = event["outputs"]
+    fields = output["facets"]["columnLineage"]["fields"]
+    (source,) = fields["X"]["inputFields"]
+    source["transformations"][0]["pathsMerged"] = True
+
+    (inp,) = build_viewer_data([event])["columns"]["ds:B.T"]["X"]["inputs"]
+
+    assert inp["paths_merged"] is True
+
+
+def test_an_input_on_listed_paths_has_no_mark():
+    (inp,) = build_viewer_data([_linked_event("stmt_1")])["columns"]["ds:B.T"][
+        "X"
+    ]["inputs"]
+
+    assert "paths_merged" not in inp
+
+
+def test_a_column_made_in_a_job_says_which_job():
+    made = {"evidence": [], "flag_ids": [], "generated": True}
+    events = []
+    for job, fields in (("JOB_A", {"X": made}), ("JOB_B", {})):
+        event = _event(job, [], ["B.T"])
+        facet = {"wraith_dataset": {"fields": fields}}
+        event["outputs"][0]["facets"] = facet
+        events.append(event)
+    field = build_viewer_data(events)["columns"]["ds:B.T"]["X"]
+    assert field["made_in"] == ["job:JOB_A"]

@@ -1,5 +1,4 @@
-"""
-Reconciler: compares parser output against manual Excel mappings.
+"""Reconciler: compares parser output against manual Excel mappings.
 
 Excel never overwrites parser output. Mismatches are flagged for human
 review. No workbook outranks another: each is reconciled against the
@@ -12,10 +11,14 @@ from __future__ import annotations
 import zipfile
 from collections.abc import Iterable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from openpyxl.utils.exceptions import InvalidFileException
 
 from sas_lineage.models import ReconciliationResult
+
+if TYPE_CHECKING:
+    from openpyxl import Workbook
 
 # The one built-in workbook layout: a sheet is a mapping sheet when its
 # header row holds all three of these.
@@ -29,8 +32,7 @@ def reconcile(
     excel_paths: Iterable[Path],
     known_jobs: Iterable[str] = (),
 ) -> ReconciliationResult:
-    """
-    Compare parser (job, source, target) column hops to Excel mappings.
+    """Compare parser (job, source, target) column hops to Excel mappings.
 
     excel_paths: .xlsx files and folders of them. Each workbook's mapping
     sheet is the first whose headers hold source, target and job. The
@@ -52,6 +54,15 @@ def reconcile(
     A workbook row with no source (a generated column) or a FILE: source
     (the parser models no file columns) names a target but no pair, so it
     is never compared.
+
+    Args:
+        parser_hops: The (job, source, target) column hops the parser found.
+        excel_paths: Workbook files, or folders of workbooks, to compare.
+        known_jobs: Jobs to compare even where no parser hop names them.
+
+    Returns:
+        The matches, mismatches, parser-only and Excel-only entries, the
+        workbook conflicts, and the workbooks that were not matched.
     """
     paths = _expand(excel_paths)
     if not paths:
@@ -150,16 +161,43 @@ def reconcile(
 
 
 def _norm(job: object) -> str:
+    """Upper-cases and trims a job name, so that names from both sides match.
+
+    Args:
+        job: The job name, as the parser or a workbook gives it.
+
+    Returns:
+        The normalised job name.
+    """
     return str(job).strip().upper()
 
 
 def _add(by_key: dict[_Key, set[str]], key: _Key, source: str | None) -> None:
+    """Adds a source to a key, unless it is missing or a FILE: source.
+
+    Args:
+        by_key: The sources of each (job, target) key, which is changed.
+        key: The (job, target) key to add the source to.
+        source: The source column, or None where the row gives none.
+    """
     sources = by_key.setdefault(key, set())
     if source and not str(source).upper().startswith("FILE:"):
         sources.add(str(source))
 
 
-def _entry(bucket: dict[_Key, dict], key: _Key, **extra) -> list[dict]:
+def _entry(
+    bucket: dict[_Key, dict[str, object]], key: _Key, **extra: set[str]
+) -> list[dict[str, object]]:
+    """The workbooks list of a (job, target) entry, made where it is new.
+
+    Args:
+        bucket: The entries by (job, target) key, which may gain one.
+        key: The (job, target) key of the entry.
+        **extra: The sets to record on a new entry, as sorted lists.
+
+    Returns:
+        The list of workbooks that raised the entry, which is changed.
+    """
     entry = bucket.setdefault(
         key,
         {
@@ -172,12 +210,41 @@ def _entry(bucket: dict[_Key, dict], key: _Key, **extra) -> list[dict]:
     return entry["workbooks"]
 
 
-def _ordered(bucket: dict[_Key, dict]) -> list[dict]:
+def _ordered(
+    bucket: dict[_Key, dict[str, object]],
+) -> list[dict[str, object]]:
+    """The entries of a bucket, sorted by their (job, target) key.
+
+    Args:
+        bucket: The entries by (job, target) key.
+
+    Returns:
+        The entries in key order.
+    """
     return [bucket[k] for k in sorted(bucket)]
 
 
 def _kind(excel: set[str], parser: set[str]) -> str:
+    """Names how a workbook's sources differ from the parser's.
+
+    Args:
+        excel: The sources the workbook gives for a target.
+        parser: The sources the parser gives for it.
+
+    Returns:
+        "renamed source" where the differing columns sit in the same tables,
+        else "different rule".
+    """
+
     def tables(cols: set[str]) -> set[str]:
+        """The tables that the columns belong to.
+
+        Args:
+            cols: The columns, each written as table.column.
+
+        Returns:
+            The table part of each column.
+        """
         return {c.rsplit(".", 1)[0] for c in cols}
 
     only_excel = tables(excel - parser)
@@ -188,7 +255,14 @@ def _kind(excel: set[str], parser: set[str]) -> str:
 
 
 def _expand(paths: Iterable[Path]) -> list[Path]:
-    """Workbook files from files and folders: sorted, each once."""
+    """Workbook files from files and folders: sorted, each once.
+
+    Args:
+        paths: Workbook files, or folders of workbooks.
+
+    Returns:
+        The workbook files that exist, in order, without repeats.
+    """
     found: dict[Path, None] = {}
     for path in paths:
         if path.is_dir():
@@ -203,20 +277,47 @@ def _expand(paths: Iterable[Path]) -> list[Path]:
 _UNREADABLE = (zipfile.BadZipFile, OSError, KeyError, InvalidFileException)
 
 
-def _open(path: Path):
+def _open(path: Path) -> Workbook:
+    """Opens a workbook read only, with the values its formulas last gave.
+
+    openpyxl is imported here, so that importing this module stays cheap.
+
+    Args:
+        path: The workbook file.
+
+    Returns:
+        The open workbook.
+    """
     import openpyxl
 
     return openpyxl.load_workbook(path, read_only=True, data_only=True)
 
 
 def _sheet_titles(path: Path) -> list[str]:
+    """The names of the sheets of a workbook.
+
+    Args:
+        path: The workbook file.
+
+    Returns:
+        The sheet names, in workbook order.
+    """
     return list(_open(path).sheetnames)
 
 
 def _read_mapping(
     path: Path,
 ) -> tuple[list[str], list[tuple[str | None, str | None, str | None]]]:
-    """Matching sheet names, and the first one's (source, target, job)."""
+    """Matching sheet names, and the first one's (source, target, job).
+
+    Args:
+        path: The workbook file.
+
+    Returns:
+        The names of the sheets whose header holds source, target and job,
+        and the (source, target, job) cells of the first of them, below
+        its header row.
+    """
     sheets: list[str] = []
     rows: list = []
     for ws in _open(path).worksheets:

@@ -1,0 +1,4 @@
+depot_name,routes,trips,late_trips,late_rate,avg_delay_mins,distance_km
+,1,2,1,0.5,7.5,18.2
+Abbey Road,2,5,2,0.4,5.2,48
+Canal Street,2,5,3,0.6,5.2,67.2

@@ -141,7 +141,7 @@ proc sql;
             format = $120.
             label = 'ROUTE_LONG_NAME',
          ROUTE_TYPE length = 8
-            format = 3.
+            format = ROUTETYPE.
             label = 'ROUTE_TYPE',
          (datetime()) as LOAD_DTTM length = 8
             format = DATETIME20.
@@ -251,7 +251,7 @@ LIBNAME RAW BASE "/sasdata/bus/raw";
       attrib AGENCY_ID length = $10 format = $10. label = 'AGENCY_ID';
       attrib ROUTE_SHORT_NAME length = $30 format = $30. label = 'ROUTE_SHORT_NAME';
       attrib ROUTE_LONG_NAME length = $120 format = $120. label = 'ROUTE_LONG_NAME';
-      attrib ROUTE_TYPE length = 8 format = 3. label = 'ROUTE_TYPE';
+      attrib ROUTE_TYPE length = 8 format = ROUTETYPE. label = 'ROUTE_TYPE';
       attrib LOAD_DTTM length = 8 format = DATETIME20. label = 'LOAD_DTTM';
          call missing(of _all_);
          stop;

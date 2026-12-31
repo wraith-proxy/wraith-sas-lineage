@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.thomaspeoples.com/gitea-repos/wraith-sas-lineage/schemas/wraith_gaps.json",
+  "title": "wraith_gaps",
+  "description": "OpenLineage custom job facet: each place in a SAS job where a column's trail is missing a hop, why, and the tables the trail goes on to. A job with no Gap has no such facet.",
+  "type": "object",
+  "required": ["_producer", "_schemaURL", "gaps"],
+  "additionalProperties": false,
+  "properties": {
+    "_producer": {"type": "string", "format": "uri"},
+    "_schemaURL": {"type": "string", "format": "uri"},
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "step", "table", "column", "reason", "context", "macro", "location", "source_tables", "end_unknown", "breaks"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "description": "Stable across runs: no line number is in it."},
+          "step": {"type": "string"},
+          "table": {"type": "string", "description": "The table whose column has no hop, as LIBREF.NAME. It may be a temporary one, which is no dataset of the event."},
+          "column": {"type": ["string", "null"], "description": "Null when no column of the table is known."},
+          "reason": {"enum": ["macro_not_supplied", "step_not_read", "dynamic_column_name", "no_source_found", "no_statement", "job_not_supplied"]},
+          "context": {"type": "string", "description": "The reason in words."},
+          "macro": {"type": ["string", "null"], "description": "The macro behind the Gap, if there is one."},
+          "location": {
+            "description": "Where in the code or the log the trail breaks; null when that is not known.",
+            "type": ["object", "null"],
+            "required": ["kind", "start_line", "end_line"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"enum": ["file", "metadata", "log"]},
+              "path": {"type": "string", "description": "kind file or log: relative to the code or log directory."},
+              "metadata_object_id": {"type": "string", "description": "kind metadata: the object holding the stored code."},
+              "start_line": {"type": "integer", "minimum": 1},
+              "end_line": {"type": "integer", "minimum": 1}
+            }
+          },
+          "source_tables": {"type": "array", "items": {"type": "string"}, "description": "The permanent tables the trail goes on to past the Gap, as LIBREF.NAME."},
+          "end_unknown": {"type": "boolean", "description": "Whether nobody can say what else, if anything, is behind the Gap."},
+          "breaks": {
+            "type": "array",
+            "description": "The columns of permanent tables this job writes whose trail has the Gap on it.",
+            "items": {
+              "type": "object",
+              "required": ["table", "column"],
+              "additionalProperties": false,
+              "properties": {"table": {"type": "string"}, "column": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

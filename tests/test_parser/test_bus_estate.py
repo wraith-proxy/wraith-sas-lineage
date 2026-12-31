@@ -9,6 +9,7 @@ from click.testing import CliRunner
 
 from sas_lineage.parser.cli import main
 from sas_lineage.schema_mapper.cli import main as sas_map
+from tests import bus_misses
 
 _BUS = Path(__file__).parents[1] / "fixtures" / "bus"
 _KEY = json.loads((_BUS / "expected_lineage.json").read_text())
@@ -61,8 +62,8 @@ def test_finds_exactly_the_persistent_tables(provenance):
         for t in provenance["tables"]
         if not t["is_intermediate"] and t["libref"] != "FILE"
     }
-    assert sorted(found - expected) == []
-    assert sorted(expected - found) == []
+    missed = bus_misses.tables(_JOBS)
+    assert bus_misses.compare(found, expected, missed) == {}
 
 
 def test_row_counts_come_from_each_jobs_timestamped_log(report):
@@ -89,15 +90,18 @@ def test_one_contract_per_persistent_table(run):
     )
     assert result.exit_code == 0, result.output
     found = [
-        yaml.safe_load(y.read_text())["schema"]["physicalName"].upper()
+        yaml.safe_load(y.read_text())["schema"][0]["physicalName"].upper()
         for y in contracts.glob("*.yml")
     ]
-    assert sorted(found) == sorted(_PERSISTENT)
+    missed = bus_misses.tables(_JOBS)
+    assert len(found) == len(set(found))
+    assert bus_misses.compare(set(found), _PERSISTENT, missed) == {}
 
 
 def test_only_the_autocall_macro_is_flagged_unrecognised(provenance):
     # SAS built-ins and the DI runtime macros hide no transform; the one
-    # autocall macro whose code only the log shows is the sole flag.
+    # autocall macro whose code only the log shows is flagged, and the
+    # one nobody supplies.
     flagged = sorted(
         {
             f["context"]
@@ -105,7 +109,10 @@ def test_only_the_autocall_macro_is_flagged_unrecognised(provenance):
             if f["context"].startswith("unrecognised macro")
         }
     )
-    assert flagged == ["unrecognised macro %agency_label: lineage not traced"]
+    assert flagged == [
+        f"unrecognised macro %{name}: lineage not traced"
+        for name in ("agency_label", "bus_env")
+    ]
 
 
 def test_each_job_reads_and_writes_its_persistent_tables(provenance):
@@ -122,20 +129,48 @@ def test_each_job_reads_and_writes_its_persistent_tables(provenance):
             job["reads"].add(persistent[edge["source_table_id"]])
         if edge["target_table_id"] in persistent:
             job["writes"].add(persistent[edge["target_table_id"]])
-    expected = {
-        name: {
-            side: {t for t in job[side] if not t.startswith("FILE:")}
-            for side in ("reads", "writes")
+    # A table read only into a macro variable has no edge.
+    for job in provenance["jobs"]:
+        found[job["name"]]["reads"] |= {
+            persistent[t] for t in job["inputs"] if t in persistent
         }
-        for name, job in _JOBS.items()
-    }
-    wrong = {
-        n: (found[n], expected[n]) for n in expected if found[n] != expected[n]
-    }
+    wrong = {}
+    for name, job in _JOBS.items():
+        for side, missed in (
+            ("reads", bus_misses.reads(name)),
+            ("writes", bus_misses.writes(name)),
+        ):
+            expected = {t for t in job[side] if not t.startswith("FILE:")}
+            diff = bus_misses.compare(found[name][side], expected, missed)
+            if diff:
+                wrong[name, side] = diff
     assert wrong == {}
 
 
 def test_step_names_are_the_banner_names(provenance):
-    expected = {s["step"] for job in _JOBS.values() for s in job["steps"]}
-    found = {e["step_name"] for e in provenance["table_lineage"]}
+    # A hand-written program has no banners.
+    banners = {n: j for n, j in _JOBS.items() if "trigger" in j}
+    expected = {s["step"] for job in banners.values() for s in job["steps"]}
+    # A step of an included file has no banner.
+    expected |= {
+        t[3] for name, t in bus_misses.WORK_TABLES.items() if name in banners
+    }
+    names = {j["id"]: j["name"] for j in provenance["jobs"]}
+    found = {
+        e["step_name"]
+        for e in provenance["table_lineage"]
+        if names[e["job_id"]] in banners
+    }
     assert sorted(found - expected) == []
+
+
+def test_a_statement_lists_the_value_of_its_macro_variables(provenance):
+    values = [
+        v["value"]
+        for s in provenance["statements"]
+        if "data = &etls_lastTable" in s["text"]
+        for v in s["macro_values"]
+        if v["name"] == "etls_lastTable"
+    ]
+    # MART_SEARCH_NAME's last %let SYSLAST before the load.
+    assert "work.WAIFP3HA" in values

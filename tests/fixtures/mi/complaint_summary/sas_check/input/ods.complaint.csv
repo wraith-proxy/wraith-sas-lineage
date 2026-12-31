@@ -1,0 +1,17 @@
+complaint_id,region,channel,received_date,days_to_close
+1,North,PHONE,2026-11-01,4
+2,North,WEB,2026-11-03,10
+3,North,PHONE,2026-11-12,
+4,South,WEB,2026-11-30,21
+5,South,WEB,2026-11-15,9
+6,South,PHONE,2026-11-20,18
+7,East,EMAIL,2026-11-05,2
+8,East,WEB,2026-11-06,3
+9,West,PHONE,2026-11-28,
+10,West,WEB,2026-11-29,
+11,North,WEB,2026-10-31,50
+12,South,PHONE,2026-12-01,7
+13,East,PHONE,2026-12-11,5
+14,East,PHONE,2026-11-22,1
+15,North,EMAIL,2026-12-24,6
+16,South,EMAIL,,3

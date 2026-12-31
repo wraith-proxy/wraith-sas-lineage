@@ -21,6 +21,8 @@
   --lin-ev-metadata-macro: #f9a8d4; /* 10.5 / 9.8 */
   --lin-ev-parsed-sql: #c4a7ff; /* 9.4 / 8.7 */
   --lin-ev-log-confirmed: #9be9a8; /* 13.3 / 12.3 */
+  --lin-ev-person-confirmed: #fcd34d; /* 13.2 / 12.3 */
+  --lin-ev-columns-export: #93c5fd; /* 10.6 / 9.8 */
   --lin-flag-info: #7dd3fc; /* 11.5 / 10.6 */
   --lin-flag-warning: #fbbf77; /* 11.7 / 10.8 */
   --lin-flag-error: #fca5a5; /* 10.1 / 9.3 */
@@ -49,6 +51,8 @@
   --lin-ev-metadata-macro: #9d174d; /* 7.5 / 7.9 */
   --lin-ev-parsed-sql: #6d28d9; /* 6.7 / 7.1 */
   --lin-ev-log-confirmed: #166534; /* 6.8 / 7.1 */
+  --lin-ev-person-confirmed: #92400e; /* 6.7 / 7.1 */
+  --lin-ev-columns-export: #1d4ed8; /* 6.3 / 6.7 */
   --lin-flag-info: #075985; /* 7.2 / 7.6 */
   --lin-flag-warning: #9a3412; /* 6.9 / 7.3 */
   --lin-flag-error: #b91c1c; /* 6.1 / 6.5 */
@@ -80,6 +84,8 @@
   --lin-dash-metadata-macro: 10 4;
   --lin-dash-parsed-sql: 1.5 4;
   --lin-dash-log-confirmed: 10 3 2 3;
+  --lin-dash-person-confirmed: 6 3 6 3 2 3;
+  --lin-dash-columns-export: 14 3;
   --lin-dim-opacity: 0.25;
 }
 
@@ -314,6 +320,56 @@ pre.lin-code span i { display: inline-block; width: 32px; text-indent: 0; font-s
 .lin-tablev td { padding: 2px 14px 2px 0; text-align: left; border-bottom: 1px solid var(--lin-hairline); vertical-align: top; }
 .lin-app:not(.lin-fs) .lin-only-fs { display: none; }
 
+/* Trail: a page to read, in place of the graph, drawer and table. */
+.lin-app.lin-trailing :is(.lin-seg, .lin-tools, .lin-status, .lin-main, .lin-tablev) { display: none; }
+.lin-trail { width: 100%; max-width: 1280px; margin: 0 auto; padding: 12px 20px 48px; overflow-wrap: anywhere; }
+.lin-trail[hidden] { display: none; }
+.lin-app.lin-fs .lin-trail { flex: 1 1 auto; overflow: auto; }
+.lin-trail a { color: var(--lin-signal); }
+.lin-trail h2 { width: fit-content; max-width: 100%; margin: 12px 0 8px; padding: 0 2px; font: 700 20px/1.3 var(--lin-font-mono); }
+.lin-trail h2:focus { outline: none; }
+.lin-trail h3 { margin: 0 0 6px; font: 700 12px var(--lin-font-text); text-transform: uppercase; letter-spacing: 0.04em; color: var(--lin-text-muted); }
+.lin-crumbs ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font: 12px var(--lin-font-mono); color: var(--lin-text-muted); }
+.lin-crumbs li + li::before { content: "\203A"; margin: 0 8px; }
+.lin-trail-sum { margin: 0 0 16px; }
+.lin-trail-sum p { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0; font-size: 14px; }
+.lin-gapcount { color: var(--lin-flag-warning); }
+.lin-trail-sum dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 6px 0; }
+.lin-trail-sum dt { color: var(--lin-text-muted); }
+.lin-trail-sum dd { margin: 0; font: 12px/1.5 var(--lin-font-mono); }
+.lin-trail-cols { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 20px; align-items: start; border-top: 1px solid var(--lin-hairline); padding-top: 16px; }
+.lin-trail-sources { margin: 0; padding: 0; list-style: none; max-height: 22em; overflow: auto; }
+.lin-app .lin-trail-sources button { display: flex; gap: 8px; width: 100%; margin: 0 0 6px; padding: 7px 9px; text-align: left; overflow-wrap: anywhere; }
+.lin-num { font: 700 12px var(--lin-font-mono); color: var(--lin-text-muted); }
+.lin-colname { display: block; font: 600 12px/1.4 var(--lin-font-mono); }
+.lin-trail-sources small { display: block; font-size: 11px; color: var(--lin-text-muted); }
+.lin-trail-next { margin: 10px 0 0; }
+.lin-trail a.lin-go { display: block; padding: 8px 10px; font-weight: 600; text-decoration: none; background: var(--lin-fill-signal); border: 1px solid var(--lin-signal); border-radius: 6px; color: var(--lin-text); }
+.lin-stmt { margin: 0 0 24px; }
+.lin-stmt h3 { margin: 0 0 4px; }
+.lin-expr { margin: 0 0 8px; }
+.lin-expr code { padding: 1px 6px; font: 13px var(--lin-font-mono); background: var(--lin-fill-hop); border-radius: 4px; }
+.lin-place { margin: 8px 0 0; font: 12px var(--lin-font-mono); color: var(--lin-text-muted); }
+.lin-trail pre.lin-code { font-size: 12.5px; line-height: 1.55; }
+.lin-trail pre.lin-code span { padding-left: 52px; text-indent: -44px; white-space: pre-wrap; }
+.lin-trail pre.lin-code span i { width: 44px; }
+.lin-trail .lin-gapnote { margin: 0 0 8px; font-size: 13px; }
+.lin-trail .lin-where { font: 11px var(--lin-font-mono); color: var(--lin-text-muted); }
+a.lin-trace { display: inline-block; margin-left: 8px; color: var(--lin-signal); font-weight: 600; }
+.lin-trail h4 { margin: 8px 0 2px; font-size: 13px; color: var(--lin-text-muted); }
+.lin-impact-list { margin: 0 0 8px; padding: 0; list-style: none; font: 12px/1.5 var(--lin-font-mono); }
+.lin-impact-list li { padding: 2px 0 2px 8px; border-left: 3px solid transparent; overflow-wrap: anywhere; }
+.lin-impact-list li.lin-may { border-left: 3px dashed var(--lin-text-muted); }
+.lin-impact-list li.lin-flagged small { font-weight: 700; }
+.lin-impact-list small { margin-left: 8px; font-size: 11px; color: var(--lin-text-muted); }
+.lin-trail textarea.lin-copy { width: 100%; box-sizing: border-box; font: 12px var(--lin-font-mono); }
+@media (max-width: 700px) {
+  .lin-trail { padding: 10px 12px 32px; }
+  .lin-trail-cols { grid-template-columns: minmax(0, 1fr); }
+  .lin-trail-sum dl { grid-template-columns: minmax(0, 1fr); }
+  .lin-trail-sum dd { margin-bottom: 4px; }
+}
+
 /* Canvas shapes. */
 .lin-card { cursor: pointer; }
 .lin-card .lin-body { fill: var(--lin-node-fill); stroke: var(--lin-text-muted); stroke-width: 1; }
@@ -344,28 +400,29 @@ pre.lin-code span i { display: inline-block; width: 32px; text-indent: 0; font-s
 .lin-flagb.lin-sev-warning polygon { fill: var(--lin-flag-warning); }
 .lin-flagb.lin-sev-info circle { fill: var(--lin-flag-info); }
 .lin-flagb text { font: 700 11px var(--lin-font-text); fill: var(--lin-text); }
+.lin-svg [role="button"]:focus:not(:focus-visible) { outline: none; }
 .lin-svg [role="button"]:focus-visible,
 .lin-svg .lin-card:focus-visible { outline: var(--lin-focus-width) solid var(--lin-focus); }
-.lin-chipn { cursor: pointer; }
-.lin-chipn rect { fill: var(--lin-fill-chip); stroke: var(--lin-chip); stroke-width: 1.2; }
-.lin-chipn text { font: 600 11px var(--lin-font-text); fill: var(--lin-chip); }
-.lin-chipn.lin-sel rect { stroke-width: 3; }
-.lin-hopn { cursor: pointer; }
-.lin-hopn rect.lin-box { fill: var(--lin-fill-hop); stroke: var(--lin-hop); stroke-width: 1.5; }
-.lin-hopn.lin-sel rect.lin-box { stroke-width: 3.5; }
-.lin-hopn text { font: 11px var(--lin-font-mono); fill: var(--lin-text); }
-.lin-hopn text.lin-t { font: 700 11px var(--lin-font-text); fill: var(--lin-hop); }
-.lin-hopn text.lin-s,
-.lin-hopn text.lin-n { font: 10px var(--lin-font-text); fill: var(--lin-text-muted); }
-.lin-hopn a text { fill: var(--lin-signal); text-decoration: underline; }
+.lin-job { cursor: pointer; }
+.lin-job .lin-jobbox { fill: var(--lin-node-fill); stroke: var(--lin-job); stroke-width: 1.5; }
+.lin-job.lin-sel .lin-jobbox { stroke-width: 3.5; }
+.lin-jobname { font: 700 12px var(--lin-font-text); fill: var(--lin-job); }
+.lin-jobrow { cursor: pointer; }
+.lin-jobrow > rect { fill: var(--lin-fill-chip); stroke: var(--lin-job); stroke-width: 0.6; }
+.lin-jobrow.lin-logic > rect { fill: var(--lin-fill-hop); }
+.lin-jobrow.lin-sel > rect { stroke-width: 3; }
+.lin-jobrow text.lin-t { font: 700 11px var(--lin-font-mono); fill: var(--lin-text); }
+.lin-jobrow text.lin-s { font: 11px var(--lin-font-mono); fill: var(--lin-text); }
+.lin-jobrow text.lin-n { font: 10px var(--lin-font-text); fill: var(--lin-text-muted); }
 .lin-gap rect { fill: var(--lin-node-fill); stroke: var(--lin-text-muted); stroke-width: 1.2; stroke-dasharray: 3 2; }
 .lin-gap text { font: 600 10px var(--lin-font-text); fill: var(--lin-text-muted); }
 .lin-gap path { fill: none; stroke: var(--lin-text-muted); stroke-width: 1.3; }
 .lin-edge { fill: none; stroke: var(--lin-signal); stroke-width: var(--lin-edge-width); }
 .lin-edge.lin-ev-metadata-query { stroke: var(--lin-ev-metadata-query); stroke-dasharray: var(--lin-dash-metadata-query); }
 .lin-edge.lin-ev-metadata-macro { stroke: var(--lin-ev-metadata-macro); stroke-dasharray: var(--lin-dash-metadata-macro); }
+.lin-edge.lin-ev-person-confirmed { stroke: var(--lin-ev-person-confirmed); stroke-dasharray: var(--lin-dash-person-confirmed); }
 .lin-edge.lin-ev-parsed-sql { stroke: var(--lin-ev-parsed-sql); stroke-dasharray: var(--lin-dash-parsed-sql); }
 .lin-edge.lin-ev-log-confirmed { stroke: var(--lin-ev-log-confirmed); stroke-dasharray: var(--lin-dash-log-confirmed); }
+.lin-edge.lin-ev-columns-export { stroke: var(--lin-ev-columns-export); stroke-dasharray: var(--lin-dash-columns-export); }
 .lin-edge.lin-table-edge { stroke: var(--lin-text-muted); stroke-width: var(--lin-edge-width); }
 .lin-dim { opacity: var(--lin-dim-opacity); }
-.lin-hopbtn { fill: transparent; cursor: pointer; }

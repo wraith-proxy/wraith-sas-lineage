@@ -1,5 +1,4 @@
-"""
-RSUBMIT extractor.
+"""RSUBMIT extractor.
 
 Tags remote execution blocks. Per the plan we *parse the contents* (so remote
 lineage is not lost) but mark the execution context: every table discovered
@@ -21,17 +20,32 @@ from sas_lineage.models import (
     LineageChain,
     Span,
     StatementDraft,
+    StepType,
     Table,
 )
 from sas_lineage.parser import patterns
+from sas_lineage.parser.blocks import _split_into_blocks
 from sas_lineage.parser.extractor import ExtractResult
 from sas_lineage.parser.log_resolver import LogResolver
+from sas_lineage.secrets import cut
 
 
 class RsubmitExtractor:
-    """Detects RSUBMIT blocks, parses inner steps, tags them remote."""
+    """Detects RSUBMIT blocks, parses inner steps, tags them remote.
+
+    The inner steps keep their lineage, so a remote table is still traced to
+    its source, and each one is marked as running on the remote server.
+    """
 
     def can_extract(self, code_block: str) -> bool:
+        """Tells whether a code block holds an RSUBMIT block.
+
+        Args:
+            code_block: The SAS code of one step.
+
+        Returns:
+            True when the RSUBMIT start pattern matches the block.
+        """
         return bool(patterns.RSUBMIT_START.search(code_block))
 
     def extract(
@@ -41,8 +55,19 @@ class RsubmitExtractor:
         step: StepRef,
         step_name: str,
     ) -> ExtractResult:
-        # Imported here to avoid a module-level cycle with the builder.
-        from sas_lineage.parser.builder import _split_into_blocks
+        """Parses the steps inside an RSUBMIT block and tags them remote.
+
+        Args:
+            code_block: The SAS code of one step.
+            resolver: Resolves server names and mints table identities.
+            step: The step the code belongs to.
+            step_name: The name of the step, prefixed to its inner steps.
+
+        Returns:
+            The tables, columns, lineage, flags and statements of the inner
+            steps, with every table marked remote and one flag naming the
+            server.
+        """
         from sas_lineage.parser.extractors.data_step import DataStepExtractor
         from sas_lineage.parser.extractors.proc_sql import ProcSqlExtractor
 
@@ -76,7 +101,7 @@ class RsubmitExtractor:
                 context=(
                     f"RSUBMIT to {server}{session}: parsed, executes remotely"
                 ),
-                snippet=inner[:300],
+                snippet=cut(inner, 300),
             )
         ]
 
@@ -96,11 +121,26 @@ class RsubmitExtractor:
                         drafts.append(draft)
                     tables.extend(replace(tbl, is_remote=True) for tbl in t)
                     columns.extend(c)
+                    for hop in lc:
+                        hop.step_type = StepType.RSUBMIT
                     lineage.extend(lc)
                     flags.extend(f)
                     outputs.extend(found.outputs)
 
         return ExtractResult(tables, columns, lineage, flags, drafts, outputs)
+
+
+def step_type_at(step_name: str, kind: StepType) -> StepType:
+    """Gives the RSUBMIT step type to a step named inside an rsubmit block.
+
+    Args:
+        step_name: The name of the step.
+        kind: The step type to keep when the step is not remote.
+
+    Returns:
+        StepType.RSUBMIT for a step named `rsubmit_...`, otherwise `kind`.
+    """
+    return StepType.RSUBMIT if step_name.startswith("rsubmit_") else kind
 
 
 def _extract_inner(code_block: str) -> tuple[str, int]:
@@ -109,16 +149,24 @@ def _extract_inner(code_block: str) -> tuple[str, int]:
     Drops the `rsubmit <server>;` statement itself so the body starts at the
     first real step. Otherwise a single-line block would hide the inner step
     behind the server token.
+
+    Args:
+        code_block: The SAS code of one step.
+
+    Returns:
+        The stripped body, and its offset in the code block.
     """
     start = patterns.RSUBMIT_START.search(code_block)
-    end = patterns.RSUBMIT_END.search(code_block)
-    if start and end and end.start() > start.end():
-        offset = start.end()
-        inner = code_block[offset : end.start()]
-        semi = inner.find(";")
-        if semi != -1:
-            offset += semi + 1
-            inner = inner[semi + 1 :]
-        offset += len(inner) - len(inner.lstrip())
-        return inner.strip(), offset
-    return code_block, 0
+    if not start:
+        return code_block, 0
+    # one that never closes runs to the end of the text
+    end = patterns.RSUBMIT_END.search(code_block, start.end())
+    offset = start.end()
+    inner = code_block[offset : end.start() if end else len(code_block)]
+    semi = inner.find(";")
+    # no `;` yet: the text ends inside the statement, with no step in it
+    skipped = len(inner) if semi == -1 else semi + 1
+    offset += skipped
+    inner = inner[skipped:]
+    offset += len(inner) - len(inner.lstrip())
+    return inner.strip(), offset

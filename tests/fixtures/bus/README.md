@@ -16,7 +16,8 @@ at least as often as in the estate this one replaced.
 
 | Path | What |
 |---|---|
-| `jobs/*.sas` | 24 deployed DI 4.905-style jobs: RAW (7), STG (6), ODS (5), MART (6). A 25th, `MART_DIM_DAY_TYPE`, has no `.sas`: only its metadata and log, so its User Written step's Statement is the stored code |
+| `jobs/*.sas` | 39 deployed DI 4.905-style jobs: RAW (7), STG (6), ODS (5), MART (21), and 4 programs written by hand (`MART_ADHOC_*`; `MART_ADHOC_LOADS` merges two tables that share a column besides the key, so both are its sources). One more DI job, `MART_DIM_DAY_TYPE`, has no `.sas`: only its metadata and log, so its User Written step's Statement is the stored code |
+| `jobs/includes/*.inc` | Code that jobs and programs `%include` |
 | `flow/FL_BUS_DAILY.*.xml` | Deployed flow as a GetMetadataObjects request and synthetic response (DeployedFlow → JobActivities → Steps → DeployedJob → SourceCode/File, TriggeringEvents) |
 | `metadata/jobs.*.xml` | Job → TransformationStep → ClassifierMap/Select → Sources/Targets → FeatureMaps → Columns, with expressions |
 | `metadata/tables.*.xml` | Data dictionary: PhysicalTable → Columns (type, length, format, description) → SASLibrary |
@@ -24,6 +25,7 @@ at least as often as in the estate this one replaced.
 | `logs/*.log` | One batch log per job, named as the Flow's CmdLine names them |
 | `bus_mapping_spec.xlsx` | Analyst mapping spec (`source, target, job, …`) plus Tables and Columns sheets; drifts on purpose |
 | `bus_column_lineage.xlsx` | True column lineage, no drift: Mapping (job level, `--excel` shape), Steps (every step edge with transform and expression), one tab per target table with sources, rule and step path |
+| `bus_columns_export.csv` | Columns export (`--columns`) of every permanent table, from the generator's table definitions, not from the answer key |
 | `expected_lineage.json` | Answer key: per-job reads, writes, column lineage (job level and step level), Flow dependencies, mapping-doc drift |
 
 ## Model
@@ -40,9 +42,31 @@ at least as often as in the estate this one replaced.
   `DIM_STOP`; `FACT_JOURNEY`, one row per observed journey with its
   dimension keys and the delay at the destination; and the aggregate
   `LINE_PUNCTUALITY_DAILY` (journeys, vehicles, on-time share by line
-  and day).
+  and day). Four more small marts: `PING_AUDIT` (accepted and rejected
+  pings, Append), `SEARCH_NAME` (stops, operators and lines by name,
+  Set Operators), `LINE_DAY_TYPE_SUMMARY` (Summary Statistics) and
+  `LINE_DAY_TYPE_PROFILE` (the summary turned by day type, Transpose).
+  Three more jobs cover the SQL group: `OPERATOR_DIRECTORY` (Insert Rows,
+  then Update); `LINE_BOARD` (Create Table into a stage, then Merge) and
+  `LINE_BOARD_HISTORY` (Execute). The last two work in an Oracle reporting
+  database, `MARTDB`, because PROC SQL has no MERGE of its own.
+  Three more cover history, dates and checks: `OPERATOR_CURRENT` (SCD Type
+  1 Loader, with a generated key), `LINE_ON_TIME_PERIOD` (Key Effective
+  Date: each daily figure's first and last day) and `OPERATOR_CHECKED`
+  (Data Validation).
 
-One Flow, `FL_BUS_DAILY`, runs all 25 jobs: a job with no predecessor
+Eight jobs and programs use SAS forms no other job has (`forms_jobs.py`):
+arrays, hash objects, MODIFY, `substr` on the left, a copy with no keep
+list, tables named by macro variables, an unsupplied macro, INTERSECT and
+EXCEPT, and an `%include`. The programs have no metadata, flow or log.
+Where SAS cannot tell a source from the code, the key lists the column
+under `gaps` with the macro variable a Gap must name. EXCEPT takes its
+values from the first query only; INTERSECT from both.
+
+A group of transforms has its jobs in a module of its own beside
+`generate.py` (`combine_jobs.py`); add the module to `GROUPS`.
+
+One Flow, `FL_BUS_DAILY`, runs all 40 DI jobs: a job with no predecessor
 starts on a time Trigger, every other job on its predecessors.
 
 ## Shape sources
@@ -65,6 +89,28 @@ GTFS, NaPTAN and the NOC list.
 - Table Loader, SCD Type 2 Loader, Surrogate Key Generator and Lookup
   bodies: plausible, not captured DI output.
 - `Start of User Written Code` and `Pre-Process Code` markers.
+- Append: SAS does not document the code it generates. Assumed: one
+  DATA step that SETs every input into a work table, each input with a
+  `keep=` list of the mapped columns and the output with none.
+- Set Operators, Summary Statistics and Transpose bodies: plausible, not
+  captured DI output. That Set Operators has one FeatureMap per input
+  column, and that Transpose gives column macros naming the columns made
+  from data, are assumptions too.
+- Create Table, Insert Rows, Update, Merge and Execute bodies: plausible,
+  not captured DI output. That an Execute step has FeatureMaps naming the
+  columns its SQL fills, like any other transform, is an assumption too.
+- SCD Type 1 Loader body: plausible, not captured DI output. Assumed: one
+  DATA step merges the sorted input over the target by business key and
+  counts up a key for new rows.
+- Key Effective Date: SAS does not document the code it generates.
+  Assumed: a Sort by key and date descending, then one DATA step whose end
+  date is the next row's date less a day, or 31DEC9999 for the newest.
+- Data Validation: SAS does not document the code it generates. Assumed:
+  one DATA step that drops rows with no key, replaces missing values with
+  another column or a constant and sets a status column. Its error and
+  exception tables are left out, as is a replacement by lookup table.
+- Custom transformations: that their generated code is a plain DATA step
+  or PROC SQL with no User Written markers is an assumption.
 - The on-time window in code (1 minute early to 5:59 late) is the usual
   UK bus standard; the analyst's doc deliberately says otherwise.
 
@@ -83,10 +129,10 @@ GTFS, NaPTAN and the NOC list.
   (Surrogate Key Generator).
 - No-input job: `MART_DIM_DATE` (a User Written node, then a Table
   Loader).
-- Opaque code: exactly two User Written steps, each a node inside a
-  generated job (`ODS_JOURNEY`, between a Join and the loaders: a
-  RETAIN/BY journey cut with a haversine distance; `MART_DIM_DATE`).
-  Their `_OUTPUT1_colN_*` macros alone carry the mapping.
+- Opaque code: User Written steps, each a node inside a generated job
+  (`ODS_JOURNEY`, between a Join and the loaders: a
+  RETAIN/BY journey cut with a haversine distance; `MART_DIM_DATE`,
+  `MART_OPERATOR_AREAS`). Their `_OUTPUT1_colN_*` macros alone carry the mapping.
 - `calculated` columns (`ON_TIME_PCT`) and `count(distinct …)`
   (`JOURNEY_COUNT`, `VEHICLE_COUNT`) in the aggregate.
 - Two statements in one PROC SQL block: `MART_DIM_LINE`'s Join writes

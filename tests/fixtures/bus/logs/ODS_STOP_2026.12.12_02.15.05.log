@@ -204,7 +204,7 @@ NOTE: DATA statement used (Total process time):
 184           RECORD_DIGEST = put(md5(catx('|', NAPTAN_CODE, STOP_NAME, LOCALITY_NAME, LATITUDE, LONGITUDE, STOP_TYPE)), $hex32.);
 185        run;
 NOTE: There were 7058 observations read from the data set STG.STOPS.
-NOTE: The data set WORK.ETLS_INCOMING has 7058 observations and 12 variables.
+NOTE: The data set WORK.ETLS_INCOMING has 7058 observations and 8 variables.
 NOTE: DATA statement used (Total process time):
       real time           0.89 seconds
       cpu time            0.30 seconds
@@ -212,7 +212,7 @@ NOTE: DATA statement used (Total process time):
 186
 187        proc sort data = work.etls_incoming; by ATCO_CODE; run;
 NOTE: There were 7058 observations read from the data set WORK.ETLS_INCOMING.
-NOTE: The data set WORK.ETLS_INCOMING has 7058 observations and 12 variables.
+NOTE: The data set WORK.ETLS_INCOMING has 7058 observations and 8 variables.
 NOTE: PROCEDURE SORT used (Total process time):
       real time           0.91 seconds
       cpu time            0.30 seconds
@@ -226,7 +226,7 @@ NOTE: PROCEDURE SORT used (Total process time):
 194           where CURRENT_IND = 'Y'
 195           order by ATCO_CODE;
 196        quit;
-NOTE: Table WORK.ETLS_CURRENT created, with 47215 rows and 12 columns.
+NOTE: Table WORK.ETLS_CURRENT created, with 47215 rows and 3 columns.
 NOTE: PROCEDURE SQL used (Total process time):
       real time           0.03 seconds
       cpu time            0.01 seconds
@@ -244,8 +244,8 @@ NOTE: PROCEDURE SQL used (Total process time):
 207           end;
 208        run;
 NOTE: There were 7058 observations read from the data set WORK.ETLS_INCOMING.
-NOTE: The data set WORK.ETLS_NEW has 7058 observations and 12 variables.
-NOTE: The data set WORK.ETLS_CLOSE has 282 observations and 12 variables.
+NOTE: The data set WORK.ETLS_NEW has 7058 observations and 10 variables.
+NOTE: The data set WORK.ETLS_CLOSE has 282 observations and 1 variables.
 NOTE: DATA statement used (Total process time):
       real time           0.15 seconds
       cpu time            0.05 seconds

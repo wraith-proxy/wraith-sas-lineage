@@ -75,6 +75,16 @@ _PICKER = """
 
 @provenance_bp.route("/provenance")
 def provenance() -> str:
+    """Shows the provenance chain for one mart column.
+
+    Lets a reader trace a column back to its source columns, optionally leaving
+    out intermediate tables. When a column name matches more than one column,
+    or none is given, the reader is shown a picker to choose from.
+
+    Returns:
+        Rendered page of the column's lineage chain, or the column picker when
+        no single column is identified.
+    """
     col_id = request.args.get("col_id", "").strip()
     name = request.args.get("col", "").strip()
     if not col_id and name:

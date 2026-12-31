@@ -8,6 +8,7 @@ from pathlib import Path
 import click
 
 from sas_lineage.openlineage.events import build_job_events
+from sas_lineage.provenance_input import require_fed_by
 
 
 @click.command()
@@ -25,8 +26,18 @@ from sas_lineage.openlineage.events import build_job_events
     help="A .json file (array of events) or a directory (file per job).",
 )
 def main(input_path: Path, output: Path) -> None:
-    """Write one static OpenLineage JobEvent per SAS job."""
-    events = build_job_events(json.loads(input_path.read_text()))
+    """Write one static OpenLineage JobEvent per SAS job.
+
+    \f
+
+    Args:
+        input_path: The provenance.json that sas-parse wrote.
+        output: A .json file that holds the array of events, or a
+            directory that gets one file per job.
+    """  # noqa: D301
+    document = json.loads(input_path.read_text())
+    require_fed_by(document, input_path, "sas-openlineage")
+    events = build_job_events(document)
     if output.suffix == ".json":
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(events, indent=2) + "\n")

@@ -10,6 +10,10 @@
     "_producer": {"type": "string", "format": "uri"},
     "_schemaURL": {"type": "string", "format": "uri"},
     "meta_id": {"type": "string", "description": "SAS metadata object id of the table."},
+    "description": {"type": "string", "description": "What the table is; absent when the SAS does not say."},
+    "description_evidence": {"enum": ["proc_contents", "code_statement", "metadata_run", "job_header"]},
+    "grain": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Columns whose values no two rows of the table share; absent when the code does not show them."},
+    "grain_evidence": {"enum": ["primary_key", "business_key", "nodupkey", "group_by", "select_distinct"]},
     "flag_ids": {"type": "array", "items": {"type": "string"}, "description": "Flags on the table itself."},
     "flags": {
       "type": "array",
@@ -20,6 +24,7 @@
         "additionalProperties": false,
         "properties": {
           "id": {"type": "string"},
+          "context": {"type": "string", "description": "What a kind_conflict Flag says: both kinds and both jobs."},
           "ref": {"type": "string"},
           "reason": {"type": "string"}
         }
@@ -35,11 +40,25 @@
         "properties": {
           "evidence": {
             "type": "array",
-            "items": {"enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed"]}
+            "items": {"enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", "person_confirmed", "columns_export"]}
           },
           "flag_ids": {"type": "array", "items": {"type": "string"}},
           "type": {"enum": ["CHAR", "NUM"], "description": "SAS column type; absent when unknown."},
-          "ordinal": {"type": "integer", "minimum": 1, "description": "1-based position of the column in its metadata table; absent when unknown."}
+          "format": {"type": "string", "description": "The SAS format as written, such as DATE9. A SAS date stays NUM. Absent when none is stated."},
+          "format_evidence": {"enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"]},
+          "length": {"type": "integer", "minimum": 1, "description": "Bytes SAS stores; absent when none is stated."},
+          "length_evidence": {"enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"]},
+          "nullable": {"const": false, "description": "A `not null` or primary key constraint says the column may not be missing; absent otherwise."},
+          "stated_by_job": {"type": "array", "description": "What each job states of a fact that jobs state differently and none is chosen.", "items": {"type": "object", "required": ["job_id", "fact", "value"], "additionalProperties": false, "properties": {"job_id": {"type": "string"}, "fact": {"enum": ["data_type", "format", "length", "label"]}, "value": {"type": ["string", "integer"]}}}},
+          "family": {"type": "object", "description": "A Column family: the rows decide its names, and the other names are not known.", "required": ["naming", "prefix", "suffix"], "additionalProperties": false, "properties": {"naming": {"type": "array", "items": {"type": "string"}}, "prefix": {"type": "string"}, "suffix": {"type": "string"}}},
+          "primary_key_position": {"type": "integer", "minimum": 1, "description": "1-based place in the table's primary key; absent outside it."},
+          "label": {"type": "string", "description": "The SAS label, without its quotes. Absent when none is stated or it only repeats the column's name."},
+          "label_evidence": {"enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"]},
+          "kind": {"enum": ["text", "number", "date", "datetime", "time"], "description": "What the column means, from its type and format; absent when neither says."},
+          "kind_evidence": {"enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"]},
+          "ordinal": {"type": "integer", "minimum": 1, "description": "1-based position of the column in its metadata table; absent when unknown."},
+          "generated": {"const": true, "description": "The job makes the column from nothing it reads: a literal, a counter, a generated key or the clock. Its trail ends there and nothing is missing. Absent otherwise."},
+          "confirmed_by_person": {"const": true, "description": "A value made in a step, in this column or behind it, is there because a person's answer to a Gap said so. Absent otherwise."}
         }
       }
     }

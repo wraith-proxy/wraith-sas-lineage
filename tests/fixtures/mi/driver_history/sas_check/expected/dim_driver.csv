@@ -1,0 +1,10 @@
+driver_sk,driver_id,driver_name,home_depot,grade,valid_from,valid_to,current_flag
+1,D01,Asha Khan,North,3,2025-01-01,2099-12-31,Y
+2,D02,Ben Ode,South,2,2025-01-01,2025-06-30,N
+3,D02,Ben Ode,North,2,2025-07-01,2026-03-14,N
+4,D03,Cara Lin,,4,2025-01-01,2099-12-31,Y
+5,D04,Dev Rao,East,,2025-01-01,2099-12-31,Y
+9,D05,Eli Fox,East,1,2025-01-01,2099-12-31,Y
+10,D02,Ben Ode,North,3,2026-03-15,2099-12-31,Y
+11,D06,Fay Ng,South,1,2026-03-15,2099-12-31,Y
+12,D07,Gus Wen,West,2,2026-03-15,2099-12-31,Y

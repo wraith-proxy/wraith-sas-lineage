@@ -7,9 +7,13 @@ cd "$(dirname "$0")/.."
 OUT=.local/out
 PAGE=docs/viewer-local
 mkdir -p $OUT $PAGE/data
+set --
+if [ -f inputs/metadata/columns.csv ]; then
+  set -- --columns inputs/metadata/columns.csv
+fi
 uv run sas-parse --code-dir inputs/code --log-dir inputs/logs \
   --flow-inventory inputs/flow.xlsx \
-  --output $OUT/provenance.json --report $OUT/parse_report.json
+  --output $OUT/provenance.json --report $OUT/parse_report.json "$@"
 uv run sas-openlineage --input $OUT/provenance.json \
   --output $OUT/openlineage.json
 uv run sas-viewer-data --input $OUT/openlineage.json \

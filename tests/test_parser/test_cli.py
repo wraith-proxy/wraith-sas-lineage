@@ -98,6 +98,9 @@ def test_cli_flag_count_in_report(tmp_path: Path):
     data = json.loads(report.read_text())
     assert data["flag_count"] >= 1
     assert "remote_execution" in data["flags_by_reason"]
+    gaps = json.loads((tmp_path / "p.json").read_text())["gaps"]
+    assert data["gap_count"] == len(gaps)
+    assert sum(data["gaps_by_reason"].values()) == len(gaps)
 
 
 _STEPS = (
@@ -141,7 +144,15 @@ def _parse_chain(tmp_path: Path, name: str, code: str) -> list:
     chain = json.loads(out.read_text())["lineage_chain"]
     assert chain
     # A Statement keeps its comments, so its id is not the lineage.
-    return [{**hop, "statement_id": None} for hop in chain]
+    return [
+        {
+            **hop,
+            "statement_id": None,
+            # comments move a Statement's line, not its text
+            "statement_chain": [s["text"] for s in hop["statement_chain"]],
+        }
+        for hop in chain
+    ]
 
 
 def test_comments_before_and_inside_a_step_leave_lineage_unchanged(

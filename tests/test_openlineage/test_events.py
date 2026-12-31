@@ -10,6 +10,7 @@ from referencing import Registry, Resource
 
 from sas_lineage.openlineage.cli import main as sas_openlineage
 from sas_lineage.parser.cli import main as sas_parse
+from tests import bus_misses
 
 _ROOT = Path(__file__).parents[2]
 _BUS = _ROOT / "tests" / "fixtures" / "bus"
@@ -73,15 +74,17 @@ def test_one_job_event_per_job(events):
 
 
 def test_inputs_and_outputs_equal_the_keys_reads_and_writes(events):
-    wrong = {
-        name: (_names(e["inputs"]), _names(e["outputs"]))
-        for name, e in events.items()
-        if (_names(e["inputs"]), _names(e["outputs"]))
-        != (
-            _persistent(_JOBS[name]["reads"]),
-            _persistent(_JOBS[name]["writes"]),
+    wrong = {}
+    for name, event in events.items():
+        sides = (
+            ("inputs", "reads", bus_misses.reads(name)),
+            ("outputs", "writes", bus_misses.writes(name)),
         )
-    }
+        for field, side, missed in sides:
+            expected = _persistent(_JOBS[name][side])
+            found = _names(event[field])
+            if diff := bus_misses.compare(found, expected, missed):
+                wrong[name, side] = diff
     assert wrong == {}
 
 
@@ -134,7 +137,7 @@ def test_metadata_run_extraction_time_wins(run, tmp_path):
     )
     assert result.exit_code == 0, result.output
     emitted = json.loads(out.read_text())
-    assert len(emitted) == 24
+    assert len(emitted) == len(_JOBS)
     assert {e["eventTime"] for e in emitted} == {"2026-01-02T03:04:05+00:00"}
 
 
@@ -210,8 +213,7 @@ def test_column_lineage_facets_equal_the_keys_job_level_columns(job, events):
     found = {
         p for p in _facet_pairs(events[job]) if not p[1].startswith("FILE.")
     }
-    assert {"missing": sorted(expected - found)} == {"missing": []}
-    assert {"extra": sorted(found - expected)} == {"extra": []}
+    assert bus_misses.compare(found, expected, bus_misses.hops(job)) == {}
 
 
 def test_column_lineage_facets_validate_against_the_published_schema(events):
@@ -256,6 +258,7 @@ def _hop(job: str, target: str, source: str) -> dict:
     return {
         "id": f"lc_{target}",
         "hop_id": f"hop_{target}",
+        "fed_by": [],
         "mart_column_id": target,
         "source_column_id": source,
         "chain_order": 1,

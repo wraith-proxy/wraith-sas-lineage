@@ -1,5 +1,8 @@
-"""
-ProvenanceBuilder: orchestrates Walker + extractors → Provenance.
+"""ProvenanceBuilder: orchestrates Walker + extractors into a Provenance.
+
+Walks the code and logs, runs the extractors over each job, and folds the
+results into one Provenance. Keeping that in one place means every reader
+sees the same Statement chains.
 
 Usage:
     builder = ProvenanceBuilder(code_dir, log_dir, estate="acme-sales")
@@ -11,23 +14,28 @@ from __future__ import annotations
 
 import datetime
 import re
-from dataclasses import dataclass, field
+from collections import Counter
+from collections.abc import (
+    Collection,
+    Iterator,
+    Mapping,
+    Sequence,
+    Set,
+)
+from contextlib import contextmanager
 from pathlib import Path
-from typing import NamedTuple
 
 from sas_lineage import __version__
-from sas_lineage.flag_refs import StepRef, job_ref, step_ref, table_ref
+from sas_lineage.flag_refs import (
+    edge_ref,
+    job_ref,
+    table_ref,
+)
 from sas_lineage.ids import (
     column_id as make_column_id,
 )
 from sas_lineage.ids import (
-    flow_id as make_flow_id,
-)
-from sas_lineage.ids import (
     job_id as make_job_id,
-)
-from sas_lineage.ids import (
-    statement_id,
 )
 from sas_lineage.ids import (
     table_id as make_table_id,
@@ -38,96 +46,102 @@ from sas_lineage.models import (
     Flag,
     FlagReason,
     Flow,
-    Frequency,
     Job,
-    Layer,
     LineageChain,
     MetadataRunMeta,
-    NoStatementReason,
     Provenance,
     ProvenanceMeta,
     QualityRule,
     ReconciliationResult,
     Statement,
-    StatementDraft,
-    StatementLocation,
-    StepType,
     Table,
     TableLineage,
 )
-from sas_lineage.parser import freshness, patterns
-from sas_lineage.parser.di_headers import (
-    harvest_di_headers,
-    io_query_aliases,
+from sas_lineage.parser import (
+    columns_export,
+    constraints,
+    descriptions,
+    family_members,
+    gap_answers,
+    given_answers,
+    grain,
+    inheritance,
 )
+from sas_lineage.parser import flow_inventory as inventories
+from sas_lineage.parser.assembly import (
+    Assembly,
+    ProgramText,
+)
+from sas_lineage.parser.blocks import (
+    _split_into_blocks,
+)
+from sas_lineage.parser.column_types import Source, saw, settle
 from sas_lineage.parser.edge_merge import (
-    CustomUse,
     fold_flags,
-    merge_log_edges,
-    merge_metadata_edges,
     reconcile_declared_edges,
     resolve_temporary_tables,
     stitch_chains,
 )
-from sas_lineage.parser.extractor import StepExtractor
+from sas_lineage.parser.exports import exported_tables
+from sas_lineage.parser.extractor import (
+    StepExtractor,
+)
 from sas_lineage.parser.extractors.libname import LibnameExtractor
-from sas_lineage.parser.flow_inventory import FlowInventory, load_inventory
+from sas_lineage.parser.failed_program import (
+    Failures,
+)
+from sas_lineage.parser.flow_inventory import load_inventory
+from sas_lineage.parser.gap_finder import (
+    GapFinder,
+    JobTrail,
+)
+from sas_lineage.parser.job_reading import (
+    Answered,
+    JobReader,
+    JobRun,
+    JobYield,
+    Shapes,
+    user_unread,
+)
+from sas_lineage.parser.known_shape import Table as KnownTable
 from sas_lineage.parser.log_resolver import LogResolver
+from sas_lineage.parser.metadata_jobs import (
+    JobReading,
+    JobsSoFar,
+    MetadataJobs,
+)
 from sas_lineage.parser.metadata_run import (
-    ExistingJob,
-    JobTables,
-    MetadataRun,
     MetaJob,
     load_run,
-    two_flow_flags,
 )
 from sas_lineage.parser.metadata_steps import (
-    MetaColumn,
+    MetaFacts,
     MetaStep,
-    MetaTable,
     read_steps,
     read_table_columns,
+    read_table_descriptions,
 )
-from sas_lineage.parser.sql_tokeniser import blank_comments
+from sas_lineage.parser.ownership import Ownership
+from sas_lineage.parser.stand_in_gate import spelled_gaps, without_stand_ins
 from sas_lineage.parser.table_identity import (
     LibrefScope,
     TableMint,
     find_libref_aliases,
 )
-from sas_lineage.parser.walker import JobPair, duplicate_jobs, walk_pairs
-
-_STEP_TYPES = {
-    "Sort": StepType.PROC_SORT,
-    "SCD Type 2 Loader": StepType.SCD2,
-}
-
-
-# WORK is session scratch; code names a flat file by path, an inventory
-# by object name. Neither is flagged or diffed.
-_NOT_COMPARED = frozenset({"WORK", "FILE"})
-
-_Shapes = dict[tuple[str, str], tuple[list[str], bool]]
-
-
-@dataclass
-class _Source:
-    """A job's original code and its path relative to the code dir."""
-
-    code: str
-    path: str
-
-
-@dataclass
-class _JobRun:
-    """One job's extraction, held until every job has run."""
-
-    pair: JobPair
-    given: _Shapes
-    job: Job
-    resolver: LogResolver
-    edges: list[LineageChain] = field(default_factory=list)
-    table_edges: list[TableLineage] = field(default_factory=list)
-    flags: list[Flag] = field(default_factory=list)
+from sas_lineage.parser.unsettled_names import (
+    UnsettledWrite,
+)
+from sas_lineage.parser.walker import (
+    JobPair,
+    duplicate_jobs,
+    relative_path,
+    walk_pairs,
+)
+from sas_lineage.secrets import (
+    KnownPasswords,
+)
+from sas_lineage.temporary import is_temporary
+from sas_lineage.translator.shared import Library
 
 
 class ProvenanceBuilder:
@@ -141,29 +155,68 @@ class ProvenanceBuilder:
         scope: LibrefScope | None = None,
         metadata_run: Path | None = None,
         flow_inventory: Path | None = None,
+        macro_dirs: tuple[Path, ...] = (),
+        columns_file: Path | None = None,
     ) -> None:
+        """Set up an empty builder for one estate.
+
+        The extractors are added later with register, so a builder starts
+        with none and only the ones registered are run.
+
+        Args:
+            code_dir: Folder of SAS code, or None when there is none.
+            log_dir: Folder of SAS logs, or None when there is none.
+            estate: Name of the estate the output describes.
+            scope: Libref scope for the tables, or None for an empty one.
+            metadata_run: Metadata run export, or None.
+            flow_inventory: Flow inventory file, or None.
+            macro_dirs: Folders holding macro definitions.
+            columns_file: Columns export file, or None.
+        """
+        self.gap_answers: Path | None = None
+        self.answer_report: list[dict] = []
+        self._answers: list[dict] = []
+        self.given = given_answers.Given()
+        self._person_tables: set[tuple[str, tuple[str, str]]] = set()
+        # by job, as a job may be read more than once
+        self._value_report: dict[str, list[dict]] = {}
+        # job -> the writes a given count settles, the names written only
+        # because of it, and what the answers say
+        self._supplied: dict[str, tuple[list, set[str], str]] = {}
+        self.gaps_found: list = []
+        self.failures = Failures()
+        self._job_code: dict[str, gap_answers.JobCode] = {}
         self.code_dir = code_dir
+        self.macro_dirs = tuple(macro_dirs)
+        # One for all jobs, so the macro folders are indexed once.
+        self._shared = Library(self.code_dir, self.macro_dirs)
         self.log_dir = log_dir
         self.metadata_run = metadata_run
+        self.columns_file = columns_file
+        self._export: dict[KnownTable, list[str]] = {}
+        self._staged: dict[tuple[str, str], str] = {}
+        self._export_columns: dict[
+            KnownTable, dict[str, columns_export.ExportedColumn]
+        ] = {}
         self.flow_inventory = flow_inventory
         self.inventory_report: dict | None = None
+        # hand-written DATA steps: followed, and why the others were not
+        self.followed_steps = 0
+        self.left_steps: Counter[str] = Counter()
         self.estate = estate
         self._extractors: list[StepExtractor] = []
         self._scope = scope or LibrefScope()
 
-        self._tables: dict[str, Table] = {}
+        self._user_library_jobs: dict[str, str] = {}
         self._resolvers: dict[str, LogResolver] = {}
-        self._columns: dict[str, Column] = {}
         self._jobs: dict[str, Job] = {}
-        self._statements: dict[str, Statement] = {}
         self._regions: dict[tuple[str, str], str] = {}
-        self._edges: list[LineageChain] = []
-        self._table_edges: list[TableLineage] = []
-        self._inventory_tables: dict[str, JobTables] = {}
-        self._written: set[str] = set()
         self._quality_rules: list[QualityRule] = []
-        self._flags: list[Flag] = []
+        self._trails: dict[str, JobTrail] = {}
+        self._assembly = Assembly(self._scope, self._resolvers)
         self.row_counts: dict[str, int] = {}
+        self._unsettled: list[UnsettledWrite] = []
+        self.unread_writes: list[UnsettledWrite] = []
 
     @classmethod
     def with_default_extractors(
@@ -173,8 +226,27 @@ class ProvenanceBuilder:
         estate: str,
         metadata_run: Path | None = None,
         flow_inventory: Path | None = None,
+        macro_dirs: tuple[Path, ...] = (),
+        columns_file: Path | None = None,
     ) -> ProvenanceBuilder:
-        """A builder with every shipped extractor, in dispatch order."""
+        """A builder with every shipped extractor, in dispatch order.
+
+        Dispatch order matters: an earlier extractor claims a step before a
+        later one can see it, so the order is fixed here and not left to
+        the caller.
+
+        Args:
+            code_dir: Folder of SAS code, or None when there is none.
+            log_dir: Folder of SAS logs, or None when there is none.
+            estate: Name of the estate the output describes.
+            metadata_run: Metadata run export, or None.
+            flow_inventory: Flow inventory file, or None.
+            macro_dirs: Folders holding macro definitions.
+            columns_file: Columns export file, or None.
+
+        Returns:
+            A builder with all the shipped extractors registered.
+        """
         from sas_lineage.parser.extractors.data_step import DataStepExtractor
         from sas_lineage.parser.extractors.file_reader import (
             FileReaderExtractor,
@@ -198,6 +270,8 @@ class ProvenanceBuilder:
             estate=estate,
             metadata_run=metadata_run,
             flow_inventory=flow_inventory,
+            macro_dirs=macro_dirs,
+            columns_file=columns_file,
         )
         for extractor in (
             FileReaderExtractor(),
@@ -215,15 +289,122 @@ class ProvenanceBuilder:
         return builder
 
     def register(self, extractor: StepExtractor) -> None:
+        """Add an extractor to the end of the dispatch order.
+
+        Args:
+            extractor: The extractor to run on each step after the ones
+                already registered.
+        """
         self._extractors.append(extractor)
 
     @property
-    def step_edges(self) -> list[LineageChain]:
-        """Column hops as extracted, one per step, before stitching."""
+    def _tables(self) -> Mapping[str, Table]:
+        """Read-only: the tables of the Assembly.
+
+        Returns:
+            What `Assembly.tables` gives.
+        """
+        return self._assembly.tables
+
+    @property
+    def _columns(self) -> Mapping[str, Column]:
+        """Read-only: the columns of the Assembly.
+
+        Returns:
+            What `Assembly.columns` gives.
+        """
+        return self._assembly.columns
+
+    @property
+    def _statements(self) -> Mapping[str, Statement]:
+        """Read-only: the Statements of the Assembly.
+
+        Returns:
+            What `Assembly.statements` gives.
+        """
+        return self._assembly.statements
+
+    @property
+    def _edges(self) -> Sequence[LineageChain]:
+        """Read-only: the hops of the Assembly.
+
+        Returns:
+            What `Assembly.hops` gives.
+        """
+        return self._assembly.hops
+
+    @property
+    def _table_edges(self) -> Sequence[TableLineage]:
+        """Read-only: the table lineage of the Assembly.
+
+        Returns:
+            What `Assembly.table_lineage` gives.
+        """
+        return self._assembly.table_lineage
+
+    @property
+    def _written(self) -> Set[str]:
+        """Read-only: the written tables of the Assembly.
+
+        Returns:
+            What `Assembly.written` gives.
+        """
+        return self._assembly.written
+
+    @property
+    def _flags(self) -> Sequence[Flag]:
+        """Read-only: the Flags of the Assembly.
+
+        Returns:
+            What `Assembly.flags` gives.
+        """
+        return self._assembly.flags
+
+    @property
+    def step_edges(self) -> Sequence[LineageChain]:
+        """Column hops as extracted, one per step, before stitching.
+
+        Returns:
+            The hops as the extractors gave them.
+        """
         return self._edges
 
+    @property
+    def assembly(self) -> Assembly:
+        """The Provenance under construction.
+
+        Returns:
+            The Assembly of this run.
+        """
+        return self._assembly
+
+    @property
+    def run_code(self) -> gap_answers.RunCode:
+        """The jobs of this run and the code behind them.
+
+        Returns:
+            A view of them, not to be changed by the reader.
+        """
+        return gap_answers.RunCode(
+            self._jobs,
+            self._job_code,
+            self._resolvers,
+            self.code_dir,
+            self.macro_dirs,
+        )
+
     def build(self) -> Provenance:
+        """Run every job and return the Provenance of the estate.
+
+        Jobs are read first, then the metadata, flows and gap answers are
+        folded in. Gaps are found after the hops are stitched, so they see
+        the final chains.
+
+        Returns:
+            The Provenance of this run.
+        """
         self._flows: list[Flow] = []
+        self._declared: list[constraints.Declared] = []
         self._run_meta: MetadataRunMeta | None = None
         pairs = (
             list(walk_pairs(self.code_dir, self.log_dir))
@@ -231,6 +412,13 @@ class ProvenanceBuilder:
             else []
         )
         run = load_run(self.metadata_run) if self.metadata_run else None
+        steps = read_steps(self.metadata_run) if run else {}
+        self._meta_texts = self._job_texts(run.jobs, steps) if run else {}
+        self._passwords: dict[str, KnownPasswords] = {}
+        if self.columns_file:
+            self._export, self._export_columns = columns_export.load(
+                self.columns_file
+            )
         inventory = (
             load_inventory(self.flow_inventory)
             if self.flow_inventory
@@ -241,31 +429,184 @@ class ProvenanceBuilder:
             self._scope.add_metadata_library(lib)
         self._scope_phase(pairs)
 
+        if self.gap_answers:
+            self._answers = gap_answers.load(self.gap_answers)
+            self._person_tables = given_answers.columns_for(self._answers)
+            self.given = given_answers.give(self._answers, self._reading)
+
+        self._reader = JobReader(
+            scope=self._scope,
+            shared=self._shared,
+            extractors=self._extractors,
+            resolvers=self._resolvers,
+            failures=self.failures,
+            meta_texts=self._meta_texts,
+            code_dir=self.code_dir,
+            log_dir=self.log_dir,
+            export=self._export,
+            staged=self._staged,
+            answered=Answered(
+                self.given,
+                self._answers,
+                self._person_tables,
+                self._value_report,
+                self._supplied,
+            ),
+        )
+
+        stated: list[Column] = []
         for job_run in self._run_jobs(pairs):
+            stated.extend(job_run.stated)
             self._jobs[job_run.job.id] = job_run.job
             self._resolvers[job_run.job.id] = job_run.resolver
-            self._table_edges.extend(job_run.table_edges)
-            self._edges.extend(job_run.edges)
-            self._flags.extend(job_run.flags)
+            self._assembly.add_table_lineage(job_run.table_edges)
+            self._assembly.add_hops(job_run.edges)
+            self._assembly.add_flags(job_run.flags)
+            self._assembly.add_flags(
+                job_run.resolver.disagreements(job_run.job.id)
+            )
+            self._trails[job_run.job.id] = job_run.trail
+            self._passwords[job_run.job.id] = job_run.passwords
             self.row_counts.update(job_run.resolver.row_counts())
+        self._forget_dropped()
 
         if run:
-            self._add_metadata_jobs(run)
+            self._flows, self._run_meta = MetadataJobs(
+                self._assembly,
+                JobsSoFar(
+                    self._jobs,
+                    self._trails,
+                    self.failures,
+                    self._passwords,
+                    self._meta_texts,
+                    self._regions,
+                ),
+                JobReading(
+                    self._extract_apart,
+                    self._reader.check_step_count,
+                    self._lose_writes_apart,
+                ),
+                self._scope,
+                self._shared,
+                self.log_dir,
+            ).add(run, steps)
         if inventory:
-            self._add_inventory_flows(inventory, pairs)
-            self._add_inventory_tables(inventory, pairs)
+            self.inventory_report = inventories.add_flows(
+                inventory,
+                self._assembly,
+                self._jobs,
+                self._flows,
+                pairs,
+                self.code_dir,
+            )
+            listed = inventories.add_tables(
+                inventory, self._assembly, self._jobs, pairs
+            )
 
+        given_answers.mark_supplied(self._assembly, self._supplied)
         self._flag_scope_problems()
         aliases, alias_flags = find_libref_aliases(self._tables.values())
-        self._flags.extend(alias_flags)
+        self._assembly.add_flags(alias_flags)
+        self._mark_exports()
+        self._add_named_tables()
+        unsettled = [
+            write
+            for write in self._unsettled
+            if write not in self._supplied.get(write.job, ([], set(), ""))[0]
+        ]
+        targets = self._target_rows(unsettled)
         self._apply_table_layers()
         self._classify_intermediates()
+        self._flag_unread_user_names()
+        family_members.join(self._assembly, self._listed_names(), self._trails)
+        self._mark_exported()
+        given_answers.mark_given(self._assembly, self.given)
+        mark = self._assembly.mark()
         chains = self._stitched_chains()
-        used = {c.statement_id for c in chains}
+        finder = GapFinder(
+            self._assembly,
+            self._jobs,
+            self._trails,
+            {make_job_id(p.name) for p in pairs},
+            self._staged_unlisted(),
+        )
+        finder.find(
+            {
+                c.hop_id
+                for c in chains
+                if not self._is_working(c.mart_column_id)
+            }
+        )
+        self.unread_writes = finder.unsettled(
+            [(write, self._input_ids(write)) for write in unsettled], targets
+        )
+        gaps = finder.gaps
+        self.gaps_found = gaps
+        made_statements: set[str] = set()
+        if self.gap_answers:
+            settled = gap_answers.apply(
+                self._assembly, self.run_code, self._answers, gaps
+            )
+            gaps = settled.gaps
+            self.answer_report = sorted(
+                settled.report
+                + given_answers.value_told(self._value_report, self._answers)
+                + self.given.report,
+                key=lambda told: told["answer"],
+            )
+            made_statements = settled.made_statements
+            if settled.edges or settled.dropped:
+                # Stitched again, so a hop through a WORK table is followed.
+                self._assembly.rollback(mark, settled.dropped)
+                self._assembly.add_hops(settled.edges)
+                chains = self._stitched_chains()
+                known = {e.id for e in self._table_edges}
+                self._assembly.add_table_lineage(
+                    e for e in settled.table_edges if e.id not in known
+                )
         if run:
             self._describe_columns(read_table_columns(self.metadata_run))
+        self._describe_exported()
+        self._describe_listed()
+        for column in stated:
+            if column.id in self._columns:
+                self._assembly.keep_column(column)
+        constraints.apply(self._assembly, self._declared)
+        writers = self._writers()
+        shown = inheritance.carry(self._edges, self._columns, writers)
+        self._assembly.add_flags(
+            settle(
+                self._columns.values(),
+                writers,
+                {j.id: j.name for j in self._jobs.values()},
+                {t.id: f"{t.libref}.{t.name}" for t in self._tables.values()},
+                shown,
+            )
+        )
 
-        return Provenance(
+        descriptions.describe_tables(
+            self._assembly,
+            writers,
+            read_table_descriptions(self.metadata_run) if run else {},
+            self._job_code,
+            self.failures,
+            self.code_dir,
+        )
+
+        grain.grain_tables(
+            self._assembly,
+            writers,
+            aliases,
+            self._job_code,
+            self.failures,
+            self.code_dir,
+        )
+
+        self._assembly.add_flags(f.flag() for f in self.failures.values())
+        used = {c.statement_id for c in chains} | made_statements
+        used |= {s.id for s in self._statements.values() if s.writes}
+        self._tie_statements()
+        built = Provenance(
             meta=ProvenanceMeta(
                 generated_at=datetime.datetime.now(
                     tz=datetime.UTC
@@ -283,19 +624,84 @@ class ProvenanceBuilder:
             flows=self._flows,
             libref_aliases=aliases,
             lineage_chain=chains,
-            table_lineage=self._table_edges,
+            table_lineage=list(self._table_edges),
+            gaps=gaps,
             quality_rules=self._quality_rules,
             flags=fold_flags(self._flags),
             reconciliation=ReconciliationResult(
-                inventory_tables=self._diff_inventory_tables()
+                inventory_tables=inventories.diff_tables(
+                    self._assembly, self._jobs, listed
+                )
                 if inventory
                 else None
             ),
         )
+        # a table left out below takes its Gaps with it
+        self.gaps_found = spelled_gaps(self.gaps_found, set())
+        return without_stand_ins(built)
+
+    def _tie_statements(self) -> None:
+        """Each Statement names the tables its step writes."""
+        written = {s.id: set(s.writes) for s in self._statements.values()}
+        for hop in self._edges:
+            if hop.statement_id in written:
+                column = self._columns[hop.mart_column_id]
+                written[hop.statement_id].add(column.table_id)
+        for statement in self._statements.values():
+            statement.writes = sorted(
+                written[statement.id] & self._tables.keys()
+            )
+
+    def _add_named_tables(self) -> None:
+        """The tables only a call to an unread macro names."""
+        for trail in self._trails.values():
+            for table in trail.named:
+                self._assembly.add_table(table)
+
+    def _writers(self) -> set[tuple[str, str]]:
+        """(job id, table id) of every table that a job writes.
+
+        A table counts as written by a job however the job wrote it: a table
+        edge, a column hop, a trail or a generated column. Each source is
+        checked so that no write is missed.
+
+        Returns:
+            The (job id, table id) pairs of every write in the run.
+        """
+        writers = {(e.job_id, e.target_table_id) for e in self._table_edges}
+        for hop in self._edges:
+            if column := self._columns.get(hop.mart_column_id):
+                writers.add((hop.job_id, column.table_id))
+        for job_id, trail in self._trails.items():
+            writers |= {(job_id, w.table_id) for w in trail.writes}
+        for column in self._columns.values():
+            writers |= {(j, column.table_id) for j in column.generated_in}
+        return writers
+
+    def _is_working(self, column_id: str) -> bool:
+        """Whether a column sits in a WORK table.
+
+        Args:
+            column_id: The id of the column to check.
+
+        Returns:
+            True when the column's table is an intermediate one.
+        """
+        table = self._tables.get(self._columns[column_id].table_id)
+        return table is not None and table.is_intermediate
 
     def _stitched_chains(self) -> list[LineageChain]:
-        self._edges, flags = reconcile_declared_edges(self._edges)
-        self._flags.extend(flags)
+        """Join the hops of each column into whole Statement chains.
+
+        Hops through a WORK table are joined here, so a chain runs from the
+        ultimate source to the mart column.
+
+        Returns:
+            The stitched chains.
+        """
+        reconciled, flags = reconcile_declared_edges(list(self._edges))
+        self._assembly.replace_hops(reconciled)
+        self._assembly.add_flags(flags)
         intermediate = {
             c.id
             for c in self._columns.values()
@@ -303,12 +709,16 @@ class ProvenanceBuilder:
             and self._tables[c.table_id].is_intermediate
         }
         chains, flags = stitch_chains(self._edges, intermediate)
-        self._flags.extend(flags)
+        self._assembly.add_flags(flags)
         self._resolve_query_aliases(intermediate)
         return chains
 
     def _resolve_query_aliases(self, intermediate: set[str]) -> None:
-        """Fill `resolves_to` of every Query alias naming a WORK table."""
+        """Fill `resolves_to` of every Query alias naming a WORK table.
+
+        Args:
+            intermediate: The ids of the columns in WORK tables.
+        """
         aliases = [
             a for s in self._statements.values() for a in s.query_aliases
         ]
@@ -324,11 +734,206 @@ class ProvenanceBuilder:
             wanted,
             self._written,
         )
-        self._flags.extend(flags)
+        self._assembly.add_flags(flags)
         for a in aliases:
             a["resolves_to"] = resolved.get(a["table_id"], [])
 
-    def _run_jobs(self, pairs: list[JobPair]) -> list[_JobRun]:
+    def _mark_exported(self) -> None:
+        """Mark the hops that rest on the columns export.
+
+        A hop from or into a table the export answered is marked, unless the
+        same inputs give it without the export. A hop only the export gives
+        is flagged when it reads a name the export does not list.
+
+        No reader of a column list has to say where each name came from,
+        and no Statement's text is guessed from.
+        """
+        if not self._export:
+            return
+        answered = {
+            job_id: resolver.shapes.exported
+            for job_id, resolver in self._resolvers.items()
+        }
+
+        def read(hop: LineageChain) -> tuple[str, ...]:
+            """The ids that tell two readings of a hop apart.
+
+            Args:
+                hop: The hop to name.
+
+            Returns:
+                The job, columns, step and Statement ids of the hop.
+            """
+            return (
+                hop.job_id,
+                hop.mart_column_id,
+                hop.source_column_id,
+                hop.step_name,
+                hop.statement_id or "",
+            )
+
+        without = self._read_with(self.given, columns_file=None)
+        unaided = {read(hop) for hop in without.step_edges}
+        self._flag_lost_to_export(without)
+        for hop in self._edges:
+            if hop.evidence != Evidence.PARSED_SQL or read(hop) in unaided:
+                continue
+            ends = (hop.source_column_id, hop.mart_column_id)
+            tables = [self._tables[self._columns[c].table_id] for c in ends]
+            resolver = self._resolvers[hop.job_id]
+            used = answered[hop.job_id] & {
+                resolver.table_key((t.libref, t.name)) for t in tables
+            }
+            if not used:
+                continue
+            hop.evidence = Evidence.COLUMNS_EXPORT
+            own = sorted(
+                {lib for lib, _ in used if resolver.mint.assigns(lib)}
+            )
+            if own:
+                self._assembly.add_flag(
+                    Flag(
+                        edge_ref(hop.hop_id or hop.id),
+                        FlagReason.COLUMNS_EXPORT_DISAGREEMENT,
+                        f"the job's own LIBNAME assigns {', '.join(own)}; "
+                        "the columns export may list another library",
+                        "",
+                    )
+                )
+
+    def _flag_lost_to_export(self, without: ProvenanceBuilder) -> None:
+        """Flag the hops a step loses by reading a name the export lacks.
+
+        A step that reads a name the export does not list may be refused,
+        and its hops go with it. Those hops are flagged so the loss shows.
+
+        Args:
+            without: The same inputs read without the columns export.
+        """
+
+        def ends(hop: LineageChain) -> tuple[str, str, str]:
+            """The job, target column and source column of a hop.
+
+            Args:
+                hop: The hop to take the ends of.
+
+            Returns:
+                The three ids that name the hop's ends.
+            """
+            return hop.job_id, hop.mart_column_id, hop.source_column_id
+
+        kept = {ends(hop) for hop in self._edges}
+        # (job, target column) -> the names its hops come from
+        into: dict[tuple[str, str], set[str]] = {}
+        for hop in self._edges:
+            name = self._columns[hop.source_column_id].name.upper()
+            into.setdefault((hop.job_id, hop.mart_column_id), set()).add(name)
+        lost: dict[tuple[str, KnownTable], set[str]] = {}
+        for hop in without.step_edges:
+            if ends(hop) in kept:
+                continue
+            source = without._columns[hop.source_column_id]
+            name = source.name.upper()
+            target = without._columns[hop.mart_column_id]
+            others = into.get((hop.job_id, hop.mart_column_id), set())
+            # an accumulator or a conditional assignment: the step still
+            # makes the name from other columns, as a new one
+            if (
+                hop.source_column_id != hop.mart_column_id
+                and name == target.name.upper()
+                and others
+                and name not in others
+            ):
+                continue
+            table = without._tables[source.table_id]
+            resolver = self._resolvers[hop.job_id]
+            key = resolver.table_key((table.libref, table.name))
+            if resolver.shapes.export_lacks(key, name):
+                lost.setdefault((hop.job_id, key), set()).add(name)
+        self._assembly.add_flags(
+            Flag(
+                job_ref(job_id),
+                FlagReason.COLUMNS_EXPORT_DISAGREEMENT,
+                f"{'.'.join(table)}: the code reads "
+                f"{', '.join(sorted(names))}, which the columns export does "
+                "not list",
+                "",
+            )
+            for (job_id, table), names in sorted(lost.items())
+        )
+
+    def _read_with(
+        self, given: given_answers.Given, **changed: Path | None
+    ) -> ProvenanceBuilder:
+        """Read the same inputs again, with what a person gave.
+
+        The answers that are about a loop count are left out, since they are
+        given with the job and are no answer to `give`.
+
+        Args:
+            given: What the answers put into the run.
+            **changed: Inputs to read otherwise than this builder reads them.
+
+        Returns:
+            The builder that read the estate.
+        """
+        other = type(self)(
+            self.code_dir,
+            self.log_dir,
+            self.estate,
+            metadata_run=self.metadata_run,
+            flow_inventory=self.flow_inventory,
+            macro_dirs=self.macro_dirs,
+            **{"columns_file": self.columns_file} | changed,
+        )
+        other._extractors = self._extractors
+        # A loop's count goes in with the job, so it is no answer to `give`.
+        other._answers = [
+            {} if given_answers.given_before(a) else a for a in self._answers
+        ]
+        other.given = given
+        other._person_tables = self._person_tables
+        other.build()
+        return other
+
+    def _reading(self, given: given_answers.Given) -> given_answers.Reading:
+        """Read the estate again with what a person gave.
+
+        Args:
+            given: What the answers put into the run.
+
+        Returns:
+            The finished read.
+        """
+        run = self._read_with(given)
+        return given_answers.Reading(
+            run.assembly, run.run_code, run.gaps_found
+        )
+
+    def _staged_unlisted(self) -> set[str]:
+        """The ids of the SCD2 loader targets whose columns no export lists.
+
+        A loader target is unlisted when the columns export does not name
+        every column the run gives it, so its columns cannot be trusted.
+
+        Returns:
+            The table ids of the loader targets that are unlisted.
+        """
+        listed = {
+            (lib.upper(), name.upper()): {c.upper() for c in columns}
+            for (lib, name), columns in self._export.items()
+        }
+        stated: dict[str, set[str]] = {i: set() for i in self._staged.values()}
+        for column in self._columns.values():
+            if column.table_id in stated:
+                stated[column.table_id].add(column.name.upper())
+        return {
+            ident
+            for key, ident in self._staged.items()
+            if key not in listed or not stated[ident] <= listed[key]
+        }
+
+    def _run_jobs(self, pairs: list[JobPair]) -> list[JobRun]:
         """Extract every job in walk order; lineage ignores that order.
 
         A job that read a persistent table its own steps had not yet
@@ -336,10 +941,18 @@ class ProvenanceBuilder:
         Its answers can teach a later reader in turn, so this repeats
         until no job's given columns change: at most once per job, as
         the longest chain of readers is no longer than the job list.
+
+        Args:
+            pairs: The jobs' code and log files.
+
+        Returns:
+            Each job's last run, in walk order.
         """
-        runs = [self._run_job(pair, {}) for pair in pairs]
+        runs = [self._read_and_merge(pair, {}) for pair in pairs]
         for _ in runs:
-            declared = _declared_shapes(runs)
+            for job_run in runs:
+                self._staged.update(job_run.resolver.staged)
+            declared = _declared_shapes(runs, bool(self._export))
             settled = True
             for i, job_run in enumerate(runs):
                 given = {
@@ -348,50 +961,166 @@ class ProvenanceBuilder:
                     if table in declared
                 }
                 if given != job_run.given:
-                    runs[i] = self._run_job(job_run.pair, given)
+                    runs[i] = self._read_and_merge(
+                        job_run.pair,
+                        given,
+                        set(job_run.resolver.declared_columns()),
+                    )
                     settled = False
             if settled:
                 break
         return runs
 
-    def _run_job(self, pair: JobPair, given: _Shapes) -> _JobRun:
-        code = pair.code_path.read_text(errors="replace")
-        resolver = LogResolver(pair.log_path)
-        resolver.load_code_macros(code)
-        job = self._build_job(pair.name, code, resolver)
-        resolver.mint = self._scope.mint_for(job.id)
-        job_run = _JobRun(pair, given, job, resolver)
-        self._harvest_headers(
-            _Source(code, self._relative(pair.code_path)),
-            job.id,
-            resolver.mint,
-            job_run,
-        )
-        for table, (names, inferred) in given.items():
-            resolver.assume_columns(table, names, inferred=inferred)
-        self._extract_from_job(code, job_run)
-        self._check_step_count(job.id, code, resolver, job_run.flags)
+    def _read_and_merge(
+        self,
+        pair: JobPair,
+        given: Shapes,
+        rewritten: Collection[tuple[str, str]] = (),
+    ) -> JobRun:
+        """Read one job over what is held, then merge what it yields.
+
+        A reading that a later one replaces is merged too: its rows stay.
+
+        Args:
+            pair: The job's code and log files.
+            given: The columns given for tables it reads.
+            rewritten: The tables whose columns it declared itself.
+
+        Returns:
+            The job's run.
+        """
+        earlier = self._assembly.earlier()
+        job_run = self._reader.read(pair, given, rewritten, earlier)
+        self._merge(job_run.yields)
+        self._merge_job_code(job_run.job.id, job_run.yields)
         return job_run
 
+    def _merge(self, yields: JobYield) -> None:
+        """Take in what one reading of a job yields.
+
+        Args:
+            yields: What it yields.
+        """
+        self._assembly.merge(yields.rows)
+        self._regions.update(yields.regions)
+        self._declared += yields.declared
+        self._unsettled += yields.unsettled
+        self.followed_steps += yields.followed
+        self.left_steps += yields.left
+
+    def _merge_job_code(self, job_id: str, yields: JobYield) -> None:
+        """Keep the code a job was read from, for the phases after the jobs.
+
+        Args:
+            job_id: The job.
+            yields: What one reading of it yields.
+        """
+        if yields.failed:
+            self._job_code.pop(job_id, None)
+            self._user_library_jobs.pop(job_id, None)
+        if yields.user_code is not None:
+            self._user_library_jobs[job_id] = yields.user_code
+        if yields.code is not None:
+            self._job_code[job_id] = yields.code
+
+    @contextmanager
+    def _apart(self) -> Iterator[JobYield]:
+        """A yield for reading outside the job runs, merged on the way out.
+
+        Yields:
+            The yield.
+        """
+        yields = self._reader.new_yield(self._assembly.earlier())
+        try:
+            yield yields
+        finally:
+            self._merge(yields)
+
+    def _extract_apart(
+        self,
+        code: str,
+        resolver: LogResolver,
+        job_id: str,
+        edge_sink: list[LineageChain],
+        flag_sink: list[Flag] | None,
+        source: ProgramText | None = None,
+        *,
+        owner: Ownership,
+        trail: JobTrail,
+    ) -> None:
+        """`JobReader.extract_blocks` for the metadata run's jobs.
+
+        Args:
+            code: The code to read.
+            resolver: The job's log resolver.
+            job_id: The job.
+            edge_sink: Takes the hops.
+            flag_sink: Takes the Flags; None to drop them.
+            source: The file the code is from; None for none.
+            owner: Which blocks the user reader owns.
+            trail: Takes the trail for the Gaps.
+        """
+        with self._apart() as yields:
+            self._reader.extract_blocks(
+                code,
+                resolver,
+                job_id,
+                edge_sink,
+                flag_sink,
+                source,
+                owner=owner,
+                trail=trail,
+                yields=yields,
+            )
+
+    def _lose_writes_apart(
+        self, job: Job, trail: JobTrail, texts: list[str], mint: TableMint
+    ) -> None:
+        """`JobReader.lose_writes` for the metadata run's jobs.
+
+        Args:
+            job: The job whose program failed.
+            trail: Its trail for the Gaps.
+            texts: Its texts.
+            mint: Its table mint.
+        """
+        with self._apart() as yields:
+            self._reader.lose_writes(job, trail, texts, mint, yields.rows)
+
     def _scope_phase(self, pairs: list[JobPair]) -> None:
-        """Collect every job's LIBNAME definitions before minting tables."""
+        """Collect every job's LIBNAME definitions before minting tables.
+
+        The scope has to know every job's libraries before any table is
+        minted, so the LIBNAME lines are read for all jobs first.
+
+        Args:
+            pairs: The jobs' code and log files.
+        """
         reader = LibnameExtractor()
         for pair in pairs:
-            code = pair.code_path.read_text(errors="replace")
-            resolver = LogResolver(pair.log_path)
-            resolver.load_code_macros(code)
             job_id = make_job_id(pair.name)
-            for step_name, block, _ in _split_into_blocks(code):
-                if step_name.startswith("globals_"):
-                    resolver.apply_lets(block)
-                if reader.can_extract(block):
-                    for lib in reader.libraries(block, resolver):
-                        self._scope.add_job_library(job_id, lib)
+            with self.failures.guard(
+                job_id, relative_path(pair.code_path, self.code_dir)
+            ):
+                code = pair.code_path.read_text(errors="replace")
+                resolver = LogResolver(pair.log_path)
+                resolver.load_code_macros(code)
+                for step_name, block, _ in _split_into_blocks(code):
+                    if step_name.startswith("globals_"):
+                        resolver.apply_lets(block)
+                    if reader.can_extract(block):
+                        for lib in reader.libraries(block, resolver):
+                            self._scope.add_job_library(job_id, lib)
 
     def _flag_duplicate_jobs(self, pairs: list[JobPair]) -> None:
+        """Flag each job whose name is shared by more than one code file.
+
+        Args:
+            pairs: The jobs' code and log files.
+        """
         for ident, paths in duplicate_jobs(pairs).items():
-            files = ", ".join(self._relative(p) for p in paths)
-            self._flags.append(
+            files = ", ".join(relative_path(p, self.code_dir) for p in paths)
+            self._assembly.add_flag(
                 Flag(
                     ref_id=job_ref(ident),
                     reason=FlagReason.DUPLICATE_JOB_STEM,
@@ -400,215 +1129,110 @@ class ProvenanceBuilder:
                 )
             )
 
-    def _add_inventory_flows(
-        self, inventory: FlowInventory, pairs: list[JobPair]
-    ) -> None:
-        """Merge the inventory's flow membership into each job."""
-        joined: dict[str, list[str]] = {}
-        for ident, flows in inventory.flows_by_job.items():
-            job = self._jobs.get(ident)
-            if job is None:
-                label, evidence = freshness.infer_from_name(
-                    inventory.job_names[ident]
-                )
-                job = Job(
-                    id=ident,
-                    name=inventory.job_names[ident],
-                    flow_id=None,
-                    frequency=Frequency(label) if label else None,
-                    frequency_evidence=evidence,
-                )
-                self._jobs[ident] = job
-            job.flow_names = sorted({*job.flow_names, *flows})
-            job.flow_id = make_flow_id(job.flow_names[0])
-            joined[ident] = job.flow_names
-        known = {f.name for f in self._flows}
-        self._flows.extend(
-            Flow(make_flow_id(n), n)
-            for n in sorted(inventory.flow_names)
-            if n not in known
-        )
-        self._flags.extend(two_flow_flags(joined))
+    def _forget_dropped(self) -> None:
+        """Take out each column that a job writes and drops again.
 
-        with_code = {make_job_id(p.name) for p in pairs}
-        no_code = [i for i in inventory.flows_by_job if i not in with_code]
-        self.inventory_report = {
-            "flows": {
-                name: {
-                    "jobs": len(members),
-                    "with_code": len(members & with_code),
-                }
-                for name in sorted(inventory.flow_names)
-                for members in [
-                    {
-                        i
-                        for i, flows in inventory.flows_by_job.items()
-                        if name in flows
-                    }
-                ]
-            },
-            "jobs_without_code": [inventory.job_names[i] for i in no_code],
-            "code_files_in_no_flow": sorted(
-                self._relative(p.code_path)
-                for p in pairs
-                if make_job_id(p.name) not in inventory.flows_by_job
-            ),
+        A column stays when a step reads it in between or another job writes
+        it. A WORK column with a hop stays too: an earlier step did fill it
+        (#455).
+        """
+        read = {
+            e.source_column_id
+            for e in self._edges
+            if e.source_column_id != e.mart_column_id
+        }
+        writers: dict[str, set[str]] = {}
+        for edge in self._edges:
+            writers.setdefault(edge.mart_column_id, set()).add(edge.job_id)
+        filled = {
+            c
+            for c in writers
+            if (column := self._columns.get(c))
+            and (table := self._tables.get(column.table_id))
+            and table.libref.upper() == "WORK"
+        }
+        for job_id, trail in self._trails.items():
+            for write in trail.writes:
+                for column in (*write.made, *write.kept, *write.lost):
+                    writers.setdefault(column, set()).add(job_id)
+        for job_id, trail in self._trails.items():
+            gone = {
+                c
+                for c in trail.dropped
+                if c not in read | filled and writers.get(c) == {job_id}
+            }
+            if not gone:
+                continue
+            trail.forget(gone)
+            self._assembly.drop_columns(gone)
+
+    def _listed_names(self) -> set[tuple[str, str]]:
+        """(table id, name) for each column a job's log lists.
+
+        Returns:
+            The (table id, column name) pairs of every listed column.
+        """
+        return {
+            (resolver.mint.id_of(*key[:-1]), key[-1])
+            for resolver in self._resolvers.values()
+            for key in resolver.listings.tables
         }
 
-    def _add_inventory_tables(
-        self, inventory: FlowInventory, pairs: list[JobPair]
-    ) -> None:
-        """Fill jobs that have no code from the inventory's table rows."""
-        with_code = {make_job_id(p.name) for p in pairs}
-        for ident, rows in inventory.skipped_rows.items():
-            for table, why in rows:
-                self._flags.append(
-                    Flag(
-                        ref_id=job_ref(ident),
-                        reason=FlagReason.INVENTORY_ROW_SKIPPED,
-                        context=f"inventory row {table!r} skipped: {why}",
-                        snippet="",
-                    )
-                )
-        for ident in inventory.flows_by_job:
-            if ident in with_code:
-                self._inventory_tables[ident] = inventory.tables_by_job.get(
-                    ident, JobTables()
-                )
-        for ident, tables in inventory.tables_by_job.items():
-            if ident in with_code:
-                continue
-            job = self._jobs[ident]
-            job.inputs |= {
-                self._existing_table_id(lib, name, {}, ident, True)
-                for lib, name in tables.inputs
-            }
-            job.outputs |= {
-                self._existing_table_id(lib, name, {}, ident, True)
-                for lib, name in tables.outputs
-            }
+    def _describe_listed(self) -> None:
+        """Record what each job's log lists of a table on that table's columns.
 
-    def _parsed_tables(self) -> dict[str, JobTables]:
-        """Each code job's tables, from its table edges and column hops.
-
-        A parsed job does not set `job.inputs`/`job.outputs`, so they are
-        read off what its statements produced. WORK tables are session
-        scratch, and flat files are named by path in code but by object
-        name in an inventory, so neither is compared.
+        Each listing gives the type, format, length and label of a column as
+        the job's log shows them.
         """
-        found: dict[str, JobTables] = {}
+        for job_id, resolver in self._resolvers.items():
+            for key, facts in resolver.listings.tables.items():
+                *table, name = key
+                ident = make_column_id(resolver.mint.id_of(*table), name)
+                if column := self._columns.get(ident):
+                    data_type, length, said, label = facts
+                    saw(
+                        column,
+                        Source.PROC_CONTENTS,
+                        data_type,
+                        format=said,
+                        length=length,
+                        label=label,
+                        job=job_id,
+                    )
 
-        def add(job_id: str, direction: str, table_id: str) -> None:
-            table = self._tables.get(table_id)
-            if table is None or table.libref.upper() in _NOT_COMPARED:
-                return
-            found.setdefault(job_id, JobTables()).add(
-                direction, table.libref.upper(), table.name.upper()
-            )
+    def _describe_exported(self) -> None:
+        """Record the columns export's type and format on each column.
 
-        for edge in self._table_edges:
-            add(edge.job_id, "input", edge.source_table_id)
-            add(edge.job_id, "output", edge.target_table_id)
-        for hop in self._edges:
-            for direction, column_id in (
-                ("input", hop.source_column_id),
-                ("output", hop.mart_column_id),
-            ):
-                column = self._columns.get(column_id)
-                if column is not None:
-                    add(hop.job_id, direction, column.table_id)
-        return found
-
-    def _diff_inventory_tables(self) -> dict:
-        """Inventory rows against parsed tables, for jobs with code."""
-        parsed = self._parsed_tables()
-        diff: dict = {"matches": 0, "inventory_only": [], "parser_only": []}
-
-        def keys(tables: JobTables | None) -> set[tuple[str, str, str]]:
-            if tables is None:
-                return set()
-            return {
-                (d, *t)
-                for d, side in (
-                    ("input", tables.inputs),
-                    ("output", tables.outputs),
+        Columns in temporary libraries are skipped.
+        """
+        for column in self._columns.values():
+            table = self._tables.get(column.table_id)
+            if table is None or is_temporary(table.libref):
+                continue
+            key = (table.libref.upper(), table.name.upper())
+            found = self._export_columns.get(key, {}).get(column.name.upper())
+            if found:
+                saw(
+                    column,
+                    Source.COLUMNS_EXPORT,
+                    found.data_type,
+                    format=found.format,
+                    length=found.length,
+                    label=found.label,
                 )
-                for t in side
-                if t[0] not in _NOT_COMPARED
-            }
-
-        for ident in sorted(self._inventory_tables):
-            listed = keys(self._inventory_tables[ident])
-            seen = keys(parsed.get(ident))
-            diff["matches"] += len(listed & seen)
-            for side, only in (
-                ("inventory_only", listed - seen),
-                ("parser_only", seen - listed),
-            ):
-                diff[side].extend(
-                    f"{self._jobs[ident].name}: {d} {lib}.{name}"
-                    for d, lib, name in sorted(only)
-                )
-        return diff
-
-    def _add_metadata_jobs(self, run: MetadataRun) -> None:
-        steps = read_steps(self.metadata_run)
-        meta_edges: list[LineageChain] = []
-        custom_uses: list[CustomUse] = []
-        for mj in run.jobs:
-            job = self._jobs.get(mj.id)
-            has_code = job is not None
-            if job is None:
-                label, evidence = freshness.infer_from_name(mj.name)
-                job = Job(
-                    id=mj.id,
-                    name=mj.name,
-                    flow_id=None,
-                    frequency=Frequency(label) if label else None,
-                    frequency_evidence=evidence,
-                )
-                self._jobs[job.id] = job
-            job.meta_id = mj.meta_id
-            job.folder_path = mj.folder_path
-            existing = run.existing.get(mj.id)
-            if existing:
-                job.flow_names = list(existing.flow_names)
-                job.flow_id = make_flow_id(existing.flow_names[0])
-                job.triggers = existing.triggers
-                files = self._job_files(mj, steps.get(mj.meta_id, []))
-                job.inputs = {
-                    self._existing_table_id(lib, name, files, mj.id)
-                    for lib, name in existing.inputs
-                }
-                job.outputs = {
-                    self._existing_table_id(lib, name, files, mj.id)
-                    for lib, name in existing.outputs
-                }
-            meta_edges.extend(
-                self._metadata_edges(
-                    mj.id,
-                    steps.get(mj.meta_id, []),
-                    existing,
-                    has_code,
-                    custom_uses,
-                )
-            )
-        self._edges, flags = merge_metadata_edges(
-            self._edges, meta_edges, custom_uses
-        )
-        self._flags.extend(flags)
-        self._flows = [Flow(make_flow_id(n), n) for n in run.flow_names]
-        self._run_meta = MetadataRunMeta(
-            run_id=run.run_id,
-            extracted_at=run.extracted_at,
-            existing_output_modified_at=run.existing_output_modified_at,
-        )
-        self._flags.extend(run.flags)
 
     def _describe_columns(
         self,
-        described: dict[tuple[str, str], dict[str, tuple[int, str | None]]],
+        described: dict[tuple[str, str], dict[str, MetaFacts]],
     ) -> None:
+        """Record the metadata run's description of each column.
+
+        Each column also takes its position in the table from the run.
+
+        Args:
+            described: The metadata facts, by library and table name, then
+                by column name.
+        """
         for column in self._columns.values():
             table = self._tables.get(column.table_id)
             if table is None:
@@ -616,301 +1240,89 @@ class ProvenanceBuilder:
             key = (table.libref.upper(), table.name.upper())
             found = described.get(key, {}).get(column.name.upper())
             if found:
-                column.ordinal = found[0]
-                if column.data_type == "UNKNOWN" and found[1]:
-                    column.data_type = found[1]
-
-    def _existing_table_id(
-        self,
-        libref: str,
-        name: str,
-        files: dict[str, str],
-        job_id: str,
-        flag_unresolved: bool = False,
-    ) -> str:
-        named = make_table_id(libref, name, job_id)
-        return (
-            files.get(named)
-            or self._table_row(libref, name, job_id, flag_unresolved).id
-        )
-
-    def _metadata_edges(
-        self,
-        job_id: str,
-        steps: list[MetaStep],
-        existing: ExistingJob | None,
-        has_code: bool,
-        custom_uses: list[CustomUse],
-    ) -> list[LineageChain]:
-        """FeatureMaps as column edges; custom code only without a file."""
-        existing = existing or ExistingJob()
-        edges: list[LineageChain] = []
-        for step in steps:
-            custom_targets: set[str] = set()
-            first = len(edges)
-            for fmap in step.maps:
-                target = self._metadata_column(
-                    fmap.target, job_id, existing.output_librefs, existing
+                column.ordinal = found.ordinal
+                saw(
+                    column,
+                    Source.METADATA_RUN,
+                    found.data_type,
+                    format=found.format,
+                    length=found.length,
+                    label=found.label,
                 )
-                if target is None:
-                    continue
-                custom_targets.add(target.id)
-                for src in fmap.sources:
-                    source = self._metadata_column(
-                        src, job_id, existing.input_librefs, existing
-                    )
-                    if source is None:
-                        continue
-                    edges.append(
-                        LineageChain(
-                            id="",
-                            mart_column_id=target.id,
-                            source_column_id=source.id,
-                            chain_order=1,
-                            job_id=job_id,
-                            step_name=step.name,
-                            step_type=_STEP_TYPES.get(
-                                step.transform_type, StepType.OTHER
-                            ),
-                            transformation_logic=fmap.expression
-                            or fmap.target.name,
-                            evidence=Evidence.METADATA_QUERY,
-                            transform_type=step.transform_type or None,
-                        )
-                    )
-            if step.is_custom:
-                custom_uses.append(
-                    CustomUse(
-                        job_id,
-                        StepRef(job_id, meta_id=step.meta_id),
-                        custom_targets,
-                    )
-                )
-                if step.code and not has_code:
-                    edges.extend(
-                        self._custom_code_edges(job_id, step, existing)
-                    )
-                    self._mint_stored_code(
-                        job_id, step, existing, edges[first:]
-                    )
-                elif step.code:
-                    self._check_code_source(job_id, step)
-        return edges
 
-    def _check_code_source(self, job_id: str, step: MetaStep) -> None:
-        """Flag a step whose stored code is not the `.sas` file's region."""
-        region = self._regions.get(
-            (job_id, step.meta_id)
-        ) or self._regions.get((job_id, step.name))
-        if region is not None and _squash(region) != _squash(step.code):
-            self._flags.append(
-                Flag(
-                    ref_id=step_ref(StepRef(job_id, meta_id=step.meta_id)),
-                    reason=FlagReason.CODE_SOURCE_MISMATCH,
-                    context=(
-                        f"step {step.name}: the .sas file and the stored "
-                        "metadata code differ; the .sas text is used"
-                    ),
-                    snippet="",
-                )
-            )
+    def _job_texts(
+        self, jobs: list[MetaJob], steps: dict[str, list[MetaStep]]
+    ) -> dict[str, list[str]]:
+        """Collect each job's texts in the metadata.
 
-    def _mint_stored_code(
-        self,
-        job_id: str,
-        step: MetaStep,
-        existing: ExistingJob,
-        edges: list[LineageChain],
-    ) -> None:
-        """The step's stored code is the Statement of all its hops.
+        The texts are the stored code, the shared files that code uses, and
+        the mapping expressions, all of which the job's reading can use.
 
-        Lines count within the stored text itself: the `_INPUT`/`_OUTPUT`
-        assignments the code run prepends are Query aliases, not text.
+        Args:
+            jobs: The jobs of the metadata run.
+            steps: The steps of each job, by metadata id.
+
+        Returns:
+            The texts of each job, by job id.
         """
-        text = step.code.strip()
-        start_line = step.code[: step.code.index(text[:1])].count("\n") + 1
-        sid = statement_id(job_id, step.meta_id, start_line, text)
-        tables = {
-            side: [
-                t
-                for m in metas
-                if (t := self._metadata_table(m, job_id, librefs, existing))
-            ]
-            for side, metas, librefs in (
-                ("in", step.sources, existing.input_librefs),
-                ("out", step.targets, existing.output_librefs),
-            )
-        }
-        self._statements.setdefault(
-            sid,
-            Statement(
-                id=sid,
-                job_id=job_id,
-                text=text,
-                location=StatementLocation(
-                    kind="metadata",
-                    metadata_object_id=step.meta_id,
-                    start_line=start_line,
-                    end_line=start_line + text.count("\n"),
-                ),
-                query_aliases=_alias_rows(
-                    io_query_aliases(tables["in"], tables["out"])
-                ),
-            ),
-        )
-        for edge in edges:
-            edge.statement_id = sid
+        texts: dict[str, list[str]] = {}
+        for job in jobs:
+            found = texts.setdefault(job.id, [])
+            for step in steps.get(job.meta_id, []):
+                found += filter(None, (m.expression for m in step.maps))
+                if step.code:
+                    used = self._shared.texts_used(step.code, self.code_dir)
+                    found += [step.code, *used]
+        return texts
 
-    def _metadata_column(
-        self,
-        col: MetaColumn,
-        job_id: str,
-        librefs: dict[str, str],
-        existing: ExistingJob,
-    ) -> Column | None:
-        table = self._metadata_table(col.table, job_id, librefs, existing)
-        if table is None:
-            return None
-        column = Column(
-            id=make_column_id(table.id, col.name),
-            table_id=table.id,
-            name=col.name,
-            layer=table.layer,
-            data_type="UNKNOWN",
-            nullable=True,
-        )
-        return self._columns.setdefault(column.id, column)
+    def _target_rows(
+        self, writes: list[UnsettledWrite]
+    ) -> dict[UnsettledWrite, str]:
+        """Name a row by pattern for each table under an unsettled write.
 
-    def _metadata_table(
-        self,
-        meta: MetaTable | None,
-        job_id: str,
-        librefs: dict[str, str],
-        existing: ExistingJob,
-    ) -> Table | None:
-        """None, with a flag, when the table's libref cannot be found."""
-        if meta is None:
-            return None
-        if meta.is_work:
-            libref = "WORK"
-        elif meta.is_file:
-            return self._file_row(meta, job_id)
-        else:
-            other = (
-                existing.input_librefs
-                if librefs is existing.output_librefs
-                else existing.output_librefs
-            )
-            name = meta.name.upper()
-            libref = librefs.get(name) or other.get(name, "")
-            if not libref:
-                self._flags.append(
-                    Flag(
-                        ref_id=job_ref(job_id),
-                        reason=FlagReason.UNRESOLVED_LIBREF,
-                        context=(
-                            f"no libref for metadata table {meta.name}; "
-                            "its column edges are skipped"
-                        ),
-                        snippet="",
-                    )
-                )
-                return None
-        table = self._table_row(libref, meta.name, job_id)
-        if table.meta_id is None:
-            table.meta_id = meta.meta_id
-        return table
+        A name with no known part, outside a stated permanent library, gets
+        no row: the report alone lists it.
 
-    def _job_files(self, mj: MetaJob, steps: list[MetaStep]) -> dict[str, str]:
-        """Existing-output file ids (by object name) -> path table ids."""
-        files = {}
-        for step in steps:
-            for meta in [*step.sources, *step.targets]:
-                if meta.is_file:
-                    named = make_table_id("FILE", meta.name)
-                    files[named] = self._file_row(meta, mj.id).id
-        return files
+        Args:
+            writes: The writes whose table names are not settled.
 
-    def _file_row(self, meta: MetaTable, job_id: str) -> Table:
-        """A flat file, named by its path as the job's log resolves it.
-
-        Code names the file by its resolved path, metadata by an object
-        name; keying both on the path keeps them one table.
+        Returns:
+            The row id of each write that gets one.
         """
-        resolver = self._resolvers.get(job_id)
-        path, resolved = (
-            resolver.resolve(meta.file_name) if resolver else ("", False)
-        )
-        if not (resolved and path):
-            return self._table_row("FILE", meta.name, job_id)
-        table = self._scope.mint_for(job_id).file(path)
-        table = self._tables.setdefault(table.id, table)
-        table.meta_id = table.meta_id or meta.meta_id
-        return table
+        # a name literal may hold a `*`: that real table takes no Gap
+        real = set(self._tables)
+        rows = {}
+        for write in writes:
+            library, _, name = write.name.upper().partition(".")
+            if name == "*" and library in ("WORK", "*"):
+                continue
+            table = self._assembly.table_row(library, name, write.job)
+            if table.id not in real:
+                rows[write] = table.id
+        return rows
 
-    def _table_row(
-        self,
-        libref: str,
-        name: str,
-        job_id: str,
-        flag_unresolved: bool = False,
-    ) -> Table:
-        """The Table row for a metadata table, minted like any other.
+    def _input_ids(self, write: UnsettledWrite) -> list[str]:
+        """The ids of the tables an unsettled write reads, which are real ones.
 
-        A libref the scope cannot resolve is the normal case for a
-        metadata-only run, so it is not flagged as unresolved; an
-        inventory row names the libref itself, so there it is.
+        Args:
+            write: The unsettled write to read the inputs of.
+
+        Returns:
+            The table id of each input the write reads.
         """
-        if libref and self._scope.lookup(libref, job_id) is not None:
-            table = self._scope.mint_for(job_id).table(libref, name)
-        else:
-            table = Table(
-                id=make_table_id(libref, name, job_id),
-                name=name,
-                libref=libref,
-                engine="BASE",
-                path="",
-                layer=Layer.RAW,
-                is_remote=False,
-            )
-            if flag_unresolved and libref.upper() not in _NOT_COMPARED:
-                self._scope.unresolved.setdefault(table.id, libref.upper())
-        return self._tables.setdefault(table.id, table)
-
-    def _custom_code_edges(
-        self, job_id: str, step: MetaStep, existing: ExistingJob
-    ) -> list[LineageChain]:
-        """Run a custom transform's StoredText as that step's code."""
-        src = self._metadata_table(
-            step.sources[0] if step.sources else None,
-            job_id,
-            existing.input_librefs,
-            existing,
-        )
-        tgt = self._metadata_table(
-            step.targets[0] if step.targets else None,
-            job_id,
-            existing.output_librefs,
-            existing,
-        )
-        if src is None or tgt is None:
-            return []
-        code = (
-            f"%let _INPUT = {src.libref}.{src.name};\n"
-            f"%let _OUTPUT = {tgt.libref}.{tgt.name};\n{step.code}"
-        )
-        resolver = LogResolver(None)
-        resolver.mint = self._scope.mint_for(job_id)
-        edges: list[LineageChain] = []
-        self._extract_blocks(code, resolver, job_id, edges, None)
-        for e in edges:
-            e.step_name = step.name
-            e.transform_type = step.transform_type
-        return edges
+        return [
+            self._assembly.table_row(*name.split(".", 1), write.job).id
+            for name in write.inputs
+        ]
 
     def _flag_scope_problems(self) -> None:
+        """Flag each libref that two jobs define differently.
+
+        The first definition is used estate-wide, so the other job is flagged
+        for the reader to check.
+        """
         for c in self._scope.conflicts:
-            self._flags.append(
+            self._assembly.add_flag(
                 Flag(
                     ref_id=job_ref(c.other_job_id),
                     reason=FlagReason.LIBREF_CONFLICT,
@@ -921,10 +1333,10 @@ class ProvenanceBuilder:
                     snippet="",
                 )
             )
-        self._flags.extend(self._scope.meta_ids.flags)
+        self._assembly.add_flags(self._scope.meta_ids.flags)
         for tid, libref in self._scope.unresolved.items():
             if tid in self._tables:
-                self._flags.append(
+                self._assembly.add_flag(
                     Flag(
                         ref_id=table_ref(tid),
                         reason=FlagReason.UNRESOLVED_LIBREF,
@@ -937,453 +1349,85 @@ class ProvenanceBuilder:
                 )
 
     def _apply_table_layers(self) -> None:
-        """Columns inherit their table's layer."""
+        """Give each column the layer of its table.
+
+        A column has no layer of its own, so it takes its table's layer.
+        """
         table_layer = {t.id: t.layer for t in self._tables.values()}
         for c in self._columns.values():
             if c.table_id in table_layer:
                 c.layer = table_layer[c.table_id]
 
+    def _flag_unread_user_names(self) -> None:
+        """Flag a USER library name that the code never writes to WORK.
+
+        Such a name stands in a place `qualify` does not know, so the reader
+        is told about it.
+        """
+        for job, code in self._user_library_jobs.items():
+            stated = {
+                m.upper() for m in re.findall(r"\bwork\.(\w+)", code, re.I)
+            }
+            if any(
+                t.id == make_table_id("WORK", t.name, job)
+                and t.name.upper() not in stated
+                for t in self._tables.values()
+            ):
+                self._assembly.add_flag(user_unread(job))
+
+    def _mark_exports(self) -> None:
+        """Mark each table that a job's code exports as exported.
+
+        The tables are found from each job's code and marked on the Assembly.
+        """
+        for job_id, (source, resolver, *_) in self._job_code.items():
+            scope = self._scope.mint_for(job_id)
+            found = exported_tables(source.code, resolver.resolve)
+            for library, name in sorted(found):
+                table = scope.table(library, name)
+                self._assembly.add_table(table).is_exported = True
+
     def _classify_intermediates(self) -> None:
-        """WORK is deleted when the session ends: nothing in it persists."""
+        """Mark each table in a temporary library as an intermediate.
+
+        A temporary library is deleted when the session ends, so nothing in it
+        persists.
+        """
         for t in self._tables.values():
-            if t.libref.upper() == "WORK":
+            if is_temporary(t.libref):
                 t.is_intermediate = True
 
-    def _build_job(self, name: str, code: str, resolver: LogResolver) -> Job:
-        label, evidence = freshness.infer_from_name(name)
-        log_label, log_evidence = freshness.infer_from_log_timestamps(
-            resolver.run_timestamps()
-        )
-        evidence = evidence + log_evidence
-        label = label or log_label
 
-        return Job(
-            id=make_job_id(name),
-            name=name,
-            flow_id=None,
-            frequency=Frequency(label) if label else None,
-            frequency_evidence=evidence,
-        )
-
-    def _check_step_count(
-        self,
-        job_id: str,
-        code: str,
-        resolver: LogResolver,
-        flags: list[Flag],
-    ) -> None:
-        """Flag code-split steps that disagree with DATA/PROC log NOTEs."""
-        log_steps = resolver.log_step_count()
-        if not log_steps:
-            return
-        code_steps = sum(
-            1
-            for step_name, *_ in _split_into_blocks(code)
-            if not step_name.startswith("globals")
-        )
-        if code_steps != log_steps:
-            flags.append(
-                Flag(
-                    ref_id=job_ref(job_id),
-                    reason=FlagReason.STEP_COUNT_MISMATCH,
-                    context=(
-                        f"parser split {code_steps} steps; "
-                        f"log shows {log_steps}"
-                    ),
-                    snippet="",
-                )
-            )
-
-    def _harvest_headers(
-        self,
-        source: _Source,
-        job_id: str,
-        mint: TableMint,
-        job_run: _JobRun,
-    ) -> None:
-        """DI boxed-header pre-pass on RAW code (headers are comments)."""
-        harvest = harvest_di_headers(source.code, job_id, mint)
-        for region in harvest.regions:
-            self._mint_statements([region.draft], 0, source)
-            span = region.draft.span
-            self._regions[(job_id, region.meta_id or region.step_name)] = (
-                source.code[span.start : span.end]
-            )
-        for t in harvest.tables:
-            existing = self._tables.setdefault(t.id, t)
-            if existing.meta_id is None:
-                existing.meta_id = t.meta_id
-        for c in harvest.columns:
-            self._columns.setdefault(c.id, c)
-        job_run.table_edges.extend(harvest.table_edges)
-        job_run.edges.extend(harvest.column_edges)
-        job_run.flags.extend(harvest.flags)
-
-    def _extract_from_job(self, code: str, job_run: _JobRun) -> None:
-        resolver, job_id = job_run.resolver, job_run.job.id
-        self._extract_blocks(
-            code,
-            resolver,
-            job_id,
-            job_run.edges,
-            job_run.flags,
-            _Source(code, self._relative(job_run.pair.code_path)),
-        )
-
-        executed = resolver.executed_code()
-        if executed:
-            log_edges: list[LineageChain] = []
-            self._extract_blocks(executed, resolver, job_id, log_edges, None)
-            job_run.edges, flags = merge_log_edges(job_run.edges, log_edges)
-            job_run.flags.extend(flags)
-
-    def _relative(self, path: Path) -> str:
-        return (
-            path.relative_to(self.code_dir).as_posix()
-            if self.code_dir
-            else path.name
-        )
-
-    def _mint_statements(
-        self, drafts: list[StatementDraft], base: int, source: _Source
-    ) -> None:
-        """Mint each draft's Statement and link its hops to it.
-
-        Draft spans are relative to `base`, where its block starts in the
-        source. The block holds blanked comments but keeps the original's
-        offsets, so the Statement text is sliced from the untouched source.
-        """
-        for draft in drafts:
-            start = base + draft.span.start
-            end = base + draft.span.end
-            text = source.code[start:end]
-            start_line = source.code.count("\n", 0, start) + 1
-            for edge in draft.edges:
-                sid = statement_id(edge.job_id, source.path, start_line, text)
-                self._statements.setdefault(
-                    sid,
-                    Statement(
-                        id=sid,
-                        job_id=edge.job_id,
-                        text=text,
-                        location=StatementLocation(
-                            kind="file",
-                            path=source.path,
-                            start_line=start_line,
-                            end_line=source.code.count("\n", 0, end - 1) + 1,
-                        ),
-                        query_aliases=_alias_rows(draft.query_aliases),
-                    ),
-                )
-                edge.statement_id = sid
-
-    def _touches_scd2_scratch(
-        self, edge: LineageChain, resolver: LogResolver
-    ) -> bool:
-        for col_id in (edge.mart_column_id, edge.source_column_id):
-            table = self._tables[self._columns[col_id].table_id]
-            if resolver.is_scd2_scratch(table.libref, table.name):
-                return True
-        return False
-
-    def _extract_blocks(
-        self,
-        code: str,
-        resolver: LogResolver,
-        job_id: str,
-        edge_sink: list[LineageChain],
-        flag_sink: list[Flag] | None,
-        source: _Source | None = None,
-    ) -> None:
-        """`source` is the original file; absent for executed log code,
-        whose text is macro-expanded and so is never a Statement. Hops of
-        a user %macro block carry none either: macro handling is deferred."""
-        blocks = _split_into_blocks(code)
-        for position, blk in enumerate(blocks, start=1):
-            step_name, block = blk.name, blk.text
-            step = StepRef(job_id, position=position)
-            in_macro = _is_user_macro(step_name, block)
-            if step_name.startswith("globals_"):
-                resolver.apply_lets(block)
-            for extractor in self._extractors:
-                if extractor.can_extract(block):
-                    found = extractor.extract(block, resolver, step, step_name)
-                    tables, columns, lineage, flags = found
-                    self._written.update(t.id for t in found.outputs)
-                    if source is not None and not in_macro:
-                        self._mint_statements(
-                            found.statements, blk.start, source
-                        )
-                    for t in tables:
-                        self._tables.setdefault(t.id, t)
-                    for c in columns:
-                        if c.data_type == "UNKNOWN":
-                            logged = resolver.datatype(c.name)
-                            if logged:
-                                c.data_type = logged
-                        self._columns.setdefault(c.id, c)
-                    if in_macro:
-                        for e in lineage:
-                            e.no_statement_reason = (
-                                NoStatementReason.MACRO_UNRESOLVED
-                            )
-                    edge_sink.extend(
-                        e
-                        for e in lineage
-                        if not self._touches_scd2_scratch(e, resolver)
-                    )
-                    for e in lineage:
-                        written = self._tables[
-                            self._columns[e.mart_column_id].table_id
-                        ]
-                        resolver.drop_assumed((written.libref, written.name))
-                    if flag_sink is not None:
-                        flag_sink.extend(flags)
-
-
-def _declared_shapes(runs: list[_JobRun]) -> _Shapes:
+def _declared_shapes(runs: list[JobRun], unlisted: bool) -> Shapes:
     """Every persistent table's columns, as all its writers declared them.
 
     A full write (CREATE TABLE AS, a sort's output) outranks INSERT
-    column lists, which only infer a table's shape.
+    column lists, which only infer a table's shape. With `unlisted`, a
+    table written with no column listed is there too: a columns export
+    then does not hold all of it.
+
+    Args:
+        runs: The jobs' runs.
+        unlisted: Whether to add tables written with no column listed.
+
+    Returns:
+        Each persistent table's declared columns.
     """
     full: dict[tuple[str, str], list[str]] = {}
     partial: dict[tuple[str, str], list[str]] = {}
+    written: set[tuple[str, str]] = set()
     for job_run in runs:
         for table, (
             names,
             inferred,
         ) in job_run.resolver.declared_columns().items():
-            if table[0] == "WORK" or not names:
+            if unlisted and not is_temporary(table[0]):
+                written.add(table)
+            if is_temporary(table[0]) or not names:
                 continue
             known = (partial if inferred else full).setdefault(table, [])
             known += [n for n in names if n not in known]
-    shapes = {table: (names, True) for table, names in partial.items()}
+    shapes: Shapes = {table: ([], False) for table in written}
+    shapes.update({table: (names, True) for table, names in partial.items()})
     shapes.update({table: (names, False) for table, names in full.items()})
     return shapes
-
-
-def _alias_rows(aliases: dict[str, str]) -> list[dict]:
-    return [
-        {"alias": alias, "table_id": table_id, "resolves_to": []}
-        for alias, table_id in aliases.items()
-    ]
-
-
-def _is_user_macro(name: str, block: str) -> bool:
-    """A user's %macro definition; DI's own etls_ plumbing macros are
-    not, and keep their Statements."""
-    if not name.startswith("macro_"):
-        return False
-    head = patterns.MACRO_DEF.search(block)
-    return head is not None and not head.group(1).lower().startswith("etls_")
-
-
-def _squash(text: str) -> str:
-    return " ".join(text.split())
-
-
-def _blank(text: str) -> str:
-    """Spaces in place of every character except newlines."""
-    return re.sub(r"[^\n]", " ", text)
-
-
-def _strip_comments(code: str) -> str:
-    """Blank every SAS comment form before block splitting, by the one
-    rule the SQL scanner enforces (string-aware, statement-position aware).
-    Offsets and line numbers are unchanged."""
-    return blank_comments(
-        code, statement_start=True, macro_call_ends_statement=True
-    )
-
-
-def _mask_strings(code: str) -> str:
-    """Blank out string-literal contents, preserving length and newlines.
-
-    Offsets in the masked text align 1:1 with the input, so matches found
-    on the mask can slice the original. Doubled quotes ('' / "") are the
-    SAS escape and stay inside the literal.
-    """
-    out = list(code)
-    i, n = 0, len(code)
-    while i < n:
-        quote = code[i]
-        if quote in "'\"":
-            i += 1
-            while i < n:
-                if code[i] == quote:
-                    if i + 1 < n and code[i + 1] == quote:
-                        out[i] = out[i + 1] = "x"
-                        i += 2
-                        continue
-                    break
-                if code[i] not in "\r\n":
-                    out[i] = "x"
-                i += 1
-        i += 1
-    return "".join(out)
-
-
-_DATALINES_STMT = re.compile(
-    r"^\s*(datalines4|cards4|datalines|cards)\s*;\s*$",
-    re.IGNORECASE,
-)
-
-
-def _mask_datalines(code: str) -> str:
-    """Blank out datalines/cards bodies, preserving length and newlines.
-
-    A *4 block ends at the ';;;;' line; the others end at the first line
-    containing a semicolon (SAS's own rule — a missing terminator means
-    the next 'run;' line closes the block). Terminator lines stay
-    unmasked so block-terminator regexes still see them.
-    """
-    lines = code.splitlines(keepends=True)
-    out: list[str] = []
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        out.append(line)
-        m = _DATALINES_STMT.match(line)
-        if m:
-            four = m.group(1).lower().endswith("4")
-            i += 1
-            while i < len(lines):
-                body = lines[i]
-                if (four and body.lstrip().startswith(";;;;")) or (
-                    not four and ";" in body
-                ):
-                    out.append(body)
-                    break
-                out.append("".join(c if c in "\r\n" else " " for c in body))
-                i += 1
-        i += 1
-    return "".join(out)
-
-
-class Block(NamedTuple):
-    """One step's code, and where it starts in the source it was cut from.
-
-    `text` has comments blanked, so `source[start : start + len(text)]` is
-    the same span in the original, comments intact.
-    """
-
-    name: str
-    text: str
-    start: int
-
-
-def _split_into_blocks(code: str) -> list[Block]:
-    """
-    Split SAS source into Blocks (step name, text, start offset).
-
-    DATA/PROC terminate at RUN/QUIT. RSUBMIT terminates at ENDRSUBMIT.
-    %MACRO terminates at %MEND. Global statements (LIBNAME, %LET, OPTIONS)
-    are collected into globals_N blocks so extractors still see them.
-
-    Starters/terminators are matched on a masked copy (string literals and
-    datalines bodies blanked) so quoted 'run;' or SAS keywords inside data
-    rows cannot open or close a block; slices come from the clean text.
-    """
-    import re as _re
-
-    clean = _strip_comments(code)
-    masked = _mask_datalines(_mask_strings(clean))
-
-    # (?<=;) lets a statement open/close mid-line after a semicolon; safe
-    # only because strings and datalines are masked. `data\s+(?!=)` keeps
-    # assignments to a variable named `data` from opening a step.
-    _STARTERS = _re.compile(
-        r"(?:^|(?<=;))\s*"
-        r"(?:data\s+(?!=)\S|\bproc\s+\w+|\brsubmit\b|%macro\s+\w+)",
-        _re.IGNORECASE | _re.MULTILINE,
-    )
-    _TERM_RUNQUIT = _re.compile(
-        r"(?:^|(?<=;))\s*(?:run|quit)\s*;",
-        _re.IGNORECASE | _re.MULTILINE,
-    )
-    _TERM_ENDRSUBMIT = _re.compile(
-        r"^\s*endrsubmit\s*;", _re.IGNORECASE | _re.MULTILINE
-    )
-    _TERM_MEND = _re.compile(
-        r"^\s*%mend\b[^;]*;", _re.IGNORECASE | _re.MULTILINE
-    )
-
-    blocks: list[Block] = []
-    pos = 0
-    global_start = 0
-    step_num = 0
-    n = len(clean)
-
-    while pos < n:
-        m_start = _STARTERS.search(masked, pos)
-        if m_start is None:
-            tail = clean[pos:].strip()
-            if tail:
-                blocks.append(Block(f"globals_{step_num}", clean[pos:], pos))
-            break
-
-        start_pos = m_start.start()
-        globals_text = clean[global_start:start_pos].strip()
-        if globals_text:
-            blocks.append(
-                Block(
-                    f"globals_{step_num}",
-                    clean[global_start:start_pos],
-                    global_start,
-                )
-            )
-            step_num += 1
-
-        raw = m_start.group(0).strip().lower()
-        # DATA/PROC also end implicitly at the next step boundary;
-        # RSUBMIT/%MACRO have explicit end tokens and legally nest steps.
-        implicit_end = True
-        if raw.startswith("data"):
-            step_name = f"data_{step_num}"
-            terminator = _TERM_RUNQUIT
-        elif raw.startswith("rsubmit"):
-            step_name = f"rsubmit_{step_num}"
-            terminator = _TERM_ENDRSUBMIT
-            implicit_end = False
-        elif raw.startswith("%macro"):
-            m_mac = patterns.MACRO_DEF.match(raw)
-            mac = m_mac.group(1) if m_mac else "anon"
-            step_name = f"macro_{mac}_{step_num}"
-            terminator = _TERM_MEND
-            implicit_end = False
-        else:
-            m_proc = _re.match(r"proc\s+(\w+)", raw, _re.IGNORECASE)
-            ptype = m_proc.group(1).upper() if m_proc else "UNKNOWN"
-            step_name = f"{ptype}_{step_num}"
-            # PROC SQL ends with QUIT; other PROCs end with RUN; accept both
-            terminator = _TERM_RUNQUIT
-
-        m_end = terminator.search(masked, start_pos)
-        m_next = (
-            _STARTERS.search(masked, m_start.end()) if implicit_end else None
-        )
-        if m_next is not None and (
-            m_end is None or m_next.start() < m_end.start()
-        ):
-            end_pos = m_next.start()
-            blocks.append(
-                Block(step_name, clean[start_pos:end_pos], start_pos)
-            )
-            pos = end_pos
-            global_start = end_pos
-            step_num += 1
-        elif m_end is None:
-            blocks.append(Block(step_name, clean[start_pos:], start_pos))
-            pos = n
-            global_start = n
-        else:
-            end_pos = m_end.end()
-            blocks.append(
-                Block(step_name, clean[start_pos:end_pos], start_pos)
-            )
-            pos = end_pos
-            global_start = end_pos
-            step_num += 1
-
-    return blocks or [Block("step_1", code, 0)]

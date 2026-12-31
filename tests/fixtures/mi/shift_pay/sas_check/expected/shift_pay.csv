@@ -1,0 +1,12 @@
+hourly_rate,shift_id,driver_id,shift_date,hours,driver_name,grade,known_driver,pay,short_shift
+12.5,8,,2026-11-04,5,Agency driver,A,1,62.5,0
+12.5,1,D1,2026-11-02,8,Ada Lane,A,1,100,0
+12.5,2,D1,2026-11-03,3.5,Ada Lane,A,1,43.75,1
+12.5,3,D1,2026-11-04,,Ada Lane,A,1,,1
+14.25,4,D2,2026-11-02,7.5,Ben Moss,B,1,106.875,0
+14.25,5,D2,2026-11-05,4,Ben Moss,B,1,57,0
+,6,D3,2026-11-02,10,Cy Holt,C,1,,0
+,7,D4,2026-11-03,6,Dee Park,,1,,0
+14.25,10,D5,2026-11-06,9,Eli Wood,B,1,128.25,0
+14.25,11,D5,2026-11-07,,Eli Wood,B,1,,1
+,9,D7,2026-11-06,2,,,0,,1

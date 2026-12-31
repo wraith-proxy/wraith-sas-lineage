@@ -1,0 +1,9 @@
+DEPOT_NAME,COST_BAND,INCIDENTS,UNCOSTED_INCIDENTS,TOTAL_COST,LAST_INCIDENT_DT
+Abbey Road,Large,1,0,1000,2026-11-10
+Abbey Road,Medium,2,0,1050.5,2026-11-09
+Abbey Road,Small,3,1,100,2026-11-13
+Canal Street,Large,2,0,4150.25,2026-11-07
+Canal Street,Small,1,0,0,2026-11-05
+Hill Top,Small,2,2,,2026-11-12
+No depot,Medium,1,0,310,2026-11-08
+No depot,Small,1,0,99.99,2026-11-11

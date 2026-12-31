@@ -1,0 +1,399 @@
+libname,memname,memtype,name,type,length,varnum,format,label
+VEHSRC,VEHICLE_ACTIVITY,DATA,VEHICLE_REF,char,20,1,$20.,Vehicle identifier as the operator reports it
+VEHSRC,VEHICLE_ACTIVITY,DATA,RECORDED_AT_TS,num,8,2,DATETIME20.,When the vehicle recorded its position
+VEHSRC,VEHICLE_ACTIVITY,DATA,LINE_REF,char,30,3,$30.,Line as the vehicle reports it
+VEHSRC,VEHICLE_ACTIVITY,DATA,LATITUDE,num,8,4,11.6,"Latitude, WGS84 degrees"
+VEHSRC,VEHICLE_ACTIVITY,DATA,LONGITUDE,num,8,5,11.6,"Longitude, WGS84 degrees"
+VEHSRC,VEHICLE_ACTIVITY,DATA,BEARING,num,8,6,5.1,Heading in degrees clockwise from north
+VEHSRC,VEHICLE_ACTIVITY,DATA,OPERATOR_REF,char,10,7,$10.,National Operator Code of the running operator
+VEHSRC,VEHICLE_ACTIVITY,DATA,DIRECTION_REF,char,10,8,$10.,Direction: inbound or outbound
+VEHSRC,VEHICLE_ACTIVITY,DATA,JOURNEY_REF,char,40,9,$40.,Dated vehicle journey reference
+VEHSRC,VEHICLE_ACTIVITY,DATA,ORIGIN_REF,char,12,10,$12.,ATCO code of the journey's first stop
+VEHSRC,VEHICLE_ACTIVITY,DATA,ORIGIN_NAME,char,80,11,$80.,Name of the journey's first stop
+VEHSRC,VEHICLE_ACTIVITY,DATA,DESTINATION_REF,char,12,12,$12.,ATCO code of the journey's last stop
+VEHSRC,VEHICLE_ACTIVITY,DATA,DESTINATION_NAME,char,80,13,$80.,Name of the journey's last stop
+VEHSRC,VEHICLE_ACTIVITY,DATA,ORIGIN_AIMED_DEP_TS,num,8,14,DATETIME20.,Scheduled departure from the first stop
+VEHSRC,VEHICLE_ACTIVITY,DATA,DEST_AIMED_ARR_TS,num,8,15,DATETIME20.,Scheduled arrival at the last stop
+VEHSRC,VEHICLE_ACTIVITY,DATA,BLOCK_REF,char,20,16,$20.,Running board the vehicle is working
+RAW,VEHICLE_ACTIVITY,DATA,VEHICLE_REF,char,20,1,$20.,Vehicle identifier as the operator reports it
+RAW,VEHICLE_ACTIVITY,DATA,RECORDED_AT_TS,num,8,2,DATETIME20.,When the vehicle recorded its position
+RAW,VEHICLE_ACTIVITY,DATA,LINE_REF,char,30,3,$30.,Line as the vehicle reports it
+RAW,VEHICLE_ACTIVITY,DATA,LATITUDE,num,8,4,11.6,"Latitude, WGS84 degrees"
+RAW,VEHICLE_ACTIVITY,DATA,LONGITUDE,num,8,5,11.6,"Longitude, WGS84 degrees"
+RAW,VEHICLE_ACTIVITY,DATA,BEARING,num,8,6,5.1,Heading in degrees clockwise from north
+RAW,VEHICLE_ACTIVITY,DATA,OPERATOR_REF,char,10,7,$10.,National Operator Code of the running operator
+RAW,VEHICLE_ACTIVITY,DATA,DIRECTION_REF,char,10,8,$10.,Direction: inbound or outbound
+RAW,VEHICLE_ACTIVITY,DATA,JOURNEY_REF,char,40,9,$40.,Dated vehicle journey reference
+RAW,VEHICLE_ACTIVITY,DATA,ORIGIN_REF,char,12,10,$12.,ATCO code of the journey's first stop
+RAW,VEHICLE_ACTIVITY,DATA,ORIGIN_NAME,char,80,11,$80.,Name of the journey's first stop
+RAW,VEHICLE_ACTIVITY,DATA,DESTINATION_REF,char,12,12,$12.,ATCO code of the journey's last stop
+RAW,VEHICLE_ACTIVITY,DATA,DESTINATION_NAME,char,80,13,$80.,Name of the journey's last stop
+RAW,VEHICLE_ACTIVITY,DATA,ORIGIN_AIMED_DEP_TS,num,8,14,DATETIME20.,Scheduled departure from the first stop
+RAW,VEHICLE_ACTIVITY,DATA,DEST_AIMED_ARR_TS,num,8,15,DATETIME20.,Scheduled arrival at the last stop
+RAW,VEHICLE_ACTIVITY,DATA,BLOCK_REF,char,20,16,$20.,Running board the vehicle is working
+RAW,VEHICLE_ACTIVITY,DATA,LOAD_DTTM,num,8,17,DATETIME20.,When the row was loaded
+TTSRC,ROUTES,DATA,ROUTE_ID,char,20,1,$20.,Timetable route identifier
+TTSRC,ROUTES,DATA,AGENCY_ID,char,10,2,$10.,Timetable agency identifier
+TTSRC,ROUTES,DATA,ROUTE_SHORT_NAME,char,30,3,$30.,Route short name as published
+TTSRC,ROUTES,DATA,ROUTE_LONG_NAME,char,120,4,$120.,Route long name as published
+TTSRC,ROUTES,DATA,ROUTE_TYPE,num,8,5,ROUTETYPE.,GTFS route type; 3 is bus
+RAW,ROUTES,DATA,ROUTE_ID,char,20,1,$20.,Timetable route identifier
+RAW,ROUTES,DATA,AGENCY_ID,char,10,2,$10.,Timetable agency identifier
+RAW,ROUTES,DATA,ROUTE_SHORT_NAME,char,30,3,$30.,Route short name as published
+RAW,ROUTES,DATA,ROUTE_LONG_NAME,char,120,4,$120.,Route long name as published
+RAW,ROUTES,DATA,ROUTE_TYPE,num,8,5,ROUTETYPE.,GTFS route type; 3 is bus
+RAW,ROUTES,DATA,LOAD_DTTM,num,8,6,DATETIME20.,When the row was loaded
+TTSRC,TRIPS,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+TTSRC,TRIPS,DATA,ROUTE_ID,char,20,2,$20.,Timetable route identifier
+TTSRC,TRIPS,DATA,SERVICE_ID,char,20,3,$20.,Timetable service (calendar) identifier
+TTSRC,TRIPS,DATA,TRIP_HEADSIGN,char,80,4,$80.,Destination shown on the vehicle
+TTSRC,TRIPS,DATA,DIRECTION_ID,num,8,5,1.,Timetable direction: 0 or 1
+TTSRC,TRIPS,DATA,BLOCK_ID,char,20,6,$20.,Timetable block (running board)
+TTSRC,TRIPS,DATA,VEHICLE_JOURNEY_CODE,char,20,7,$20.,Vehicle journey code shared with the live feed
+RAW,TRIPS,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+RAW,TRIPS,DATA,ROUTE_ID,char,20,2,$20.,Timetable route identifier
+RAW,TRIPS,DATA,SERVICE_ID,char,20,3,$20.,Timetable service (calendar) identifier
+RAW,TRIPS,DATA,TRIP_HEADSIGN,char,80,4,$80.,Destination shown on the vehicle
+RAW,TRIPS,DATA,DIRECTION_ID,num,8,5,1.,Timetable direction: 0 or 1
+RAW,TRIPS,DATA,BLOCK_ID,char,20,6,$20.,Timetable block (running board)
+RAW,TRIPS,DATA,VEHICLE_JOURNEY_CODE,char,20,7,$20.,Vehicle journey code shared with the live feed
+RAW,TRIPS,DATA,LOAD_DTTM,num,8,8,DATETIME20.,When the row was loaded
+TTSRC,STOP_TIMES,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+TTSRC,STOP_TIMES,DATA,STOP_SEQUENCE,num,8,2,4.,Order of the call within the trip
+TTSRC,STOP_TIMES,DATA,STOP_ID,char,12,3,$12.,ATCO code of the stop called at
+TTSRC,STOP_TIMES,DATA,ARRIVAL_TIME,char,8,4,$8.,"Scheduled arrival, HH:MM:SS, may pass 24:00"
+TTSRC,STOP_TIMES,DATA,DEPARTURE_TIME,char,8,5,$8.,"Scheduled departure, HH:MM:SS, may pass 24:00"
+TTSRC,STOP_TIMES,DATA,TIMEPOINT,num,8,6,1.,"1 if the time is a timing point, 0 if approximate"
+RAW,STOP_TIMES,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+RAW,STOP_TIMES,DATA,STOP_SEQUENCE,num,8,2,4.,Order of the call within the trip
+RAW,STOP_TIMES,DATA,STOP_ID,char,12,3,$12.,ATCO code of the stop called at
+RAW,STOP_TIMES,DATA,ARRIVAL_TIME,char,8,4,$8.,"Scheduled arrival, HH:MM:SS, may pass 24:00"
+RAW,STOP_TIMES,DATA,DEPARTURE_TIME,char,8,5,$8.,"Scheduled departure, HH:MM:SS, may pass 24:00"
+RAW,STOP_TIMES,DATA,TIMEPOINT,num,8,6,1.,"1 if the time is a timing point, 0 if approximate"
+RAW,STOP_TIMES,DATA,LOAD_DTTM,num,8,7,DATETIME20.,When the row was loaded
+TTSRC,CALENDAR,DATA,SERVICE_ID,char,20,1,$20.,Timetable service (calendar) identifier
+TTSRC,CALENDAR,DATA,MONDAY,num,8,2,1.,1 if the service runs on Monday
+TTSRC,CALENDAR,DATA,TUESDAY,num,8,3,1.,1 if the service runs on Tuesday
+TTSRC,CALENDAR,DATA,WEDNESDAY,num,8,4,1.,1 if the service runs on Wednesday
+TTSRC,CALENDAR,DATA,THURSDAY,num,8,5,1.,1 if the service runs on Thursday
+TTSRC,CALENDAR,DATA,FRIDAY,num,8,6,1.,1 if the service runs on Friday
+TTSRC,CALENDAR,DATA,SATURDAY,num,8,7,1.,1 if the service runs on Saturday
+TTSRC,CALENDAR,DATA,SUNDAY,num,8,8,1.,1 if the service runs on Sunday
+TTSRC,CALENDAR,DATA,START_DATE,num,8,9,DATE9.,First day the service runs
+TTSRC,CALENDAR,DATA,END_DATE,num,8,10,DATE9.,Last day the service runs
+RAW,CALENDAR,DATA,SERVICE_ID,char,20,1,$20.,Timetable service (calendar) identifier
+RAW,CALENDAR,DATA,MONDAY,num,8,2,1.,1 if the service runs on Monday
+RAW,CALENDAR,DATA,TUESDAY,num,8,3,1.,1 if the service runs on Tuesday
+RAW,CALENDAR,DATA,WEDNESDAY,num,8,4,1.,1 if the service runs on Wednesday
+RAW,CALENDAR,DATA,THURSDAY,num,8,5,1.,1 if the service runs on Thursday
+RAW,CALENDAR,DATA,FRIDAY,num,8,6,1.,1 if the service runs on Friday
+RAW,CALENDAR,DATA,SATURDAY,num,8,7,1.,1 if the service runs on Saturday
+RAW,CALENDAR,DATA,SUNDAY,num,8,8,1.,1 if the service runs on Sunday
+RAW,CALENDAR,DATA,START_DATE,num,8,9,DATE9.,First day the service runs
+RAW,CALENDAR,DATA,END_DATE,num,8,10,DATE9.,Last day the service runs
+RAW,CALENDAR,DATA,LOAD_DTTM,num,8,11,DATETIME20.,When the row was loaded
+RAW,NAPTAN_STOPS,DATA,ATCO_CODE,char,12,1,$12.,"NaPTAN ATCO stop code, upper case"
+RAW,NAPTAN_STOPS,DATA,NAPTAN_CODE,char,12,2,$12.,NaPTAN SMS code for passenger enquiries
+RAW,NAPTAN_STOPS,DATA,COMMON_NAME,char,80,3,$80.,Stop name as NaPTAN publishes it
+RAW,NAPTAN_STOPS,DATA,LOCALITY_NAME,char,60,4,$60.,Town or locality of the stop
+RAW,NAPTAN_STOPS,DATA,LATITUDE,num,8,5,11.6,"Latitude, WGS84 degrees"
+RAW,NAPTAN_STOPS,DATA,LONGITUDE,num,8,6,11.6,"Longitude, WGS84 degrees"
+RAW,NAPTAN_STOPS,DATA,STOP_TYPE,char,3,7,$3.,"NaPTAN stop type, e.g. BCT for a bus stop on street"
+RAW,NAPTAN_STOPS,DATA,STOP_STATUS,char,10,8,$10.,"NaPTAN status: active, inactive or pending"
+RAW,NAPTAN_STOPS,DATA,LOAD_DTTM,num,8,9,DATETIME20.,When the row was loaded
+RAW,NOC_OPERATORS,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+RAW,NOC_OPERATORS,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+RAW,NOC_OPERATORS,DATA,LICENCE_NAME,char,80,3,$80.,Name on the operator's PSV licence
+RAW,NOC_OPERATORS,DATA,TRANSPORT_MODE,char,20,4,$20.,"Mode the operator runs, e.g. Bus"
+RAW,NOC_OPERATORS,DATA,TRAFFIC_REGION,char,40,5,$40.,Traffic commissioner region of the licence
+RAW,NOC_OPERATORS,DATA,LOAD_DTTM,num,8,6,DATETIME20.,When the row was loaded
+STG,VEHICLE_PINGS,DATA,VEHICLE_REF,char,20,1,$20.,Vehicle identifier as the operator reports it
+STG,VEHICLE_PINGS,DATA,RECORDED_AT_TS,num,8,2,DATETIME20.,When the vehicle recorded its position
+STG,VEHICLE_PINGS,DATA,SERVICE_DT,num,8,3,DATE9.,Operating day of the journey
+STG,VEHICLE_PINGS,DATA,LINE_REF,char,30,4,$30.,Line as the vehicle reports it
+STG,VEHICLE_PINGS,DATA,LATITUDE,num,8,5,11.6,"Latitude, WGS84 degrees"
+STG,VEHICLE_PINGS,DATA,LONGITUDE,num,8,6,11.6,"Longitude, WGS84 degrees"
+STG,VEHICLE_PINGS,DATA,BEARING,num,8,7,5.1,Heading in degrees clockwise from north
+STG,VEHICLE_PINGS,DATA,OPERATOR_REF,char,10,8,$10.,National Operator Code of the running operator
+STG,VEHICLE_PINGS,DATA,DIRECTION_REF,char,10,9,$10.,Direction: inbound or outbound
+STG,VEHICLE_PINGS,DATA,JOURNEY_REF,char,40,10,$40.,Dated vehicle journey reference
+STG,VEHICLE_PINGS,DATA,ORIGIN_REF,char,12,11,$12.,ATCO code of the journey's first stop
+STG,VEHICLE_PINGS,DATA,DESTINATION_REF,char,12,12,$12.,ATCO code of the journey's last stop
+STG,VEHICLE_PINGS,DATA,DEST_AIMED_ARR_TS,num,8,13,DATETIME20.,Scheduled arrival at the last stop
+STG,VEHICLE_PINGS,DATA,BLOCK_REF,char,20,14,$20.,Running board the vehicle is working
+STG,VEHICLE_PINGS,DATA,LOAD_DTTM,num,8,15,DATETIME20.,When the row was loaded
+STG,PINGS_REJECTED,DATA,VEHICLE_REF,char,20,1,$20.,Vehicle identifier as the operator reports it
+STG,PINGS_REJECTED,DATA,RECORDED_AT_TS,num,8,2,DATETIME20.,When the vehicle recorded its position
+STG,PINGS_REJECTED,DATA,LATITUDE,num,8,3,11.6,"Latitude, WGS84 degrees"
+STG,PINGS_REJECTED,DATA,LONGITUDE,num,8,4,11.6,"Longitude, WGS84 degrees"
+STG,PINGS_REJECTED,DATA,OPERATOR_REF,char,10,5,$10.,National Operator Code of the running operator
+STG,PINGS_REJECTED,DATA,LOAD_DTTM,num,8,6,DATETIME20.,When the row was loaded
+STG,STOPS,DATA,ATCO_CODE,char,12,1,$12.,"NaPTAN ATCO stop code, upper case"
+STG,STOPS,DATA,NAPTAN_CODE,char,12,2,$12.,NaPTAN SMS code for passenger enquiries
+STG,STOPS,DATA,STOP_NAME,char,80,3,$80.,"Stop name, proper case"
+STG,STOPS,DATA,LOCALITY_NAME,char,60,4,$60.,Town or locality of the stop
+STG,STOPS,DATA,LATITUDE,num,8,5,11.6,"Latitude, WGS84 degrees"
+STG,STOPS,DATA,LONGITUDE,num,8,6,11.6,"Longitude, WGS84 degrees"
+STG,STOPS,DATA,STOP_TYPE,char,3,7,$3.,"NaPTAN stop type, e.g. BCT for a bus stop on street"
+STG,OPERATORS,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+STG,OPERATORS,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+STG,OPERATORS,DATA,LICENCE_NAME,char,80,3,$80.,Name on the operator's PSV licence
+STG,OPERATORS,DATA,TRANSPORT_MODE,char,20,4,$20.,"Mode the operator runs, e.g. Bus"
+STG,OPERATORS,DATA,TRAFFIC_REGION,char,40,5,$40.,Traffic commissioner region of the licence
+STG,ROUTES,DATA,ROUTE_ID,char,20,1,$20.,Timetable route identifier
+STG,ROUTES,DATA,AGENCY_ID,char,10,2,$10.,Timetable agency identifier
+STG,ROUTES,DATA,LINE_NUMBER,char,30,3,$30.,"Line number shown to passengers, upper case"
+STG,ROUTES,DATA,LINE_NAME,char,120,4,$120.,"Line name, proper case"
+STG,ROUTES,DATA,ROUTE_TYPE,num,8,5,ROUTETYPE.,GTFS route type; 3 is bus
+STG,TRIPS,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+STG,TRIPS,DATA,ROUTE_ID,char,20,2,$20.,Timetable route identifier
+STG,TRIPS,DATA,LINE_NUMBER,char,30,3,$30.,"Line number shown to passengers, upper case"
+STG,TRIPS,DATA,SERVICE_ID,char,20,4,$20.,Timetable service (calendar) identifier
+STG,TRIPS,DATA,TRIP_HEADSIGN,char,80,5,$80.,Destination shown on the vehicle
+STG,TRIPS,DATA,DIRECTION_ID,num,8,6,1.,Timetable direction: 0 or 1
+STG,TRIPS,DATA,BLOCK_ID,char,20,7,$20.,Timetable block (running board)
+STG,TRIPS,DATA,VEHICLE_JOURNEY_CODE,char,20,8,$20.,Vehicle journey code shared with the live feed
+STG,TRIPS,DATA,START_DATE,num,8,9,DATE9.,First day the service runs
+STG,TRIPS,DATA,END_DATE,num,8,10,DATE9.,Last day the service runs
+STG,TRIPS,DATA,OPERATING_DAYS,char,7,11,$7.,"Seven 0/1 flags, Monday first"
+STG,TRIP_REJECTS,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+STG,TRIP_REJECTS,DATA,ROUTE_ID,char,20,2,$20.,Timetable route identifier
+STG,TRIP_REJECTS,DATA,SERVICE_ID,char,20,3,$20.,Timetable service (calendar) identifier
+STG,TRIP_REJECTS,DATA,ERROR_REASON,char,80,4,$80.,Why the row was rejected
+STG,STOP_TIMES,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+STG,STOP_TIMES,DATA,STOP_SEQUENCE,num,8,2,4.,Order of the call within the trip
+STG,STOP_TIMES,DATA,STOP_ID,char,12,3,$12.,ATCO code of the stop called at
+STG,STOP_TIMES,DATA,ARRIVAL_TIME,char,8,4,$8.,"Scheduled arrival, HH:MM:SS, may pass 24:00"
+STG,STOP_TIMES,DATA,DEPARTURE_TIME,char,8,5,$8.,"Scheduled departure, HH:MM:SS, may pass 24:00"
+STG,STOP_TIMES,DATA,TIMEPOINT,num,8,6,1.,"1 if the time is a timing point, 0 if approximate"
+ODS,OPERATOR,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+ODS,OPERATOR,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+ODS,OPERATOR,DATA,LICENCE_NAME,char,80,3,$80.,Name on the operator's PSV licence
+ODS,OPERATOR,DATA,TRANSPORT_MODE,char,20,4,$20.,"Mode the operator runs, e.g. Bus"
+ODS,OPERATOR,DATA,TRAFFIC_REGION,char,40,5,$40.,Traffic commissioner region of the licence
+ODS,OPERATOR,DATA,LOAD_DTTM,num,8,6,DATETIME20.,When the row was loaded
+ODS,STOP,DATA,STOP_VERSION_ID,num,8,1,11.,Retained key of the stop version
+ODS,STOP,DATA,ATCO_CODE,char,12,2,$12.,"NaPTAN ATCO stop code, upper case"
+ODS,STOP,DATA,NAPTAN_CODE,char,12,3,$12.,NaPTAN SMS code for passenger enquiries
+ODS,STOP,DATA,STOP_NAME,char,80,4,$80.,"Stop name, proper case"
+ODS,STOP,DATA,LOCALITY_NAME,char,60,5,$60.,Town or locality of the stop
+ODS,STOP,DATA,LATITUDE,num,8,6,11.6,"Latitude, WGS84 degrees"
+ODS,STOP,DATA,LONGITUDE,num,8,7,11.6,"Longitude, WGS84 degrees"
+ODS,STOP,DATA,STOP_TYPE,char,3,8,$3.,"NaPTAN stop type, e.g. BCT for a bus stop on street"
+ODS,STOP,DATA,RECORD_DIGEST,char,32,9,$32.,"MD5 of the tracked columns, for change detection"
+ODS,STOP,DATA,VALID_FROM_DTTM,num,8,10,DATETIME20.,Version valid from
+ODS,STOP,DATA,VALID_TO_DTTM,num,8,11,DATETIME20.,Version valid to; 31DEC9999 for the current version
+ODS,STOP,DATA,CURRENT_IND,char,1,12,$1.,Y for the current version
+ODS,LINE,DATA,LINE_VERSION_ID,num,8,1,11.,Retained key of the line version
+ODS,LINE,DATA,ROUTE_ID,char,20,2,$20.,Timetable route identifier
+ODS,LINE,DATA,NOC_CODE,char,10,3,$10.,National Operator Code
+ODS,LINE,DATA,LINE_NUMBER,char,30,4,$30.,"Line number shown to passengers, upper case"
+ODS,LINE,DATA,LINE_NAME,char,120,5,$120.,"Line name, proper case"
+ODS,LINE,DATA,ROUTE_TYPE,num,8,6,ROUTETYPE.,GTFS route type; 3 is bus
+ODS,LINE,DATA,RECORD_DIGEST,char,32,7,$32.,"MD5 of the tracked columns, for change detection"
+ODS,LINE,DATA,VALID_FROM_DTTM,num,8,8,DATETIME20.,Version valid from
+ODS,LINE,DATA,VALID_TO_DTTM,num,8,9,DATETIME20.,Version valid to; 31DEC9999 for the current version
+ODS,LINE,DATA,CURRENT_IND,char,1,10,$1.,Y for the current version
+ODS,TRIP,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+ODS,TRIP,DATA,ROUTE_ID,char,20,2,$20.,Timetable route identifier
+ODS,TRIP,DATA,SERVICE_ID,char,20,3,$20.,Timetable service (calendar) identifier
+ODS,TRIP,DATA,TRIP_HEADSIGN,char,80,4,$80.,Destination shown on the vehicle
+ODS,TRIP,DATA,DIRECTION_ID,num,8,5,1.,Timetable direction: 0 or 1
+ODS,TRIP,DATA,BLOCK_ID,char,20,6,$20.,Timetable block (running board)
+ODS,TRIP,DATA,VEHICLE_JOURNEY_CODE,char,20,7,$20.,Vehicle journey code shared with the live feed
+ODS,TRIP,DATA,START_DATE,num,8,8,DATE9.,First day the service runs
+ODS,TRIP,DATA,END_DATE,num,8,9,DATE9.,Last day the service runs
+ODS,TRIP,DATA,OPERATING_DAYS,char,7,10,$7.,"Seven 0/1 flags, Monday first"
+ODS,TRIP,DATA,SCHED_DEP_TIME,char,8,11,$8.,"Scheduled departure from the first stop, HH:MM:SS"
+ODS,TRIP,DATA,SCHED_ARR_TIME,char,8,12,$8.,"Scheduled arrival at the last stop, HH:MM:SS"
+ODS,TRIP,DATA,CALL_COUNT,num,8,13,,Number of scheduled calls on the trip
+ODS,TRIP,DATA,LOAD_DTTM,num,8,14,DATETIME20.,When the row was loaded
+ODS,JOURNEY,DATA,JOURNEY_ID,char,60,1,$60.,"Observed journey: vehicle, day, journey ref, sequence"
+ODS,JOURNEY,DATA,TRIP_ID,char,40,2,$40.,Timetable trip identifier
+ODS,JOURNEY,DATA,VEHICLE_REF,char,20,3,$20.,Vehicle identifier as the operator reports it
+ODS,JOURNEY,DATA,OPERATOR_REF,char,10,4,$10.,National Operator Code of the running operator
+ODS,JOURNEY,DATA,SERVICE_DT,num,8,5,DATE9.,Operating day of the journey
+ODS,JOURNEY,DATA,DESTINATION_REF,char,12,6,$12.,ATCO code of the journey's last stop
+ODS,JOURNEY,DATA,DEST_AIMED_ARR_TS,num,8,7,DATETIME20.,Scheduled arrival at the last stop
+ODS,JOURNEY,DATA,FIRST_PING_TS,num,8,8,DTDATE9.,First position recorded on the journey
+ODS,JOURNEY,DATA,OBSERVED_ARR_TS,num,8,9,TOD8.,Last position recorded on the journey
+ODS,JOURNEY,DATA,DISTANCE_KM,num,8,10,COMMA12.2,"Distance travelled on the journey, km"
+ODS,JOURNEY,DATA,PING_COUNT,num,8,11,,Positions recorded on the journey
+ODS,JOURNEY,DATA,LOAD_DTTM,num,8,12,DATETIME20.,When the row was loaded
+ODS,JOURNEY_PING,DATA,JOURNEY_ID,char,60,1,$60.,"Observed journey: vehicle, day, journey ref, sequence"
+ODS,JOURNEY_PING,DATA,VEHICLE_REF,char,20,2,$20.,Vehicle identifier as the operator reports it
+ODS,JOURNEY_PING,DATA,RECORDED_AT_TS,num,8,3,DATETIME20.,When the vehicle recorded its position
+ODS,JOURNEY_PING,DATA,LATITUDE,num,8,4,11.6,"Latitude, WGS84 degrees"
+ODS,JOURNEY_PING,DATA,LONGITUDE,num,8,5,11.6,"Longitude, WGS84 degrees"
+ODS,JOURNEY_PING,DATA,BEARING,num,8,6,5.1,Heading in degrees clockwise from north
+ODS,JOURNEY_PING,DATA,SEGMENT_KM,num,8,7,BEST12.,Haversine km from the journey's previous ping
+ODS,JOURNEY_PING,DATA,LOAD_DTTM,num,8,8,DATETIME20.,When the row was loaded
+MART,DIM_DATE,DATA,DATE_SK,num,8,1,8.,Date key YYYYMMDD
+MART,DIM_DATE,DATA,CALENDAR_DT,num,8,2,DATE9.,Calendar date
+MART,DIM_DATE,DATA,CAL_YEAR,num,8,3,4.,Calendar year
+MART,DIM_DATE,DATA,CAL_MONTH,num,8,4,2.,Calendar month number
+MART,DIM_DATE,DATA,YEAR_MONTH,char,7,5,$7.,"Year and month, YYYY-MM"
+MART,DIM_DATE,DATA,DAY_NAME,char,9,6,$9.,Day of week
+MART,DIM_DATE,DATA,DAY_TYPE,char,8,7,$8.,"Timetable day type: Weekday, Saturday or Sunday"
+MART,DIM_DATE,DATA,IS_WEEKEND,char,1,8,$1.,Y on Saturday and Sunday
+MART,DIM_OPERATOR,DATA,OPERATOR_SK,num,8,1,11.,Operator surrogate key
+MART,DIM_OPERATOR,DATA,NOC_CODE,char,10,2,$10.,National Operator Code
+MART,DIM_OPERATOR,DATA,OPERATOR_NAME,char,80,3,$80.,Operator public name
+MART,DIM_OPERATOR,DATA,LICENCE_NAME,char,80,4,$80.,Name on the operator's PSV licence
+MART,DIM_OPERATOR,DATA,TRAFFIC_REGION,char,40,5,$40.,Traffic commissioner region of the licence
+MART,DIM_LINE,DATA,LINE_SK,num,8,1,11.,Line surrogate key (the line version)
+MART,DIM_LINE,DATA,ROUTE_ID,char,20,2,$20.,Timetable route identifier
+MART,DIM_LINE,DATA,LINE_NUMBER,char,30,3,$30.,"Line number shown to passengers, upper case"
+MART,DIM_LINE,DATA,LINE_NAME,char,120,4,$120.,"Line name, proper case"
+MART,DIM_LINE,DATA,NOC_CODE,char,10,5,$10.,National Operator Code
+MART,DIM_LINE,DATA,OPERATOR_NAME,char,80,6,$80.,Operator public name
+MART,DIM_LINE,DATA,VALID_FROM_DTTM,num,8,7,DATETIME20.,Version valid from
+MART,DIM_LINE,DATA,VALID_TO_DTTM,num,8,8,DATETIME20.,Version valid to; 31DEC9999 for the current version
+MART,DIM_LINE,DATA,CURRENT_IND,char,1,9,$1.,Y for the current version
+MART,DIM_LINE_OPERATOR,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MART,DIM_LINE_OPERATOR,DATA,NOC_CODE,char,10,2,$10.,National Operator Code
+MART,DIM_LINE_OPERATOR,DATA,OPERATOR_NAME,char,80,3,$80.,Operator public name
+MART,DIM_STOP,DATA,STOP_SK,num,8,1,11.,Stop surrogate key
+MART,DIM_STOP,DATA,ATCO_CODE,char,12,2,$12.,"NaPTAN ATCO stop code, upper case"
+MART,DIM_STOP,DATA,NAPTAN_CODE,char,12,3,$12.,NaPTAN SMS code for passenger enquiries
+MART,DIM_STOP,DATA,STOP_NAME,char,80,4,$80.,"Stop name, proper case"
+MART,DIM_STOP,DATA,LOCALITY_NAME,char,60,5,$60.,Town or locality of the stop
+MART,DIM_STOP,DATA,LATITUDE,num,8,6,11.6,"Latitude, WGS84 degrees"
+MART,DIM_STOP,DATA,LONGITUDE,num,8,7,11.6,"Longitude, WGS84 degrees"
+MART,DIM_STOP,DATA,STOP_TYPE,char,3,8,$3.,"NaPTAN stop type, e.g. BCT for a bus stop on street"
+MART,FACT_JOURNEY,DATA,DATE_SK,num,8,1,8.,Date key YYYYMMDD
+MART,FACT_JOURNEY,DATA,LINE_SK,num,8,2,11.,Line surrogate key (the line version)
+MART,FACT_JOURNEY,DATA,OPERATOR_SK,num,8,3,11.,Operator surrogate key
+MART,FACT_JOURNEY,DATA,DEST_STOP_SK,num,8,4,11.,Stop surrogate key of the journey's destination
+MART,FACT_JOURNEY,DATA,JOURNEY_ID,char,60,5,$60.,"Observed journey: vehicle, day, journey ref, sequence"
+MART,FACT_JOURNEY,DATA,TRIP_ID,char,40,6,$40.,Timetable trip identifier
+MART,FACT_JOURNEY,DATA,VEHICLE_REF,char,20,7,$20.,Vehicle identifier as the operator reports it
+MART,FACT_JOURNEY,DATA,DEST_AIMED_ARR_TS,num,8,8,DATETIME20.,Scheduled arrival at the last stop
+MART,FACT_JOURNEY,DATA,OBSERVED_ARR_TS,num,8,9,TOD8.,Last position recorded on the journey
+MART,FACT_JOURNEY,DATA,DELAY_MINS,num,8,10,8.1,Minutes late at the destination; negative is early
+MART,FACT_JOURNEY,DATA,DISTANCE_KM,num,8,11,COMMA12.2,"Distance travelled on the journey, km"
+MART,FACT_JOURNEY,DATA,PING_COUNT,num,8,12,,Positions recorded on the journey
+MART,LINE_PUNCTUALITY_DAILY,DATA,CALENDAR_DT,num,8,1,DATE9.,Calendar date
+MART,LINE_PUNCTUALITY_DAILY,DATA,DAY_TYPE,char,8,2,$8.,"Timetable day type: Weekday, Saturday or Sunday"
+MART,LINE_PUNCTUALITY_DAILY,DATA,LINE_NUMBER,char,30,3,$30.,"Line number shown to passengers, upper case"
+MART,LINE_PUNCTUALITY_DAILY,DATA,OPERATOR_NAME,char,80,4,$80.,Operator public name
+MART,LINE_PUNCTUALITY_DAILY,DATA,JOURNEY_COUNT,num,8,5,8.,Distinct observed journeys
+MART,LINE_PUNCTUALITY_DAILY,DATA,VEHICLE_COUNT,num,8,6,6.,Distinct vehicles
+MART,LINE_PUNCTUALITY_DAILY,DATA,ON_TIME_JOURNEYS,num,8,7,8.,Journeys from 1 minute early to 5:59 late
+MART,LINE_PUNCTUALITY_DAILY,DATA,ON_TIME_PCT,num,8,8,5.1,On-time journeys as a percentage of all journeys
+MART,LINE_PUNCTUALITY_DAILY,DATA,AVG_DELAY_MINS,num,8,9,8.1,"Mean delay at the destination, minutes"
+MART,DIM_DAY_TYPE,DATA,DAY_TYPE,char,8,1,$8.,"Timetable day type: Weekday, Saturday or Sunday"
+MART,DIM_DAY_TYPE,DATA,IS_WEEKEND,char,1,2,$1.,Y on Saturday and Sunday
+MART,PING_AUDIT,DATA,VEHICLE_REF,char,20,1,$20.,Vehicle identifier as the operator reports it
+MART,PING_AUDIT,DATA,RECORDED_AT_TS,num,8,2,DATETIME20.,When the vehicle recorded its position
+MART,PING_AUDIT,DATA,LATITUDE,num,8,3,11.6,"Latitude, WGS84 degrees"
+MART,PING_AUDIT,DATA,LONGITUDE,num,8,4,11.6,"Longitude, WGS84 degrees"
+MART,PING_AUDIT,DATA,OPERATOR_REF,char,10,5,$10.,National Operator Code of the running operator
+MART,PING_AUDIT,DATA,LOAD_DTTM,num,8,6,DATETIME20.,When the row was loaded
+MART,SEARCH_NAME,DATA,SEARCH_CODE,char,20,1,$20.,"Stop, operator or line code"
+MART,SEARCH_NAME,DATA,SEARCH_NAME,char,100,2,$100.,Name to search on
+MART,SEARCH_NAME,DATA,SEARCH_AREA,char,60,3,$60.,Locality or traffic region
+MART,SEARCH_NAME,DATA,ROUTE_ID,char,20,4,$20.,Timetable route identifier
+MART,LINE_DAY_TYPE_SUMMARY,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MART,LINE_DAY_TYPE_SUMMARY,DATA,DAY_TYPE,char,8,2,$8.,"Timetable day type: Weekday, Saturday or Sunday"
+MART,LINE_DAY_TYPE_SUMMARY,DATA,AVG_JOURNEYS,num,8,3,8.1,Journeys on an average day
+MART,LINE_DAY_TYPE_SUMMARY,DATA,AVG_VEHICLES,num,8,4,8.1,Vehicles on an average day
+MART,LINE_DAY_TYPE_SUMMARY,DATA,BEST_ON_TIME_PCT,num,8,5,5.1,Best daily on-time share
+MART,LINE_DAY_TYPE_PROFILE,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MART,LINE_DAY_TYPE_PROFILE,DATA,MEASURE_NAME,char,32,2,$32.,Which measure the row holds
+MART,LINE_DAY_TYPE_PROFILE,DATA,ON_SATURDAY,num,8,3,8.1,Value on Saturdays
+MART,LINE_DAY_TYPE_PROFILE,DATA,ON_SUNDAY,num,8,4,8.1,Value on Sundays
+MART,LINE_DAY_TYPE_PROFILE,DATA,ON_WEEKDAY,num,8,5,8.1,Value on weekdays
+MARTDB,LINE_DAY_STAGE,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MARTDB,LINE_DAY_STAGE,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MARTDB,LINE_DAY_STAGE,DATA,CALENDAR_DT,num,8,3,DATE9.,Calendar date
+MARTDB,LINE_DAY_STAGE,DATA,JOURNEY_COUNT,num,8,4,8.,Distinct observed journeys
+MARTDB,LINE_DAY_STAGE,DATA,LATE_JOURNEYS,num,8,5,8.,Journeys outside the on-time window
+MARTDB,LINE_DAY_STAGE,DATA,ON_TIME_PCT,num,8,6,5.1,On-time journeys as a percentage of all journeys
+MARTDB,LINE_BOARD,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MARTDB,LINE_BOARD,DATA,LINE_LABEL,char,100,2,$100.,Name the board shows for the line
+MARTDB,LINE_BOARD,DATA,FIRST_SERVICE_DT,num,8,3,date9.,First service day on the board
+MARTDB,LINE_BOARD,DATA,LAST_SERVICE_DT,num,8,4,date9.,Latest service day on the board
+MARTDB,LINE_BOARD,DATA,TOTAL_JOURNEYS,num,8,5,8.,Journeys since the line joined the board
+MARTDB,LINE_BOARD,DATA,LATE_JOURNEYS,num,8,6,8.,Journeys outside the on-time window
+MARTDB,LINE_BOARD,DATA,BEST_ON_TIME_PCT,num,8,7,5.1,Best daily on-time share
+MARTDB,LINE_BOARD,DATA,BOARD_STATUS,char,8,8,$8.,Whether the last load added or updated the row
+MARTDB,LINE_BOARD_HISTORY,DATA,SNAPSHOT_DT,num,8,1,date9.,Day the board was copied
+MARTDB,LINE_BOARD_HISTORY,DATA,LINE_NUMBER,char,30,2,$30.,"Line number shown to passengers, upper case"
+MARTDB,LINE_BOARD_HISTORY,DATA,LINE_LABEL,char,100,3,$100.,Name the board shows for the line
+MARTDB,LINE_BOARD_HISTORY,DATA,TOTAL_JOURNEYS,num,8,4,8.,Journeys since the line joined the board
+MART,OPERATOR_DIRECTORY,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,OPERATOR_DIRECTORY,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MART,OPERATOR_DIRECTORY,DATA,TRAFFIC_REGION,char,40,3,$40.,Traffic commissioner region of the licence
+MART,OPERATOR_DIRECTORY,DATA,LINE_COUNT,num,8,4,6.,Lines the operator runs
+MART,OPERATOR_DIRECTORY,DATA,DIRECTORY_STATUS,char,8,5,$8.,Whether the operator is listed today
+MART,OPERATOR_CURRENT,DATA,OPERATOR_KEY,num,8,1,8.,Generated key of the operator
+MART,OPERATOR_CURRENT,DATA,NOC_CODE,char,10,2,$10.,National Operator Code
+MART,OPERATOR_CURRENT,DATA,OPERATOR_NAME,char,80,3,$80.,Operator public name
+MART,OPERATOR_CURRENT,DATA,TRAFFIC_REGION,char,40,4,$40.,Traffic commissioner region of the licence
+MART,LINE_ON_TIME_PERIOD,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MART,LINE_ON_TIME_PERIOD,DATA,ON_TIME_PCT,num,8,2,5.1,On-time journeys as a percentage of all journeys
+MART,LINE_ON_TIME_PERIOD,DATA,EFF_FROM_DT,num,8,3,date9.,First day the figure applies
+MART,LINE_ON_TIME_PERIOD,DATA,EFF_TO_DT,num,8,4,date9.,Last day the figure applies
+MART,OPERATOR_CHECKED,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,OPERATOR_CHECKED,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MART,OPERATOR_CHECKED,DATA,TRAFFIC_REGION,char,40,3,$40.,Traffic commissioner region of the licence
+MART,OPERATOR_CHECKED,DATA,DQ_STATUS,char,8,4,$8.,Whether a check replaced a value
+MART,LINE_LOAD_PROFILE,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MART,LINE_LOAD_PROFILE,DATA,DAY_TYPE,char,8,2,$8.,"Timetable day type: Weekday, Saturday or Sunday"
+MART,LINE_LOAD_PROFILE,DATA,COUNT1,num,8,3,8.,Journeys
+MART,LINE_LOAD_PROFILE,DATA,COUNT2,num,8,4,8.,Vehicles
+MART,LINE_LOAD_PROFILE,DATA,COUNT3,num,8,5,8.,Journeys on time
+MART,LINE_LOAD_PROFILE,DATA,LOAD_TOTAL,num,8,6,8.,Sum of the three counts
+MART,LINE_LOAD_PROFILE,DATA,LEG_TOTAL,num,8,7,8.,Sum of the three counts
+MART,LINE_LOAD_PROFILE,DATA,LINE_CODE,char,12,8,$12.,Line number and day type
+MART,LINE_RUNNING,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MART,LINE_RUNNING,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MART,LINE_RUNNING,DATA,RUN_TOTAL,num,8,3,8.,Journeys to date
+MART,JOURNEY_BOARD,DATA,JOURNEY_ID,char,60,1,$60.,"Observed journey: vehicle, day, journey ref, sequence"
+MART,JOURNEY_BOARD,DATA,TRIP_ID,char,40,2,$40.,Timetable trip identifier
+MART,JOURNEY_BOARD,DATA,OPERATOR_REF,char,10,3,$10.,National Operator Code of the running operator
+MART,JOURNEY_BOARD,DATA,OPERATOR_NAME,char,80,4,$80.,Operator public name
+MART,JOURNEY_BOARD,DATA,TRIP_HEADSIGN,char,80,5,$80.,Destination shown on the vehicle
+MART,OPERATOR_SEEN,DATA,OPERATOR_REF,char,10,1,$10.,National Operator Code of the running operator
+MART,OPERATOR_SEEN,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MART,STOP_LABELS,DATA,ATCO_CODE,char,12,1,$12.,"NaPTAN ATCO stop code, upper case"
+MART,STOP_LABELS,DATA,STOP_NAME,char,80,2,$80.,"Stop name, proper case"
+MART,OPERATOR_LABELS,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,OPERATOR_LABELS,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MART,JOURNEY_VEHICLES,DATA,JOURNEY_ID,char,60,1,$60.,"Observed journey: vehicle, day, journey ref, sequence"
+MART,JOURNEY_VEHICLES,DATA,VEHICLE_REF,char,20,2,$20.,Vehicle identifier as the operator reports it
+MART,OPERATORS_RUNNING,DATA,RUNNING_NOC,char,10,1,$10.,Operator that runs a line
+MART,OPERATORS_IDLE,DATA,IDLE_NOC,char,10,1,$10.,Operator that runs no line
+MART,LINE_OPERATOR_KEYS,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,LINE_OPERATOR_KEYS,DATA,LINE_NUMBER,char,30,2,$30.,"Line number shown to passengers, upper case"
+MART,LINE_OPERATOR_KEYS,DATA,LINE_KEY,char,30,3,$30.,Operator and line
+MART,OPERATOR_AREAS,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,OPERATOR_AREAS,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MART,OPERATOR_AREAS,DATA,AREA_LABEL,char,60,3,$60.,Traffic region of the operator
+MART,DAY_COUNTS,DATA,CALENDAR_DT,num,8,1,DATE9.,Calendar date
+MART,DAY_COUNTS,DATA,LINE_NUMBER,char,30,2,$30.,"Line number shown to passengers, upper case"
+MART,DAY_COUNTS,DATA,STAT1,num,8,3,8.,Journeys
+MART,DAY_COUNTS,DATA,STAT2,num,8,4,8.,Vehicles
+MART,DAY_COUNTS,DATA,STAT_TOTAL,num,8,5,8.,Sum of the two counts
+MART,DAY_COUNTS,DATA,STAT_SPAN,num,8,6,8.,Sum of the two counts
+MART,DAY_COUNTS,DATA,STAT_CODE,char,12,7,$12.,Line number and day type
+MART,DAY_RUNNING,DATA,LINE_NUMBER,char,30,1,$30.,"Line number shown to passengers, upper case"
+MART,DAY_RUNNING,DATA,STAT_RUN,num,8,2,8.,Journeys to date
+MART,LINE_BRANDS,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,LINE_BRANDS,DATA,LINE_NUMBER,char,30,2,$30.,"Line number shown to passengers, upper case"
+MART,LINE_BRANDS,DATA,OPERATOR_NAME,char,80,3,$80.,Operator public name
+MART,BRAND_LIST,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,BRAND_LIST,DATA,OPERATOR_NAME,char,80,2,$80.,Operator public name
+MART,STOPS_SEEN,DATA,SEEN_ATCO,char,12,1,$12.,Stop a journey ends at
+MART,STOPS_UNSEEN,DATA,UNSEEN_ATCO,char,12,1,$12.,Stop no journey ends at
+MART,LOAD_CONTROL,DATA,SRC_TABLE,char,41,1,$41.,Table the next load reads
+MART,PICKED_STOPS,DATA,ATCO_CODE,char,12,1,$12.,"NaPTAN ATCO stop code, upper case"
+MART,PICKED_OPERATORS,DATA,NOC_CODE,char,10,1,$10.,National Operator Code
+MART,PICKED_TRIPS,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+MART,STOP_AREAS,DATA,ATCO_CODE,char,12,1,$12.,"NaPTAN ATCO stop code, upper case"
+MART,STOP_AREAS,DATA,LOCALITY_NAME,char,60,2,$60.,Town or locality of the stop
+MART,STOP_AREAS,DATA,HOME_AREA,char,60,3,$60.,Locality of the stop
+MART,TRIP_LOADS,DATA,TRIP_ID,char,40,1,$40.,Timetable trip identifier
+MART,TRIP_LOADS,DATA,JOURNEY_ID,char,60,2,$60.,"Observed journey: vehicle, day, journey ref, sequence"
+MART,TRIP_LOADS,DATA,LOAD_DTTM,num,8,3,DATETIME20.,When the row was loaded

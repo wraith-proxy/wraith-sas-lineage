@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.thomaspeoples.com/gitea-repos/wraith-sas-lineage/schemas/wraith_statements.json",
   "title": "wraith_statements",
-  "description": "OpenLineage custom job facet: the Statements a SAS job's column lineage came from, each stored once. Column-lineage transformations point at one by statementId (the terminal hop) and, per hop in order, by hopStatements, whose entries also carry the hop's step and logic. A hop with no Statement says why instead: its hopStatements entry (and, for the terminal hop, the transformation) carries noStatementReason, one of log_origin, macro_unresolved, no_code.",
+  "description": "OpenLineage custom job facet: the Statements a SAS job's column lineage came from, each stored once. Column-lineage transformations point at one by statementId (the terminal hop) and, per hop in order, by hopStatements, whose entries also carry the hop's step and logic. A transformation with pathsMerged true stands for many paths: its hopStatements hold every hop on any of them once, those farther from the column first, and is not one path. A hop with no Statement says why instead: its hopStatements entry (and, for the terminal hop, the transformation) carries noStatementReason, one of log_origin, macro_unresolved, no_code.",
   "type": "object",
   "required": ["_producer", "_schemaURL", "statements"],
   "additionalProperties": false,
@@ -17,22 +17,36 @@
         "additionalProperties": false,
         "properties": {
           "id": {"type": "string", "description": "Content-hashed from the job and the text; stable across runs."},
-          "text": {"type": "string", "description": "The whole DATA step or SQL statement, verbatim as written, comments kept and macro references unexpanded."},
+          "text": {"type": "string", "description": "The whole DATA step or SQL statement, verbatim as written but for blanked passwords, comments kept and macro references unexpanded. From a log it is the statement as its MPRINT lines show it ran, macros expanded."},
+          "writes": {"type": "array", "items": {"type": "string"}, "description": "The tables the step writes, as LIBREF.NAME. No transformation points at the Statement of a step that only filters or removes rows."},
           "location": {
             "type": "object",
             "required": ["kind", "start_line", "end_line"],
             "additionalProperties": false,
             "properties": {
-              "kind": {"enum": ["file", "metadata"]},
-              "path": {"type": "string", "description": "kind file: the job's .sas file, relative to the code directory."},
+              "kind": {"enum": ["file", "metadata", "log"], "description": "Where the text comes from. log: the code the run log shows running; no stored code holds it."},
+              "path": {"type": "string", "description": "kind file: the job's .sas file, relative to the code directory. kind log: the job's log, relative to the log directory."},
               "metadata_object_id": {"type": "string", "description": "kind metadata: the object holding the stored code; the lines count within that text."},
-              "start_line": {"type": "integer", "minimum": 1},
+              "start_line": {"type": "integer", "minimum": 1, "description": "kind log: the log line of the first MPRINT line; other log lines may sit between it and end_line."},
               "end_line": {"type": "integer", "minimum": 1}
             },
             "oneOf": [
-              {"properties": {"kind": {"const": "file"}}, "required": ["path"], "not": {"required": ["metadata_object_id"]}},
+              {"properties": {"kind": {"enum": ["file", "log"]}}, "required": ["path"], "not": {"required": ["metadata_object_id"]}},
               {"properties": {"kind": {"const": "metadata"}}, "required": ["metadata_object_id"], "not": {"required": ["path"]}}
             ]
+          },
+          "macro_values": {
+            "type": "array",
+            "description": "Each macro variable the Statement resolves whose value is known where it runs; a value over 200 characters is cut, a password blanked.",
+            "items": {
+              "type": "object",
+              "required": ["name", "value"],
+              "additionalProperties": false,
+              "properties": {
+                "name": {"type": "string", "description": "Without the &, as first written in the Statement."},
+                "value": {"type": "string"}
+              }
+            }
           },
           "query_aliases": {
             "type": "array",

@@ -31,6 +31,15 @@ _TEMPLATE = """
 
 @flags_bp.route("/flags")
 def flags() -> str:
+    """Shows all flags on a page, grouped by their reason.
+
+    Each reason gets its own group, so a reviewer can work through one kind of
+    flag at a time. The page also states the total number of flags.
+
+    Returns:
+        The rendered HTML of the flags page, with flags grouped by reason and
+        the total count.
+    """
     rows = query(g.db, "SELECT * FROM flags ORDER BY reason, ref_id")
     grouped: dict[str, list] = {}
     for row in rows:

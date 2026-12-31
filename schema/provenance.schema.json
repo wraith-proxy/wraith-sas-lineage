@@ -4,7 +4,7 @@
   "title": "SAS Lineage Provenance",
   "description": "Canonical parser output — column-level provenance from a SAS DI Studio estate",
   "type": "object",
-  "required": ["meta", "tables", "columns", "jobs", "flows", "libref_aliases", "statements", "lineage_chain", "table_lineage", "quality_rules", "flags", "reconciliation"],
+  "required": ["meta", "tables", "columns", "jobs", "flows", "libref_aliases", "statements", "lineage_chain", "table_lineage", "gaps", "quality_rules", "flags", "reconciliation"],
   "properties": {
     "meta": {
       "type": "object",
@@ -41,7 +41,12 @@
           "is_remote": { "type": "boolean" },
           "meta_id": { "type": ["string", "null"] },
           "is_intermediate": { "type": "boolean" },
-          "path_resolved": { "type": "string" }
+          "path_resolved": { "type": "string" },
+          "description": { "type": "string" },
+          "description_evidence": { "enum": ["proc_contents", "code_statement", "metadata_run", "job_header"] },
+          "grain": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "grain_evidence": { "enum": ["primary_key", "business_key", "nodupkey", "group_by", "select_distinct"] },
+          "grain_doubt": { "type": "string" }
         }
       }
     },
@@ -56,8 +61,20 @@
           "name": { "type": "string" },
           "layer": { "type": "string", "enum": ["RAW", "ODS", "STG", "MART"] },
           "data_type": { "type": "string" },
-          "nullable": { "type": "boolean" },
-          "ordinal": { "type": ["integer", "null"], "minimum": 1 }
+          "nullable": { "type": "boolean", "description": "False where a `not null` or primary key constraint says so; true otherwise, also when nothing is stated." },
+          "primary_key_position": { "type": "integer", "minimum": 1, "description": "1-based place of the column in its table's primary key. Left out outside it, and where jobs state different keys." },
+          "ordinal": { "type": ["integer", "null"], "minimum": 1 },
+          "format": { "type": "string", "description": "The SAS format as written, such as DATE9. Left out when none is stated." },
+          "format_evidence": { "type": "string", "enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"] },
+          "length": { "type": "integer", "minimum": 1, "description": "Bytes SAS stores. Left out when none is stated." },
+          "length_evidence": { "type": "string", "enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"] },
+          "label": { "type": "string", "description": "The SAS label, without its quotes. Left out when none is stated or it only repeats the column's name." },
+          "label_evidence": { "type": "string", "enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"] },
+          "kind": { "type": "string", "enum": ["text", "number", "date", "datetime", "time"], "description": "What the column means, from its type and format. Left out when neither says." },
+          "kind_evidence": { "type": "string", "enum": ["proc_contents", "di_macro", "code_statement", "columns_export", "log_by_name", "metadata_run", "copy"] },
+          "generated_in": { "type": "array", "items": { "type": "string" }, "description": "Jobs that make the column from nothing they read: a literal, a counter, a generated key or the clock. The trail ends there; it is not a Gap." },
+          "person_confirmed_in": { "type": "array", "items": { "type": "string" }, "description": "Jobs of generated_in that a person's answer to a Gap put there." },
+          "stated_by_job": { "type": "array", "description": "What each job states of a fact that jobs state differently and none is chosen. Left out where nothing is in dispute.", "items": { "type": "object", "required": ["job_id", "fact", "value"], "additionalProperties": false, "properties": { "job_id": { "type": "string" }, "fact": { "enum": ["data_type", "format", "length", "label"] }, "value": { "type": ["string", "integer"] } } } }
         }
       }
     },
@@ -119,30 +136,44 @@
     },
     "statements": {
       "type": "array",
-      "description": "Each Statement once, verbatim as written; hops link to it by statement_id.",
+      "description": "Each Statement once, verbatim as written (from a log: as its MPRINT lines show it ran) but for blanked passwords; hops link to it by statement_id.",
       "items": {
         "type": "object",
-        "required": ["id", "job_id", "text", "location", "query_aliases"],
+        "required": ["id", "job_id", "text", "location", "query_aliases", "writes"],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "pattern": "^stmt_[0-9a-f]{12}$" },
           "job_id": { "type": "string" },
           "text": { "type": "string", "minLength": 1 },
+          "writes": { "type": "array", "items": { "type": "string", "pattern": "^tbl_[0-9a-f]{12}$" }, "description": "The tables the step writes. A Statement that no hop points at is kept for these: its step only filters or removes rows." },
           "location": {
             "type": "object",
             "required": ["kind", "start_line", "end_line"],
             "additionalProperties": false,
             "properties": {
-              "kind": { "enum": ["file", "metadata"] },
-              "path": { "type": "string", "description": "kind file: the job's .sas file, relative to the code directory." },
+              "kind": { "enum": ["file", "metadata", "log"], "description": "Where the text comes from. log: the code the run log shows running; no stored code holds it." },
+              "path": { "type": "string", "description": "kind file: the job's .sas file, relative to the code directory. kind log: the job's log, relative to the log directory." },
               "metadata_object_id": { "type": "string", "description": "kind metadata: the object holding the stored code; the lines count within that text." },
-              "start_line": { "type": "integer", "minimum": 1 },
+              "start_line": { "type": "integer", "minimum": 1, "description": "kind log: the log line of the first MPRINT line; other log lines may sit between it and end_line." },
               "end_line": { "type": "integer", "minimum": 1 }
             },
             "oneOf": [
-              { "properties": { "kind": { "const": "file" } }, "required": ["path"], "not": { "required": ["metadata_object_id"] } },
+              { "properties": { "kind": { "enum": ["file", "log"] } }, "required": ["path"], "not": { "required": ["metadata_object_id"] } },
               { "properties": { "kind": { "const": "metadata" } }, "required": ["metadata_object_id"], "not": { "required": ["path"] } }
             ]
+          },
+          "macro_values": {
+            "type": "array",
+            "description": "Each macro variable the Statement resolves whose value is known where it runs; a value over 200 characters is cut, a password blanked.",
+            "items": {
+              "type": "object",
+              "required": ["name", "value"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "description": "Without the &, as first written in the Statement." },
+                "value": { "type": "string" }
+              }
+            }
           },
           "query_aliases": {
             "type": "array",
@@ -164,7 +195,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "mart_column_id", "source_column_id", "chain_order", "job_id", "step_name", "step_type", "transformation_logic", "data_type_at_step", "nullable_at_step", "unmappable_reason", "evidence", "hop_id", "transform_type", "confirmed_by", "statement_id", "no_statement_reason"],
+        "required": ["id", "mart_column_id", "source_column_id", "chain_order", "job_id", "step_name", "step_type", "transformation_logic", "unmappable_reason", "evidence", "hop_id", "transform_type", "confirmed_by", "statement_id", "no_statement_reason", "fed_by"],
         "properties": {
           "id": { "type": "string", "pattern": "^lc_[0-9a-f]{12}$" },
           "mart_column_id": { "type": "string" },
@@ -174,15 +205,29 @@
           "step_name": { "type": "string" },
           "step_type": { "type": "string", "enum": ["DATA", "PROC_SQL", "PROC_FORMAT", "PROC_SORT", "SCD2", "RSUBMIT", "OTHER"] },
           "transformation_logic": { "type": "string" },
-          "data_type_at_step": { "type": ["string", "null"] },
-          "nullable_at_step": { "type": ["boolean", "null"] },
           "unmappable_reason": { "type": ["string", "null"], "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", null] },
-          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", null] },
+          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", "person_confirmed", "columns_export", null] },
           "hop_id": { "type": "string", "pattern": "^hop_[0-9a-f]{12}$" },
           "transform_type": { "type": ["string", "null"] },
-          "confirmed_by": { "type": "array", "items": { "type": "string", "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed"] } },
+          "confirmed_by": { "type": "array", "items": { "type": "string", "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", "person_confirmed", "columns_export"] } },
+          "fed_by": { "type": "array", "items": { "type": "string", "pattern": "^hop_[0-9a-f]{12}$" } },
+          "fed_by_no_column": { "type": "boolean", "description": "The write of the source column in force where this step reads it took no column, so fed_by is empty. Left out where false." },
+          "choosing": { "const": true, "description": "The source only chooses the value, as the column a condition reads does. Left out where false." },
+          "statement_chain": {
+            "type": "array",
+            "description": "The SAS statements of the hop's Statement that its value rests on, each once, in code order. Left out where there are none.",
+            "items": {
+              "type": "object",
+              "required": ["location", "text"],
+              "additionalProperties": false,
+              "properties": {
+                "location": { "$ref": "#/properties/statements/items/properties/location" },
+                "text": { "type": "string" }
+              }
+            }
+          },
           "statement_id": { "type": ["string", "null"], "pattern": "^stmt_[0-9a-f]{12}$", "description": "The Statement that produced this hop; null when the hop has none." },
-          "no_statement_reason": { "type": ["string", "null"], "enum": ["log_origin", "macro_unresolved", "no_code", null], "description": "Why the hop has no Statement: log_origin (seen only in the executed log), macro_unresolved (inside a %macro definition), no_code (nothing recovered). Null exactly when statement_id is set." }
+          "no_statement_reason": { "type": ["string", "null"], "enum": ["log_origin", "macro_unresolved", "no_code", null], "description": "Why the hop has no Statement: log_origin (only the executed log shows it and no Statement could be taken from it), macro_unresolved (inside a %macro definition), no_code (nothing recovered). Null exactly when statement_id is set." }
         },
         "oneOf": [
           { "properties": { "statement_id": { "type": "string" }, "no_statement_reason": { "type": "null" } } },
@@ -202,7 +247,28 @@
           "job_id": { "type": "string" },
           "step_name": { "type": "string" },
           "transform_type": { "type": "string" },
-          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", null] }
+          "evidence": { "type": ["string", "null"], "enum": ["metadata_macro", "metadata_query", "parsed_sql", "log_confirmed", "person_confirmed", "columns_export", null] }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "description": "Each hop missing from a trail: where it breaks, why, and the tables the trail goes on to. Not mapping_gaps.json, which lists missing owners and mappings.",
+      "items": {
+        "type": "object",
+        "required": ["id", "job_id", "step_name", "table_id", "column_id", "reason", "context", "macro", "location", "source_table_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^gap_[0-9a-f]{12}$", "description": "Made from the job, the reason, the macro or kind of step, and the target. No line number is in it, so it stays the same when code around the Gap changes." },
+          "job_id": { "type": "string" },
+          "step_name": { "type": "string" },
+          "table_id": { "type": "string", "description": "The table whose column has no hop." },
+          "column_id": { "type": ["string", "null"], "description": "The column; null when no column of the table is known." },
+          "reason": { "type": "string", "enum": ["macro_not_supplied", "step_not_read", "dynamic_column_name", "no_source_found", "no_statement", "job_not_supplied"] },
+          "context": { "type": "string", "description": "The reason in words." },
+          "macro": { "type": ["string", "null"], "description": "The macro behind the Gap, if there is one." },
+          "location": { "description": "Where in the code or the log the trail breaks; null when that is not known.", "anyOf": [{ "type": "null" }, { "$ref": "#/properties/statements/items/properties/location" }] },
+          "source_table_ids": { "type": "array", "items": { "type": "string" }, "description": "The tables the trail goes on to past the Gap. Empty: the end of the trail is unknown." }
         }
       }
     },
@@ -227,7 +293,7 @@
         "required": ["ref_id", "reason", "context", "snippet"],
         "properties": {
           "ref_id": { "type": "string" },
-          "reason": { "type": "string", "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "libref_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated", "query_alias_rebound", "multi_writer_temp_column", "literal_only_temp_table", "unreached_temp_table", "code_source_mismatch", "log_only_provenance", "duplicate_job_stem", "inventory_row_skipped"] },
+          "reason": { "type": "string", "enum": ["macro_unresolved", "dynamic_column_name", "hand_written_code", "remote_execution", "include_by_name", "step_count_mismatch", "multi_source", "custom_transform_unmapped", "source_stale", "membership_mismatch", "job_in_two_flows", "job_not_returned", "step_disagreement", "libref_alias", "meta_id_conflict", "unresolved_libref", "job_name_mismatch", "libref_conflict", "unstitched_hop", "invariant_violated", "query_alias_rebound", "multi_writer_temp_column", "write_order_unknown", "literal_only_temp_table", "unreached_temp_table", "code_source_mismatch", "log_only_provenance", "duplicate_job_stem", "inventory_row_skipped", "kind_conflict", "code_log_disagreement", "columns_export_disagreement"] },
           "context": { "type": "string" },
           "snippet": { "type": "string" }
         }
